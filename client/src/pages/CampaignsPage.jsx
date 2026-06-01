@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { campaignsApi, charactersSearchApi } from "../api/campaigns.js";
 import PageIntro from "../components/layout/PageIntro.jsx";
 import { monstersApi } from "../api/monsters.js";
+import { mapsApi } from "../api/maps.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { campaignColor, monsterTypeColor } from "../utils/dndColors.js";
 
@@ -325,11 +327,172 @@ function CampaignForm({ form, setForm, editingId, onSubmit, onCancel }) {
     );
 }
 
+// ─── Modal de sala de juego ───────────────────────────────────────────────────
+
+function RoomModal({ campaign, onClose }) {
+    const navigate = useNavigate();
+    const [maps,           setMaps]           = useState([]);
+    const [selectedMapId,  setSelectedMapId]  = useState("");
+    const [roomUrl,        setRoomUrl]        = useState("");
+    const [loading,        setLoading]        = useState(true);
+    const [placing,        setPlacing]        = useState(false);
+    const [placeMsg,       setPlaceMsg]       = useState("");
+
+    useEffect(() => {
+        mapsApi.list()
+            .then(list => { setMaps(list); if (list.length === 1) setSelectedMapId(list[0]._id); })
+            .catch(() => {})
+            .finally(() => setLoading(false));
+    }, []);
+
+    const generateLink = () => {
+        if (!selectedMapId) return;
+        const url = `${window.location.origin}/maps/${selectedMapId}/play?campaign=${campaign._id}`;
+        navigator.clipboard?.writeText(url);
+        setRoomUrl(url);
+    };
+
+    // Añade al mapa un token de tipo PC por cada participante que aún no tenga token
+    const placeParticipantTokens = async () => {
+        if (!selectedMapId || !campaign.participants?.length) return;
+        setPlacing(true);
+        setPlaceMsg("");
+        try {
+            const map = await mapsApi.get(selectedMapId);
+            const existingCharIds = new Set(
+                map.tokens
+                    .filter(t => t.character)
+                    .map(t => (t.character._id || t.character).toString())
+            );
+
+            const newTokens = campaign.participants
+                .filter(p => p.character && !existingCharIds.has((p.character._id || p.character).toString()))
+                .map((p, i) => ({
+                    id:        crypto.randomUUID(),
+                    kind:      "pc",
+                    name:      p.characterName || "PC",
+                    x:         i,
+                    y:         0,
+                    color:     "#1a6e2e",
+                    character: p.character._id || p.character,
+                    hp:        {},
+                    notes:     ""
+                }));
+
+            if (newTokens.length === 0) {
+                setPlaceMsg("Todos los personajes ya tienen token en este mapa.");
+                return;
+            }
+
+            await mapsApi.update(selectedMapId, { tokens: [...map.tokens, ...newTokens] });
+            setPlaceMsg(`✓ ${newTokens.length} token${newTokens.length > 1 ? "s" : ""} añadido${newTokens.length > 1 ? "s" : ""} en fila 0. Arrástralos a su posición en el editor.`);
+        } catch (err) {
+            setPlaceMsg("Error al colocar los tokens.");
+        } finally {
+            setPlacing(false);
+        }
+    };
+
+    return (
+        <div className="modal-overlay" onClick={onClose}>
+            <div className="scroll-card" style={{ maxWidth: 460, width: "92%", padding: "1.5rem" }}
+                onClick={e => e.stopPropagation()}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+                    <h2 style={{ margin: 0 }}>⚔️ Abrir Sala — {campaign.name}</h2>
+                    <button className="btn btn-small" onClick={onClose}>✕</button>
+                </div>
+
+                <p style={{ color: "var(--ink-faded)", fontSize: "0.85rem", marginBottom: "1rem" }}>
+                    Elige el mapa que se mostrará en la sala. Los jugadores de la campaña
+                    se unirán con su personaje asignado automáticamente.
+                </p>
+
+                {loading ? (
+                    <p style={{ color: "var(--ink-faded)" }}>Cargando mapas…</p>
+                ) : maps.length === 0 ? (
+                    <p style={{ color: "var(--ink-faded)" }}>No tienes mapas guardados. Crea uno primero.</p>
+                ) : (
+                    <div className="field" style={{ marginBottom: "1rem" }}>
+                        <label style={{ display: "block", marginBottom: "0.3rem", fontWeight: 600 }}>Mapa</label>
+                        <select value={selectedMapId} onChange={e => { setSelectedMapId(e.target.value); setRoomUrl(""); }}
+                            style={{ width: "100%" }}>
+                            <option value="">Selecciona un mapa…</option>
+                            {maps.map(m => (
+                                <option key={m._id} value={m._id}>
+                                    {m.name}{m.grid ? ` (${m.grid.cols}×${m.grid.rows})` : ""}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                )}
+
+                {/* Participantes + botón de auto-colocar tokens */}
+                {campaign.participants?.length > 0 && (
+                    <div style={{ marginBottom: "1rem", fontSize: "0.82rem", color: "var(--ink-faded)" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }}>
+                            <strong style={{ color: "var(--ink)" }}>
+                                Aventureros ({campaign.participants.length})
+                            </strong>
+                            <button
+                                className="btn btn-small"
+                                disabled={!selectedMapId || placing}
+                                onClick={placeParticipantTokens}
+                                title="Añade un token PC por cada participante que aún no tenga token en el mapa"
+                                style={{ fontSize: "0.72rem" }}
+                            >
+                                {placing ? "Colocando…" : "📍 Colocar tokens"}
+                            </button>
+                        </div>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem" }}>
+                            {campaign.participants.map((p, i) => (
+                                <span key={i} className="badge-tag">{p.characterName || "—"}</span>
+                            ))}
+                        </div>
+                        {placeMsg && (
+                            <p style={{ margin: "0.4rem 0 0", color: placeMsg.startsWith("✓") ? "var(--gold)" : "var(--blood)", fontSize: "0.75rem" }}>
+                                {placeMsg}
+                            </p>
+                        )}
+                    </div>
+                )}
+
+                <div style={{ display: "flex", gap: "0.5rem", marginBottom: "0.75rem" }}>
+                    <button
+                        className="btn btn-primary"
+                        disabled={!selectedMapId}
+                        onClick={generateLink}
+                        style={{ flex: 1 }}
+                    >
+                        🔗 Copiar enlace jugadores
+                    </button>
+                    <button
+                        className="btn"
+                        disabled={!selectedMapId}
+                        onClick={() => navigate(`/maps/${selectedMapId}/edit`)}
+                        style={{ flex: 1 }}
+                        title="Abre el editor del mapa donde los jugadores se conectarán"
+                    >
+                        🗺️ Ir al mapa
+                    </button>
+                </div>
+
+                {roomUrl && (
+                    <div style={{ background: "rgba(0,0,0,0.1)", borderRadius: 4, padding: "0.6rem 0.75rem", fontSize: "0.78rem", wordBreak: "break-all", color: "var(--ink-faded)", border: "1px solid var(--parchment-shadow)" }}>
+                        <strong style={{ color: "var(--gold)", display: "block", marginBottom: "0.2rem" }}>✓ Enlace copiado</strong>
+                        {roomUrl}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
+
 // ─── Detalle de campaña ───────────────────────────────────────────────────────
 
 function CampaignDetail({ campaign, colorIndex, onClose, onSelectSession, onChanged, onError, onFlash, onEdit, onDelete }) {
     const { color, bg } = campaignColor(colorIndex);
     const [tab, setTab]           = useState("sessions"); // "sessions" | "participants" | "gallery" | "notes"
+    const [showRoomModal, setShowRoomModal] = useState(false);
     const [showSessionForm, setShowSessionForm] = useState(false);
     const [sessionForm, setSessionForm]         = useState(emptySessionForm());
     const [editingSessionId, setEditingSessionId] = useState(null);
@@ -380,14 +543,29 @@ function CampaignDetail({ campaign, colorIndex, onClose, onSelectSession, onChan
                     <span style={{ fontSize: "0.8rem", color: STATUS_COLOR[campaign.status] }}>● {STATUS_LABEL[campaign.status]}</span>
                     {campaign.description && <p style={{ margin: "0.3rem 0 0", color: "var(--ink-faded)", fontSize: "0.85rem" }}>{campaign.description}</p>}
                 </div>
-                <div style={{ display: "flex", gap: "0.4rem", flexShrink: 0, alignItems: "flex-start" }}>
+                <div style={{ display: "flex", gap: "0.4rem", flexShrink: 0, alignItems: "flex-start", flexWrap: "wrap" }}>
                     <div className="mobile-only">
                         <button className="btn btn-small" onClick={onEdit}><IconEdit /> Editar</button>
                         <button className="btn btn-small btn-danger" onClick={onDelete}>× Eliminar</button>
                     </div>
+                    <button
+                        className="btn btn-small"
+                        onClick={() => setShowRoomModal(true)}
+                        style={{ background: "#1a3a1a", color: "#88cc88", borderColor: "#2a6a2a" }}
+                    >
+                        ⚔️ Abrir Sala
+                    </button>
                     <button className="btn btn-small" onClick={onClose}>✕</button>
                 </div>
             </div>
+
+            {/* Modal de sala */}
+            {showRoomModal && (
+                <RoomModal
+                    campaign={campaign}
+                    onClose={() => setShowRoomModal(false)}
+                />
+            )}
 
             {/* Pestañas internas */}
             <div style={{ display: "flex", gap: "0.3rem", borderBottom: `2px solid ${color}`, marginBottom: "1rem" }}>

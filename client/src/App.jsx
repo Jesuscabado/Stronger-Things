@@ -19,6 +19,7 @@ import BestiaryPage from "./pages/BestiaryPage.jsx";
 import CampaignsPage from "./pages/CampaignsPage.jsx";
 import MapsPage from "./pages/MapsPage.jsx";
 import MapEditorPage from "./pages/MapEditorPage.jsx";
+import MapViewPage   from "./pages/MapViewPage.jsx";
 import LicensesPage from "./pages/LicensesPage.jsx";
 import PrivacyPage from "./pages/PrivacyPage.jsx";
 import TermsPage from "./pages/TermsPage.jsx";
@@ -93,6 +94,9 @@ export default function App() {
                 } />
                 <Route path="/maps/:id/edit" element={
                     <ProtectedRoute><MapEditorPage /></ProtectedRoute>
+                } />
+                <Route path="/maps/:id/play" element={
+                    <ProtectedRoute><MapViewPage /></ProtectedRoute>
                 } />
                 <Route path="*" element={<div className="container"><h1>Aquí no hay nada</h1></div>} />
             </Routes>

@@ -40,6 +40,17 @@ export const deleteMap = async (req, res, next) => {
     } catch (err) { handleStatusError(err, res, next); }
 };
 
+export const getRoomInfo = async (req, res, next) => {
+    try {
+        const map = await mapService.getById(req.params.id, req.user._id);
+        res.json({
+            mapId:    map._id,
+            mapName:  map.name,
+            playUrl:  `/maps/${map._id}/play`
+        });
+    } catch (err) { handleStatusError(err, res, next); }
+};
+
 export const generateMap = async (req, res, next) => {
     try {
         const { prompt, options } = req.body;

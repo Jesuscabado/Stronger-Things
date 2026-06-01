@@ -7,6 +7,7 @@ import { sessionsApi } from "../api/sessions.js";
 import { monstersApi } from "../api/monsters.js";
 import { objectsApi } from "../api/objects.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useMapSocket } from "../hooks/useMapSocket.js";
 
 const CELL = 32;
 
@@ -114,6 +115,27 @@ function Editor() {
     const stageRef   = useRef(null);
 
     const [ctxMenu, setCtxMenu] = useState(null); // { tokenId, x, y }
+    const [presence, setPresence] = useState([]);  // usuarios conectados a la sala
+    const [roomLink, setRoomLink] = useState("");  // URL de invitación
+
+    const jwtToken = localStorage.getItem("token");
+
+    const { emitTokenMoved, emitDmUpdate } = useMapSocket(
+        !isNew ? id : null,   // solo conecta si el mapa ya existe
+        jwtToken,
+        null,                  // el DM no vincula un characterId
+        null,                  // el DM no necesita campaignId
+        {
+            onTokenMoved: ({ tokenId, x, y }) => {
+                setMapData(prev => ({
+                    ...prev,
+                    tokens: prev.tokens.map(t => t.id === tokenId ? { ...t, x, y } : t)
+                }));
+            },
+            onPresence: setPresence,
+            onError:    (msg) => setError(msg)
+        }
+    );
 
     const flash = (msg) => {
         setSuccess(msg);
@@ -240,7 +262,9 @@ function Editor() {
             ...prev,
             tokens: prev.tokens.map(t => t.id === tokenId ? { ...t, x: newX, y: newY } : t)
         }));
-    }, [mapData.grid]);
+        // Sincroniza con los jugadores conectados
+        emitTokenMoved(tokenId, newX, newY);
+    }, [mapData.grid, emitTokenMoved]);
 
     const handleTokenContextMenu = useCallback((tokenId, e) => {
         e.evt.preventDefault();
@@ -384,6 +408,33 @@ function Editor() {
                             <span style={{ color: "var(--gold)", fontSize: "0.75rem", flex: 1 }}>{success}</span>
                         )}
                         {!sessionFromQuery && !success && !error && <span style={{ flex: 1 }} />}
+                        {/* Indicador de jugadores conectados */}
+                        {presence.length > 0 && (
+                            <div style={{ display: "flex", alignItems: "center", gap: "0.25rem", flexShrink: 0 }}>
+                                {presence.map(p => (
+                                    <span key={p.userId} title={p.username}
+                                        style={{ width: 22, height: 22, borderRadius: "50%", background: "#3a2e1a", border: "1px solid #887755", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.6rem", color: "#e8d5b7" }}>
+                                        {p.username.slice(0,2).toUpperCase()}
+                                    </span>
+                                ))}
+                            </div>
+                        )}
+                        {/* Botón compartir sala (solo si el mapa ya está guardado) */}
+                        {!isNew && (
+                            <button
+                                className="btn btn-small"
+                                onClick={() => {
+                                    const url = `${window.location.origin}/maps/${id}/play`;
+                                    navigator.clipboard?.writeText(url);
+                                    setRoomLink(url);
+                                    flash("Enlace copiado al portapapeles");
+                                }}
+                                style={{ background: "#1a3a1a", color: "#88cc88", borderColor: "#2a6a2a", flexShrink: 0 }}
+                                title="Copiar enlace para jugadores"
+                            >
+                                🔗 Sala
+                            </button>
+                        )}
                         <button
                             className="btn btn-small"
                             onClick={() => setShowAI(true)}
@@ -508,14 +559,14 @@ function Editor() {
                 </div>
             </div>
 
-            {/* Context menu — rendered outside stage, fixed position */}
+            {/* Context menu — z-index mayor que el editor (300) para no quedar tapado */}
             {ctxMenu && ctxToken && (
                 <div
                     style={{
                         position: "fixed",
                         left: ctxMenu.x,
                         top: ctxMenu.y,
-                        zIndex: 200,
+                        zIndex: 400,
                         background: "var(--parchment)",
                         border: "1px solid var(--parchment-shadow)",
                         borderRadius: "6px",
@@ -834,6 +885,20 @@ function TokenContextMenu({ token, onUpdate, onDelete, onClose, onViewLinked }) 
 
     return (
         <div style={{ padding: "0.75rem", width: 220 }}>
+            {/* Cabecera: título + botón cerrar */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.55rem" }}>
+                <span style={{ fontSize: "0.72rem", fontFamily: "Cinzel, serif", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--ink-faded)" }}>
+                    Editar token
+                </span>
+                <button
+                    onClick={onClose}
+                    style={{ background: "none", border: "none", cursor: "pointer", fontSize: "1rem", color: "var(--ink-faded)", lineHeight: 1, padding: "0 2px" }}
+                    title="Cerrar"
+                >
+                    ✕
+                </button>
+            </div>
+
             {/* Name */}
             <div style={{ marginBottom: "0.45rem" }}>
                 <label style={lbl}>Nombre</label>

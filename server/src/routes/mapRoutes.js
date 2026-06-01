@@ -1,6 +1,6 @@
 import { Router } from "express";
 import {
-    listMaps, getMap, createMap, updateMap, deleteMap, generateMap
+    listMaps, getMap, createMap, updateMap, deleteMap, generateMap, getRoomInfo
 } from "../controllers/mapController.js";
 import { authRequired }              from "../middlewares/authRequired.js";
 import { featureRequired }           from "../middlewares/featureRequired.js";
@@ -18,8 +18,9 @@ router.post("/generate", generateMap);
 
 router.get("/",    listMaps);
 router.post("/",   validateBody(["name"]), createMap);
-router.get("/:id",    validateObjectId(), getMap);
-router.put("/:id",    validateObjectId(), updateMap);
-router.delete("/:id", validateObjectId(), deleteMap);
+router.get("/:id",      validateObjectId(), getMap);
+router.get("/:id/room", validateObjectId(), getRoomInfo);
+router.put("/:id",      validateObjectId(), updateMap);
+router.delete("/:id",   validateObjectId(), deleteMap);
 
 export default router;

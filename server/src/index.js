@@ -1,7 +1,9 @@
 import "./config/loadEnv.js";
 
+import { createServer } from "http";
 import express from "express";
 import cors from "cors";
+import { initSocket } from "./socket/index.js";
 
 import { connectMongo } from "./config/db.js";
 
@@ -18,6 +20,7 @@ import { errorHandler, notFoundHandler, requestLogger } from "./middlewares/erro
 import { logger } from "./utils/logger.js";
 
 const app = express();
+const httpServer = createServer(app);
 const PORT = process.env.APP_PORT || 3000;
 
 const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
@@ -51,8 +54,17 @@ app.use(errorHandler);
 const start = async () => {
     try {
         await connectMongo();
-        app.listen(PORT, () => {
-            logger.info(`🚀 StrongerThings API en marcha en http://localhost:${PORT}`);
+        initSocket(httpServer);
+        httpServer.on("error", (err) => {
+            if (err.code === "EADDRINUSE") {
+                console.error(`💥 Puerto ${PORT} en uso. Ejecuta: fuser -k ${PORT}/tcp`);
+            } else {
+                console.error("💥 Error del servidor HTTP:", err.message);
+            }
+            process.exit(1);
+        });
+        httpServer.listen(PORT, () => {
+            logger.info(`🚀 StrongerThings API + Socket.io en http://localhost:${PORT}`);
         });
     } catch (error) {
         console.error("💥 No se pudo arrancar la app:", error.message);
