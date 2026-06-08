@@ -8,6 +8,7 @@ import { monstersApi } from "../api/monsters.js";
 import { objectsApi } from "../api/objects.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useMapSocket } from "../hooks/useMapSocket.js";
+import InitiativeTracker from "../components/combat/InitiativeTracker.jsx";
 
 const CELL = 32;
 
@@ -116,11 +117,12 @@ function Editor() {
 
     const [ctxMenu, setCtxMenu] = useState(null); // { tokenId, x, y }
     const [presence, setPresence] = useState([]);  // usuarios conectados a la sala
+    const [combat,   setCombat]   = useState(null);   // estado de combate
     const [roomLink, setRoomLink] = useState("");  // URL de invitación
 
     const jwtToken = localStorage.getItem("token");
 
-    const { emitTokenMoved, emitDmUpdate } = useMapSocket(
+    const { emitTokenMoved, emitDmUpdate, combat: socketCombat } = useMapSocket(
         !isNew ? id : null,   // solo conecta si el mapa ya existe
         jwtToken,
         null,                  // el DM no vincula un characterId
@@ -132,7 +134,8 @@ function Editor() {
                     tokens: prev.tokens.map(t => t.id === tokenId ? { ...t, x, y } : t)
                 }));
             },
-            onPresence: setPresence,
+            onPresence:    setPresence,
+            onCombatState: setCombat,
             onError:    (msg) => setError(msg)
         }
     );
@@ -453,7 +456,7 @@ function Editor() {
                     </div>
                 </div>
 
-                {/* ── Body: palette + canvas ── */}
+                {/* ── Body: palette + canvas + tracker ── */}
                 <div style={{ flex: 1, display: "flex", minHeight: 0 }}>
                     <Palette
                         activeTab={activeTab}
@@ -556,6 +559,14 @@ function Editor() {
                             </Layer>
                         </Stage>
                     </div>
+                    {/* ── Rastreador de iniciativa (DM) ── */}
+                    <InitiativeTracker
+                        combat={combat}
+                        tokens={mapData?.tokens ?? []}
+                        isDM={true}
+                        myCharId={null}
+                        socketCombat={socketCombat}
+                    />
                 </div>
             </div>
 

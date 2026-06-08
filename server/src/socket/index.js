@@ -5,8 +5,10 @@ import MapModel from "../models/Map.js";
 import Campaign from "../models/Campaign.js";
 
 // mapId → { [socketId]: { userId, username, characterId, isDM } }
-// Nombre distinto de Map (modelo Mongoose) y del Map nativo de JS.
 const roomRegistry = Object.create(null);
+
+// mapId → combatState
+const combatRegistry = Object.create(null);
 
 const getRoom = (roomId) => {
     if (!roomRegistry[roomId]) roomRegistry[roomId] = Object.create(null);
@@ -17,6 +19,18 @@ const roomPresence = (roomId) =>
     Object.values(getRoom(roomId)).map(({ userId, username, characterId }) => ({
         userId, username, characterId
     }));
+
+const emptyCombat = () => ({
+    active:       false,
+    round:        1,
+    currentIndex: 0,
+    entries:      []   // { tokenId, name, initiative, hp:{current,max}, conditions:[], deathSaves:{s:0,f:0}, actions:{action:false,bonus:false,reaction:false}, movement:{used:0,max:30} }
+});
+
+const getCombat = (mapId) => {
+    if (!combatRegistry[mapId]) combatRegistry[mapId] = emptyCombat();
+    return combatRegistry[mapId];
+};
 
 export const initSocket = (httpServer) => {
     const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
@@ -107,8 +121,9 @@ export const initSocket = (httpServer) => {
                 };
 
                 socket.emit("mapSync", map);
-                // Informa al cliente qué personaje controla (para habilitar el drag)
                 socket.emit("selfInfo", { characterId: resolvedCharId, isDM });
+                // Envía el estado de combate actual si hay uno activo
+                socket.emit("combat:state", getCombat(mapId));
                 io.to(mapId).emit("presence", roomPresence(mapId));
                 socket.data.mapId = mapId;
                 console.log(`[socket] joinRoom OK: ${user.username} isDM=${isDM} charId=${resolvedCharId}`);
@@ -166,6 +181,145 @@ export const initSocket = (httpServer) => {
             } catch (err) {
                 socket.emit("error", err.message);
             }
+        });
+
+        // ── Helpers de combate ───────────────────────────────────────────────
+        const isDMOf = async (mapId) => {
+            const map = await MapModel.findById(mapId).select("dm").lean();
+            return map?.dm?.toString() === user._id.toString();
+        };
+
+        const broadcastCombat = (mapId) => {
+            io.to(mapId).emit("combat:state", getCombat(mapId));
+        };
+
+        // ── combat:start ─────────────────────────────────────────────────────
+        // payload: { mapId, entries: [{tokenId,name,initiative,hp,movement}] }
+        socket.on("combat:start", async ({ mapId, entries = [] } = {}) => {
+            if (!await isDMOf(mapId)) return;
+            const combat = getCombat(mapId);
+            combat.active       = true;
+            combat.round        = 1;
+            combat.currentIndex = 0;
+            combat.entries      = entries
+                .sort((a, b) => b.initiative - a.initiative)
+                .map(e => ({
+                    tokenId:    e.tokenId,
+                    name:       e.name,
+                    initiative: e.initiative,
+                    hp:         e.hp ?? { current: 0, max: 0 },
+                    conditions: [],
+                    deathSaves: { s: 0, f: 0 },
+                    actions:    { action: false, bonus: false, reaction: false },
+                    movement:   { used: 0, max: e.movement ?? 30 }
+                }));
+            broadcastCombat(mapId);
+        });
+
+        // ── combat:end ───────────────────────────────────────────────────────
+        socket.on("combat:end", async ({ mapId } = {}) => {
+            if (!await isDMOf(mapId)) return;
+            combatRegistry[mapId] = emptyCombat();
+            broadcastCombat(mapId);
+        });
+
+        // ── combat:next ──────────────────────────────────────────────────────
+        socket.on("combat:next", async ({ mapId } = {}) => {
+            if (!await isDMOf(mapId)) return;
+            const c = getCombat(mapId);
+            if (!c.active || !c.entries.length) return;
+            // Resetea acciones del turno actual
+            const cur = c.entries[c.currentIndex];
+            if (cur) {
+                cur.actions  = { action: false, bonus: false, reaction: false };
+                cur.movement = { ...cur.movement, used: 0 };
+            }
+            c.currentIndex++;
+            if (c.currentIndex >= c.entries.length) {
+                c.currentIndex = 0;
+                c.round++;
+                // Resetea reacciones de todos al inicio de ronda
+                c.entries.forEach(e => { e.actions.reaction = false; });
+            }
+            broadcastCombat(mapId);
+        });
+
+        // ── combat:prev ──────────────────────────────────────────────────────
+        socket.on("combat:prev", async ({ mapId } = {}) => {
+            if (!await isDMOf(mapId)) return;
+            const c = getCombat(mapId);
+            if (!c.active) return;
+            c.currentIndex = Math.max(0, c.currentIndex - 1);
+            broadcastCombat(mapId);
+        });
+
+        // ── combat:initiative ────────────────────────────────────────────────
+        // payload: { mapId, tokenId, initiative }
+        socket.on("combat:initiative", async ({ mapId, tokenId, initiative } = {}) => {
+            if (!await isDMOf(mapId)) return;
+            const c = getCombat(mapId);
+            const e = c.entries.find(x => x.tokenId === tokenId);
+            if (e) {
+                e.initiative = initiative;
+                c.entries.sort((a, b) => b.initiative - a.initiative);
+            }
+            broadcastCombat(mapId);
+        });
+
+        // ── combat:hp ────────────────────────────────────────────────────────
+        // payload: { mapId, tokenId, current, max? }
+        socket.on("combat:hp", async ({ mapId, tokenId, current, max } = {}) => {
+            const c = getCombat(mapId);
+            const e = c.entries.find(x => x.tokenId === tokenId);
+            if (!e) return;
+            e.hp.current = current;
+            if (max !== undefined) e.hp.max = max;
+            broadcastCombat(mapId);
+        });
+
+        // ── combat:condition ─────────────────────────────────────────────────
+        // payload: { mapId, tokenId, condition, active }
+        socket.on("combat:condition", async ({ mapId, tokenId, condition, active } = {}) => {
+            if (!await isDMOf(mapId)) return;
+            const c = getCombat(mapId);
+            const e = c.entries.find(x => x.tokenId === tokenId);
+            if (!e) return;
+            if (active) {
+                if (!e.conditions.includes(condition)) e.conditions.push(condition);
+            } else {
+                e.conditions = e.conditions.filter(x => x !== condition);
+            }
+            broadcastCombat(mapId);
+        });
+
+        // ── combat:deathSave ─────────────────────────────────────────────────
+        // payload: { mapId, tokenId, type: "s"|"f", value: 0-3 }
+        socket.on("combat:deathSave", async ({ mapId, tokenId, type, value } = {}) => {
+            const c = getCombat(mapId);
+            const e = c.entries.find(x => x.tokenId === tokenId);
+            if (!e) return;
+            e.deathSaves[type] = Math.max(0, Math.min(3, value));
+            broadcastCombat(mapId);
+        });
+
+        // ── combat:action ────────────────────────────────────────────────────
+        // payload: { mapId, tokenId, actionType: "action"|"bonus"|"reaction", used }
+        socket.on("combat:action", ({ mapId, tokenId, actionType, used } = {}) => {
+            const c = getCombat(mapId);
+            const e = c.entries.find(x => x.tokenId === tokenId);
+            if (!e) return;
+            e.actions[actionType] = used;
+            broadcastCombat(mapId);
+        });
+
+        // ── combat:movement ──────────────────────────────────────────────────
+        // payload: { mapId, tokenId, used }
+        socket.on("combat:movement", ({ mapId, tokenId, used } = {}) => {
+            const c = getCombat(mapId);
+            const e = c.entries.find(x => x.tokenId === tokenId);
+            if (!e) return;
+            e.movement.used = Math.max(0, used);
+            broadcastCombat(mapId);
         });
 
         // ── disconnect ───────────────────────────────────────────────────────

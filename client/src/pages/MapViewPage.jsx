@@ -3,6 +3,7 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Stage, Layer, Rect, Line, Group, Circle, Text, Image as KonvaImage } from "react-konva";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useMapSocket } from "../hooks/useMapSocket.js";
+import InitiativeTracker from '../components/combat/InitiativeTracker.jsx';
 import { TILE_CATALOG, TILE_BY_ID, TILE_DEFAULT, TOKEN_IMAGES } from "../utils/tileCatalog.js";
 import { charactersApi } from "../api/characters.js";
 
@@ -258,8 +259,11 @@ function MovementLayer({ selected }) {
 
 // ── Token visual ────────────────────────────────────────────────────────────
 
-function TokenShape({ token, tokenImg, draggable, onDragEnd, onHover, onHoverEnd, onSelect }) {
+function TokenShape({ token, tokenImg, draggable, onDragEnd, onHover, onHoverEnd, onSelect, isActiveTurn, pulse, conditions = [] }) {
     const r = CELL / 2 - 3;
+    // Color del borde: turno activo → parpadeo oro/naranja; propio → dorado; resto → blanco
+    const borderColor = isActiveTurn ? (pulse ? "#ffd700" : "#ff8800") : draggable ? "#ffd700" : "#ffffff";
+    const borderWidth = isActiveTurn ? 3 : draggable ? 2.5 : 1.5;
     return (
         <Group
             x={token.x * CELL}
@@ -270,15 +274,25 @@ function TokenShape({ token, tokenImg, draggable, onDragEnd, onHover, onHoverEnd
             onMouseEnter={onHover}
             onMouseLeave={onHoverEnd}
         >
+            {/* Halo cuando es el turno activo */}
+            {isActiveTurn && (
+                <Circle x={CELL/2} y={CELL/2} radius={r+4}
+                    fill="transparent" stroke="#ffd700" strokeWidth={pulse ? 2 : 1} opacity={pulse ? 0.7 : 0.3} />
+            )}
             <Circle x={CELL/2} y={CELL/2} radius={r} fill={token.color}
-                shadowColor="black" shadowBlur={4} shadowOpacity={0.5} />
+                shadowColor="black" shadowBlur={isActiveTurn ? 8 : 4} shadowOpacity={0.5} />
             {tokenImg && (
                 <Group clipFunc={ctx => ctx.arc(CELL/2, CELL/2, r, 0, Math.PI*2)}>
                     <KonvaImage x={CELL/2-r} y={CELL/2-r} width={r*2} height={r*2} image={tokenImg} />
                 </Group>
             )}
             <Circle x={CELL/2} y={CELL/2} radius={r} fill="transparent"
-                stroke={draggable ? "#ffd700" : "#ffffff"} strokeWidth={draggable ? 2.5 : 1.5} />
+                stroke={borderColor} strokeWidth={borderWidth} />
+            {/* Icono de condición (primera condición activa) */}
+            {conditions.length > 0 && (
+                <Text x={CELL-8} y={0} text={conditions[0] === "unconscious" ? "💀" : conditions[0] === "poisoned" ? "🤢" : conditions[0] === "concentration" ? "🔮" : "⚡"}
+                    fontSize={10} align="center" />
+            )}
             {token.hp?.current !== undefined && (
                 <Text x={CELL/2-r} y={CELL/2-6} width={r*2}
                     text={String(token.hp.current)} fontSize={10} fontStyle="bold"
@@ -309,7 +323,9 @@ export default function MapViewPage() {
     const [showCharPicker, setShowCharPicker] = useState(false);
     const [hovered,    setHovered]    = useState(null); // { token, character, x, y }
     const [selected,   setSelected]   = useState(null); // token seleccionado para mostrar área de movimiento
+    const [combat,     setCombat]     = useState(null); // estado de combate
 
+    const [pulse,      setPulse]      = useState(false);  // parpadeo del turno activo
     const tileImages  = useTileImages();
     const tokenImages = useTokenImages();
 
@@ -330,7 +346,13 @@ export default function MapViewPage() {
         }).catch(() => {});
     }, [campaignId]);
 
-    const { emitTokenMoved } = useMapSocket(mapId, token, myCharId, campaignId, {
+    // Parpadeo del turno activo
+    useEffect(() => {
+        if (!combat?.active) return;
+        const interval = setInterval(() => setPulse(p => !p), 600);
+        return () => clearInterval(interval);
+    }, [combat?.active]);
+    const { emitTokenMoved, combat: socketCombat } = useMapSocket(mapId, token, myCharId, campaignId, {
         onMapSync: (data) => {
             setMapData(data);
             setConnected(true);
@@ -360,8 +382,9 @@ export default function MapViewPage() {
                 return { ...prev, ...patch };
             });
         },
-        onPresence:  setPresence,
-        onError:     setError
+        onPresence:    setPresence,
+        onCombatState: setCombat,
+        onError:       setError
     });
 
     const handleTokenDragEnd = useCallback((tokenId, e) => {
@@ -485,7 +508,7 @@ export default function MapViewPage() {
         <div style={{ position: "fixed", inset: 0, zIndex: 300, display: "flex", flexDirection: "column", background: "#1a1208" }}>
             {/* Barra superior */}
             <div style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: "0.5rem", padding: "0.45rem 0.75rem", background: "#221a0e", borderBottom: "1px solid #3a2e1a" }}>
-                <button className="btn btn-small" onClick={() => navigate("/maps")}>← Salir</button>
+                <button className="btn btn-small" onClick={() => navigate(isDM ? "/maps" : "/")} >← Salir</button>
                 <span style={{ color: "#e8d5b7", fontFamily: "Cinzel, serif", fontSize: "0.95rem", flex: 1 }}>
                     {mapData.name}
                 </span>
@@ -508,6 +531,19 @@ export default function MapViewPage() {
                     token={hovered.token}
                     x={hovered.x}
                     y={hovered.y}
+                />
+            )}
+
+            {/* Fila: tracker + canvas */}
+            <div style={{ flex: 1, display: "flex", flexDirection: "row", minHeight: 0 }}>
+            {/* Combat tracker (jugador) — solo visible si hay combate activo */}
+            {combat?.active && (
+                <InitiativeTracker
+                    combat={combat}
+                    tokens={mapData?.tokens ?? []}
+                    isDM={false}
+                    myCharId={myCharId}
+                    socketCombat={socketCombat}
                 />
             )}
 
@@ -567,17 +603,23 @@ export default function MapViewPage() {
                     {/* Tokens */}
                     <Layer>
                         {tokens.map(t => {
-                            const tokenImg  = t.tokenImg ? tokenImages[t.tokenImg] : null;
-                            const draggable = canDragToken(t);
-                            const isPC      = t.kind === "pc" || t.kind === "npc";
-                            const isMonster = t.kind === "monster";
-                            const character = t.character && typeof t.character === "object" ? t.character : null;
+                            const tokenImg    = t.tokenImg ? tokenImages[t.tokenImg] : null;
+                            const draggable   = canDragToken(t);
+                            const isPC        = t.kind === "pc" || t.kind === "npc";
+                            const isMonster   = t.kind === "monster";
+                            const character   = t.character && typeof t.character === "object" ? t.character : null;
+                            const activeEntry = combat?.active ? combat.entries[combat.currentIndex] : null;
+                            const isActiveTurn = activeEntry?.tokenId === t.id;
+                            const conditions  = combat?.entries?.find(e => e.tokenId === t.id)?.conditions ?? [];
                             return (
                                 <TokenShape
                                     key={t.id}
                                     token={t}
                                     tokenImg={tokenImg}
                                     draggable={draggable}
+                                    isActiveTurn={isActiveTurn}
+                                    pulse={pulse}
+                                    conditions={conditions}
                                     onDragEnd={draggable ? (e) => handleTokenDragEnd(t.id, e) : undefined}
                                     onHover={character ? (e) => {
                                         const pos = e.target.getStage().getPointerPosition();
@@ -602,6 +644,7 @@ export default function MapViewPage() {
                     </Layer>
                 </Stage>
             </div>
+            </div>{/* fin fila tracker+canvas */}
         </div>
     );
 }
