@@ -1,6 +1,6 @@
 import * as userService from "../services/userService.js";
 
-const VALID_FEATURES = ["maps"];
+const VALID_FEATURES = ["maps", "campaigns"];
 
 const handleStatusError = (error, res, next) => {
     if (error.status) return res.status(error.status).json({ message: error.message });

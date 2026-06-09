@@ -13,11 +13,13 @@ import {
 } from "../controllers/campaignController.js";
 import { authRequired } from "../middlewares/authRequired.js";
 import { dmRequired } from "../middlewares/dmRequired.js";
+import { featureRequired } from "../middlewares/featureRequired.js";
 import { validateBody, validateObjectId } from "../middlewares/validateBody.js";
 
 const router = Router();
 
 router.use(authRequired);
+router.use(featureRequired("campaigns"));
 
 const cid          = validateObjectId();
 const pollIdVal    = validateObjectId("pollId");

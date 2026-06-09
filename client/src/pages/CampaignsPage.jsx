@@ -26,10 +26,28 @@ const LOG_KIND_ICON  = { diary: "📖", note: "📝", encounter: "⚔️" };
 
 // ─── Página raíz ─────────────────────────────────────────────────────────────
 
+const canUseCampaigns = (u) => u?.role === "admin" || (u?.features ?? []).includes("campaigns");
+
 export default function CampaignsPage() {
     const { user } = useAuth();
+    if (!canUseCampaigns(user)) return <CampaignsLocked />;
     if (!user?.isDM) return <PlayerCampaigns />;
     return <Campaigns />;
+}
+
+function CampaignsLocked() {
+    return (
+        <div className="container">
+            <div className="scroll-card" style={{ textAlign: "center", padding: "3rem 2rem" }}>
+                <div style={{ fontSize: "4rem", marginBottom: "1rem" }}>🔒</div>
+                <h1>Acceso restringido</h1>
+                <p style={{ color: "var(--ink-faded)", maxWidth: "480px", margin: "1rem auto" }}>
+                    Las campañas aún no están disponibles para tu cuenta.
+                    Contacta con un administrador para que te habilite el acceso.
+                </p>
+            </div>
+        </div>
+    );
 }
 
 // ─── Vista de jugador ─────────────────────────────────────────────────────────
@@ -821,6 +839,7 @@ function CampaignDetail({ campaign, colorIndex, onClose, onSelectSession, onChan
     const [sessionForm, setSessionForm]         = useState(emptySessionForm());
     const [editingSessionId, setEditingSessionId] = useState(null);
     const [expandedSession,  setExpandedSession] = useState(null);
+    const [showRoomModal,    setShowRoomModal]    = useState(false);
 
     const submitSession = async (e) => {
         e.preventDefault();

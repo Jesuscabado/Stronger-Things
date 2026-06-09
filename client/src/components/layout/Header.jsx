@@ -62,7 +62,7 @@ export default function Header() {
                 >
                     {user ? (
                         <>
-                            {user.isDM
+                            {(user.role === "admin" || (user.features ?? []).includes("campaigns"))
                                 ? <Link to="/campaigns">Campañas</Link>
                                 : <Link to="/characters">Personajes</Link>
                             }
