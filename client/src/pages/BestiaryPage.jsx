@@ -5,6 +5,7 @@ import { campaignsApi } from "../api/campaigns.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useNameCheck } from "../hooks/useNameCheck.js";
 import { monsterTypeColor } from "../utils/dndColors.js";
+import { RPGBadge } from "../components/rpg/index.js";
 
 const SIZES = ["Diminuto", "Pequeño", "Mediano", "Grande", "Enorme", "Gargantuesco"];
 const TYPES = [
@@ -75,7 +76,7 @@ export default function BestiaryPage() {
 function NoDMAccess() {
     return (
         <div className="container">
-            <div className="scroll-card" style={{ textAlign: "center", padding: "3rem 2rem" }}>
+            <div className="rpg-panel" style={{ textAlign: "center", padding: "3rem 2rem" }}>
                 <div style={{ fontSize: "4rem", marginBottom: "1rem" }}>🔒</div>
                 <h1>Acceso restringido</h1>
                 <p style={{ color: "var(--ink-faded)", maxWidth: "480px", margin: "1rem auto" }}>
@@ -281,7 +282,7 @@ function Bestiary() {
             <PageIntro pageKey="bestiary" text="Tu colección de monstruos como Director de Juego. Consulta las criaturas del SRD, crea las tuyas propias y añádelas al pool de tus campañas para usarlas en sesiones." />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem", flexWrap: "wrap", gap: "1rem" }}>
                 <div>
-                    <h1> Bestiario</h1>
+                    <h1 className="rpg-page__title" style={{ margin: 0 }}>🐲 Bestiario</h1>
                     <p style={{ color: "var(--ink-faded)", margin: "0.2rem 0 0", fontSize: "0.9rem" }}>
                         Tu colección privada de monstruos. {monsters.length} {monsters.length === 1 ? "criatura" : "criaturas"} registradas.
                     </p>
@@ -357,10 +358,13 @@ function Bestiary() {
             {loading ? (
                 <div className="loading">Convocando criaturas...</div>
             ) : monsters.length === 0 ? (
-                <div className="empty">
-                    {search || filterType || filterSize || filterCR
-                        ? "No hay monstruos que coincidan con tu búsqueda."
-                        : "Tu bestiario está vacío. Crea tu primer monstruo con \"+ Nuevo monstruo\"."}
+                <div className="rpg-panel" style={{ textAlign: "center", padding: "2.5rem 2rem" }}>
+                    <div style={{ fontSize: "3rem", marginBottom: "0.75rem" }}>🐲</div>
+                    <p style={{ color: "var(--ink-faded)", margin: 0 }}>
+                        {search || filterType || filterSize || filterCR
+                            ? "No hay monstruos que coincidan con tu búsqueda."
+                            : "Tu bestiario está vacío. Crea tu primer monstruo con \"+ Nuevo monstruo\"."}
+                    </p>
                 </div>
             ) : (
                 <>
@@ -403,7 +407,7 @@ function MonsterCard({ monster, onClick }) {
                 <h3 style={{ margin: "0 0 0.3rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{monster.name}</h3>
                 <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap", alignItems: "center" }}>
                     <span className="badge-tag" style={{ background: bg, color, border: `1px solid ${color}40` }}>{monster.type}</span>
-                    <span className="badge-tag" style={{ background: "rgba(160,32,32,0.15)" }}>CR {monster.challengeRating}</span>
+                    <RPGBadge variant="danger" small>CR {monster.challengeRating}</RPGBadge>
                     {hp                 && <span className="card-stat">❤ {hp}</span>}
                     {monster.armorClass && <span className="card-stat">🛡 {Number(monster.armorClass) || monster.armorClass}</span>}
                 </div>
@@ -447,11 +451,11 @@ function MonsterDetailModal({ monster, campaigns, isAdmin, onClose, onEdit, onDe
                             </span>
                         );
                     })()}
-                    <span className="badge-tag" style={{ background: "rgba(160, 32, 32, 0.15)" }}>CR {monster.challengeRating}</span>
+                    <RPGBadge variant="danger" small>CR {monster.challengeRating}</RPGBadge>
                     <span>·</span>
                     <span style={{ color: "var(--ink-faded)" }}>{monster.alignment}</span>
                     {monster.isPublic && (
-                        <span className="badge-tag" style={{ background: "rgba(59, 109, 255, 0.15)", color: "#3b6dff" }}>SRD</span>
+                        <RPGBadge variant="magic" small>SRD</RPGBadge>
                     )}
                 </div>
 
@@ -474,11 +478,11 @@ function MonsterDetailModal({ monster, campaigns, isAdmin, onClose, onEdit, onDe
                 </div>
 
                 {/* Atributos en grid */}
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "0.4rem", margin: "1rem 0", fontSize: "0.85rem", textAlign: "center" }}>
+                <div className="rpg-panel rpg-panel--stone" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "0.4rem", margin: "1rem 0", padding: "0.8rem", fontSize: "0.85rem", textAlign: "center" }}>
                     {["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"].map(k => (
                         <div key={k}>
                             <div style={{ fontFamily: "Cinzel, serif", fontSize: "0.7rem", color: "var(--ink-faded)", textTransform: "uppercase" }}>{k.slice(0, 3)}</div>
-                            <div><strong>{abil(k)}</strong></div>
+                            <div style={{ fontWeight: 700, color: "var(--gold)" }}>{abil(k)}</div>
                         </div>
                     ))}
                 </div>
@@ -508,8 +512,8 @@ function MonsterDetailModal({ monster, campaigns, isAdmin, onClose, onEdit, onDe
                 )}
 
                 {monster.spellcastingNote && (
-                    <div style={{ marginTop: "1rem", padding: "0.6rem", background: "rgba(184, 134, 11, 0.08)", borderLeft: "3px solid var(--gold)", borderRadius: "2px", fontSize: "0.9rem", whiteSpace: "pre-wrap" }}>
-                        <strong>Lanzamiento de conjuros:</strong> {monster.spellcastingNote}
+                    <div className="rpg-panel rpg-panel--magic" style={{ marginTop: "1rem", padding: "0.8rem", fontSize: "0.9rem", whiteSpace: "pre-wrap" }}>
+                        <strong>✨ Lanzamiento de conjuros:</strong> {monster.spellcastingNote}
                     </div>
                 )}
 
@@ -518,7 +522,7 @@ function MonsterDetailModal({ monster, campaigns, isAdmin, onClose, onEdit, onDe
                 )}
 
                 {monster.dmNotes && (
-                    <div style={{ marginTop: "1rem", padding: "0.6rem", background: "rgba(139, 0, 0, 0.08)", borderLeft: "3px solid var(--blood)", borderRadius: "2px", fontSize: "0.9rem", whiteSpace: "pre-wrap" }}>
+                    <div className="rpg-panel rpg-panel--danger" style={{ marginTop: "1rem", padding: "0.8rem", fontSize: "0.9rem", whiteSpace: "pre-wrap" }}>
                         <strong>📝 Notas del DM:</strong>
                         <br />
                         {monster.dmNotes}
