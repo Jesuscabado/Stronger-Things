@@ -5,6 +5,7 @@ import { useNameCheck } from "../hooks/useNameCheck.js";
 import { translateCategory } from "../utils/categoryLabels.js";
 import { rarityColor } from "../utils/dndColors.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import { RPGBadge } from "../components/rpg/index.js";
 
 const IconEdit = ({ size = 13 }) => (
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -76,7 +77,7 @@ function ObjectDetailModal({ object: o, isAdmin, onClose, onEdit, onDelete }) {
                     </span>
                     <span className="badge-tag">{translateCategory(o.category)}</span>
                     {o.isPublic && (
-                        <span className="badge-tag" style={{ background: "rgba(59,109,255,0.15)", color: "#3b6dff" }}>SRD</span>
+                        <RPGBadge variant="magic" small>SRD</RPGBadge>
                     )}
                 </div>
                 {o.description && (
@@ -216,7 +217,7 @@ export default function ObjectsPage() {
         <div className="container">
             <PageIntro pageKey="objects" text="El catálogo de objetos de D&D 5e: armas, armaduras, pociones, objetos maravillosos y más. Los objetos del SRD son de solo lectura; los administradores pueden editarlos. Cualquier usuario puede crear objetos propios." />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem", flexWrap: "wrap", gap: "1rem" }}>
-                <h1>Catálogo de objetos</h1>
+                <h1 className="rpg-page__title" style={{ margin: 0 }}>🎒 Catálogo de objetos</h1>
                 <button className="btn btn-primary" onClick={openCreate}>+ Nuevo objeto</button>
             </div>
 
@@ -351,10 +352,13 @@ export default function ObjectsPage() {
             {loading ? (
                 <div className="loading">Hojeando los grimorios...</div>
             ) : filtered.length === 0 ? (
-                <div className="empty">
-                    {normalizedSearch
-                        ? `No hay objetos que coincidan con "${search}".`
-                        : "No hay objetos en esta categoría."}
+                <div className="rpg-panel" style={{ textAlign: "center", padding: "2.5rem 2rem" }}>
+                    <div style={{ fontSize: "3rem", marginBottom: "0.75rem" }}>🎒</div>
+                    <p style={{ color: "var(--ink-faded)", margin: 0 }}>
+                        {normalizedSearch
+                            ? `No hay objetos que coincidan con "${search}".`
+                            : "No hay objetos en esta categoría."}
+                    </p>
                 </div>
             ) : (
                 <>
