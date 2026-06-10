@@ -1,0 +1,319 @@
+/* =========================================================================
+   RPG Borders & Panels — Componentes visuales de 16 bits.
+   Bordes pixelados, paneles de pergamino, marcos decorativos.
+   ========================================================================= */
+
+/* ─── Panel básico: pergamino envejecido ─── */
+.rpg-panel {
+    background: var(--parchment);
+    border: var(--px) solid var(--gold);
+    box-shadow:
+        inset 0 0 0 var(--px) var(--gold),
+        0 var(--px) 8px var(--shadow);
+    padding: 1.5rem;
+    position: relative;
+}
+
+.rpg-panel::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--px) * 2);
+    left: calc(var(--px) * 2);
+    right: calc(var(--px) * 2);
+    bottom: calc(var(--px) * 2);
+    border: 1px dashed var(--gold);
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+/* ─── Panel de piedra (para secciones oscuras) ─── */
+.rpg-panel--stone {
+    background: #e0dcd5;
+    border-color: var(--stone-gray);
+    box-shadow:
+        inset 0 0 0 var(--px) var(--stone-gray),
+        0 var(--px) 8px rgba(0, 0, 0, 0.3);
+}
+
+.rpg-panel--stone::before {
+    border-color: var(--stone-gray);
+}
+
+/* ─── Panel de madera ─── */
+.rpg-panel--wood {
+    background: #d4a574;
+    border-color: var(--leather);
+    box-shadow:
+        inset 0 0 0 var(--px) var(--leather),
+        0 var(--px) 8px rgba(0, 0, 0, 0.4);
+}
+
+.rpg-panel--wood::before {
+    border-color: var(--leather);
+}
+
+/* ─── Panel mágico (azul noche) ─── */
+.rpg-panel--magic {
+    background: #e8e5e0;
+    border-color: var(--night-blue);
+    box-shadow:
+        inset 0 0 0 var(--px) var(--night-blue),
+        0 0 12px rgba(36, 59, 85, 0.3);
+}
+
+.rpg-panel--magic::before {
+    border-color: var(--night-blue);
+}
+
+/* ─── Panel de peligro (rojo sangre) ─── */
+.rpg-panel--danger {
+    background: #faf0f0;
+    border-color: var(--blood);
+    box-shadow:
+        inset 0 0 0 var(--px) var(--blood),
+        0 0 12px rgba(139, 0, 0, 0.2);
+}
+
+.rpg-panel--danger::before {
+    border-color: var(--blood);
+}
+
+/* ─── Panel de éxito (verde bosque) ─── */
+.rpg-panel--success {
+    background: #f0faf0;
+    border-color: var(--forest-green);
+    box-shadow:
+        inset 0 0 0 var(--px) var(--forest-green),
+        0 0 12px rgba(77, 107, 60, 0.2);
+}
+
+.rpg-panel--success::before {
+    border-color: var(--forest-green);
+}
+
+/* ─── Título decorativo dentro de panel ─── */
+.rpg-panel__title {
+    font-family: "Cinzel", serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--ink);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border-bottom: var(--px) solid var(--gold);
+    padding-bottom: 0.8rem;
+    margin-bottom: 1.2rem;
+    text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* ─── Separador decorativo ─── */
+.rpg-divider {
+    border: none;
+    height: 1px;
+    background: repeating-linear-gradient(
+        90deg,
+        var(--gold),
+        var(--gold) 4px,
+        transparent 4px,
+        transparent 8px
+    );
+    margin: 1.5rem 0;
+    opacity: 0.6;
+}
+
+/* ─── Badge/etiqueta pixelada ─── */
+.rpg-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--leather);
+    padding: 0.4rem 0.8rem;
+    border: var(--px) solid var(--leather);
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.rpg-badge--danger {
+    background: var(--blood);
+    color: white;
+    border-color: var(--blood-dark);
+}
+
+.rpg-badge--success {
+    background: var(--forest-green);
+    color: white;
+    border-color: #3d4f2a;
+}
+
+.rpg-badge--magic {
+    background: var(--night-blue);
+    color: white;
+    border-color: #1a2a40;
+}
+
+/* ─── Grid de elementos tipo "slot" (inventario, misiones) ─── */
+.rpg-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+
+.rpg-grid--compact {
+    gap: 0.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+}
+
+.rpg-slot {
+    aspect-ratio: 1;
+    background: var(--parchment-dark);
+    border: var(--px) solid var(--gold);
+    box-shadow:
+        inset 0 0 0 var(--px) var(--parchment-shadow),
+        0 var(--px) 4px var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    position: relative;
+}
+
+.rpg-slot:hover {
+    background: var(--gold);
+    transform: translate(calc(var(--px) * -0.5), calc(var(--px) * -0.5));
+    box-shadow:
+        inset 0 0 0 var(--px) var(--parchment-shadow),
+        var(--px) calc(var(--px) * 1.5) 6px var(--shadow);
+}
+
+.rpg-slot:active {
+    transform: translate(var(--px), var(--px));
+    box-shadow: inset 0 var(--px) 4px var(--shadow);
+}
+
+/* ─── Icono pixel art en slot ─── */
+.rpg-slot__icon {
+    filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.3));
+}
+
+/* ─── Cantidad en esquina de slot ─── */
+.rpg-slot__count {
+    position: absolute;
+    bottom: 0.25rem;
+    right: 0.25rem;
+    background: var(--blood);
+    color: white;
+    padding: 0.2rem 0.4rem;
+    border: 1px solid var(--blood-dark);
+    font-size: 0.75rem;
+    font-weight: 700;
+    min-width: 1.5rem;
+    text-align: center;
+    box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* ─── Página/sección principal tipo menú RPG ─── */
+.rpg-page {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding: 2rem;
+    min-height: 100%;
+}
+
+.rpg-page__header {
+    text-align: center;
+    border-bottom: 2px dashed var(--gold);
+    padding-bottom: 1rem;
+}
+
+.rpg-page__title {
+    font-family: "Cinzel", serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--ink);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5);
+    margin-bottom: 0.5rem;
+}
+
+.rpg-page__subtitle {
+    font-family: "EB Garamond", serif;
+    font-size: 1rem;
+    color: var(--ink-faded);
+    font-style: italic;
+}
+
+/* ─── Sección dentro de página RPG ─── */
+.rpg-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.rpg-section__title {
+    font-family: "Cinzel", serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ink);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding-bottom: 0.5rem;
+    border-bottom: var(--px) dashed var(--gold);
+}
+
+/* ─── Fila de lista RPG (para tablas, inventarios) ─── */
+.rpg-list-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--parchment);
+    border-left: var(--px) solid var(--gold);
+    border-bottom: 1px solid var(--parchment-shadow);
+    transition: all var(--transition-normal);
+}
+
+.rpg-list-item:hover {
+    background: rgba(184, 134, 11, 0.05);
+    border-left-color: var(--gold-bright);
+}
+
+.rpg-list-item__icon {
+    font-size: 1.5rem;
+    width: 2rem;
+    text-align: center;
+    filter: drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.2));
+}
+
+.rpg-list-item__content {
+    flex: 1;
+}
+
+.rpg-list-item__title {
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.25rem;
+}
+
+.rpg-list-item__description {
+    font-size: 0.9rem;
+    color: var(--ink-faded);
+}
+
+/* ─── Esquina decorativa (tipo JRPG) ─── */
+.rpg-corner {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: var(--gold);
+    opacity: 0.6;
+}
+
+.rpg-corner--tl { top: 4px; left: 4px; }
+.rpg-corner--tr { top: 4px; right: 4px; }
+.rpg-corner--bl { bottom: 4px; left: 4px; }
+.rpg-corner--br { bottom: 4px; right: 4px; }

@@ -18,20 +18,42 @@
    botón "Salir" de la cabecera.
    ========================================================================= */
 
-/* ─── 1. Sobrescritura de tokens ─── */
+/* ─── 1. Sobrescritura de tokens — Dungeon Mode ─── */
 
 :root[data-theme="dark"] {
+    /* ─── Pergamino → Piedra/Madera oscura ─── */
     --parchment:          #2a2520;
     --parchment-dark:     #1f1b17;
     --parchment-shadow:   #524439;
+
+    /* ─── Tinta → Pergamino claro ─── */
     --ink:                #e8d8b8;
     --ink-faded:          #9d8b6e;
+
+    /* ─── Oro → Más brillante en oscuridad ─── */
     --gold:               #d4a435;
     --gold-bright:        #f5c252;
+
+    /* ─── Sangre → Más luminosa ─── */
     --blood:              #b85d5d;
     --blood-dark:         #8b3a3a;
+
+    /* ─── Materiales oscuros ─── */
     --leather:            #1a1410;
+    --stone-gray:         #4a4a4a;
+    --wood-dark:          #2a1f1a;
+
+    /* ─── Naturaleza oscura ─── */
+    --forest-green:       #3d5a2e;
+    --forest-light:       #5a7d45;
+
+    /* ─── Noche → Aún más oscuro ─── */
+    --night-blue:         #1a2a3d;
+    --night-light:        #2d4660;
+
+    /* ─── Sombra profunda ─── */
     --shadow:             rgba(0, 0, 0, 0.6);
+    --shadow-dark:        rgba(0, 0, 0, 0.8);
 }
 
 /* ─── 2. Body ─── */
@@ -370,4 +392,244 @@
 
 :root[data-theme="dark"] .inventory-item {
     border-bottom-color: var(--parchment-shadow);
+}
+
+/* ─── 18. Paneles RPG — Dungeon Mode ─── */
+
+:root[data-theme="dark"] .rpg-panel {
+    background: var(--parchment-dark);
+    border-color: var(--gold);
+}
+
+:root[data-theme="dark"] .rpg-panel::before {
+    border-color: var(--gold);
+    opacity: 0.2;
+}
+
+:root[data-theme="dark"] .rpg-panel--stone {
+    background: #3a3a3a;
+    border-color: #6c6c6c;
+}
+
+:root[data-theme="dark"] .rpg-panel--stone::before {
+    border-color: #6c6c6c;
+}
+
+:root[data-theme="dark"] .rpg-panel--wood {
+    background: #3d2817;
+    border-color: #5a4530;
+}
+
+:root[data-theme="dark"] .rpg-panel--wood::before {
+    border-color: #5a4530;
+}
+
+:root[data-theme="dark"] .rpg-panel--magic {
+    background: #1f2a3d;
+    border-color: var(--night-light);
+    box-shadow:
+        inset 0 0 0 var(--px) var(--night-light),
+        0 0 12px rgba(45, 70, 96, 0.5);
+}
+
+:root[data-theme="dark"] .rpg-panel--magic::before {
+    border-color: var(--night-light);
+}
+
+:root[data-theme="dark"] .rpg-panel--danger {
+    background: #3d2a2a;
+    border-color: #b85d5d;
+}
+
+:root[data-theme="dark"] .rpg-panel--danger::before {
+    border-color: #b85d5d;
+}
+
+:root[data-theme="dark"] .rpg-panel--success {
+    background: #2a3d2a;
+    border-color: #5a7d45;
+}
+
+:root[data-theme="dark"] .rpg-panel--success::before {
+    border-color: #5a7d45;
+}
+
+:root[data-theme="dark"] .rpg-panel__title {
+    color: var(--gold-bright);
+    border-bottom-color: var(--gold-bright);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+:root[data-theme="dark"] .rpg-divider {
+    background: repeating-linear-gradient(
+        90deg,
+        var(--gold-bright),
+        var(--gold-bright) 4px,
+        transparent 4px,
+        transparent 8px
+    );
+}
+
+:root[data-theme="dark"] .rpg-badge {
+    background: var(--gold);
+    color: #1a1410;
+}
+
+:root[data-theme="dark"] .rpg-badge--danger {
+    background: var(--blood);
+    color: white;
+}
+
+:root[data-theme="dark"] .rpg-badge--success {
+    background: var(--forest-light);
+    color: #1a1410;
+}
+
+:root[data-theme="dark"] .rpg-badge--magic {
+    background: var(--night-light);
+    color: white;
+}
+
+:root[data-theme="dark"] .rpg-slot {
+    background: var(--parchment-shadow);
+    border-color: var(--gold-bright);
+    box-shadow:
+        inset 0 0 0 var(--px) #3a3a3a,
+        0 var(--px) 4px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme="dark"] .rpg-slot:hover {
+    background: var(--gold);
+    box-shadow:
+        inset 0 0 0 var(--px) #3a3a3a,
+        var(--px) calc(var(--px) * 1.5) 6px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme="dark"] .rpg-list-item {
+    background: var(--parchment-shadow);
+    border-left-color: var(--gold-bright);
+    border-bottom-color: #3a3a3a;
+}
+
+:root[data-theme="dark"] .rpg-list-item:hover {
+    background: rgba(212, 164, 53, 0.1);
+    border-left-color: var(--gold-bright);
+}
+
+:root[data-theme="dark"] .rpg-list-item__title {
+    color: var(--gold-bright);
+}
+
+:root[data-theme="dark"] .rpg-list-item__description {
+    color: #9d8b6e;
+}
+
+:root[data-theme="dark"] .rpg-page__title {
+    color: var(--gold-bright);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+:root[data-theme="dark"] .rpg-page__subtitle {
+    color: #9d8b6e;
+}
+
+:root[data-theme="dark"] .rpg-section__title {
+    color: var(--gold-bright);
+    border-bottom-color: var(--gold-bright);
+}
+
+/* ─── 19. Efectos RPG — Dungeon Mode ─── */
+
+:root[data-theme="dark"] .rpg-dialog {
+    background: var(--parchment-dark);
+    border-color: var(--gold);
+}
+
+:root[data-theme="dark"] .rpg-dialog__speaker {
+    color: var(--gold-bright);
+}
+
+:root[data-theme="dark"] .rpg-dialog__text {
+    color: var(--ink);
+}
+
+:root[data-theme="dark"] .rpg-dialog__choice {
+    background: #3a3a3a;
+    border-color: var(--gold-bright);
+    color: var(--ink);
+}
+
+:root[data-theme="dark"] .rpg-dialog__choice:hover {
+    background: var(--gold);
+    color: #1a1410;
+}
+
+:root[data-theme="dark"] .rpg-combat-panel {
+    background: var(--parchment-shadow);
+    border-color: #b85d5d;
+}
+
+:root[data-theme="dark"] .rpg-combat-panel__title {
+    color: #ff9999;
+}
+
+:root[data-theme="dark"] .rpg-combat-action {
+    background: rgba(212, 164, 53, 0.08);
+    border-color: var(--gold-bright);
+    color: var(--ink);
+}
+
+:root[data-theme="dark"] .rpg-combat-action:hover {
+    background: var(--gold);
+    color: #1a1410;
+}
+
+:root[data-theme="dark"] .rpg-notification {
+    background: var(--parchment-shadow);
+    border-color: var(--gold-bright);
+    color: var(--ink);
+}
+
+:root[data-theme="dark"] .rpg-notification--success {
+    border-color: #5a7d45;
+    background: rgba(90, 125, 69, 0.1);
+}
+
+:root[data-theme="dark"] .rpg-notification--danger {
+    border-color: #b85d5d;
+    background: rgba(184, 93, 93, 0.1);
+}
+
+:root[data-theme="dark"] .rpg-notification--magic {
+    border-color: var(--night-light);
+    background: rgba(45, 70, 96, 0.1);
+}
+
+:root[data-theme="dark"] .rpg-progress-bar {
+    background: #3a3a3a;
+    border-color: #6c6c6c;
+}
+
+:root[data-theme="dark"] .rpg-character-card {
+    background: var(--parchment-shadow);
+    border-color: var(--gold-bright);
+}
+
+:root[data-theme="dark"] .rpg-character-card__name {
+    color: var(--gold-bright);
+}
+
+:root[data-theme="dark"] .rpg-character-card__header {
+    border-bottom-color: var(--gold-bright);
+}
+
+:root[data-theme="dark"] .rpg-tooltip {
+    background: var(--parchment-dark);
+    border-color: var(--gold-bright);
+    color: var(--ink);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme="dark"] .rpg-tooltip::before {
+    border-top-color: var(--gold-bright);
 }

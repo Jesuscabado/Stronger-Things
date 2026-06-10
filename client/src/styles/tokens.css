@@ -1,18 +1,47 @@
 /* =========================================================================
-   Tokens — paleta y variables de diseño (tema claro/pergamino).
-   El tema oscuro sobrescribe estas variables en themes/dark.css.
+   Tokens — paleta y variables de diseño (tema claro/Ancient Scroll Mode).
+   El tema oscuro sobrescribe estas variables en themes/dark.css (Dungeon Mode).
    ========================================================================= */
 
 :root {
+    /* ─── Pergamino (fondo principal) ─── */
     --parchment: #f4e8d0;
     --parchment-dark: #e8d8b8;
     --parchment-shadow: #c9b58e;
+
+    /* ─── Tinta (texto) ─── */
     --ink: #2b1810;
     --ink-faded: #5a4530;
+
+    /* ─── Oro (acentos, bordes dorados) ─── */
     --gold: #b8860b;
     --gold-bright: #daa520;
+
+    /* ─── Sangre (peligro, énfasis rojo) ─── */
     --blood: #8b0000;
     --blood-dark: #5a0000;
+
+    /* ─── Materiales (madera, cuero, piedra) ─── */
     --leather: #3d2817;
+    --stone-gray: #6c6c6c;
+    --wood-dark: #4a3428;
+
+    /* ─── Naturaleza (bosque, plantas) ─── */
+    --forest-green: #4d6b3c;
+    --forest-light: #6b8e52;
+
+    /* ─── Noche (azul oscuro para elementos mágicos) ─── */
+    --night-blue: #243b55;
+    --night-light: #3d5a8c;
+
+    /* ─── Sombra ─── */
     --shadow: rgba(43, 24, 16, 0.4);
+    --shadow-dark: rgba(43, 24, 16, 0.7);
+
+    /* ─── Píxel Art: ancho de bordes pixelados ─── */
+    --px: 2px;
+
+    /* ─── Transiciones ─── */
+    --transition-fast: 0.12s steps(2);
+    --transition-normal: 0.25s ease;
 }
