@@ -7,11 +7,11 @@ export default function ThemeToggle() {
         <button
             className="theme-toggle"
             onClick={toggleTheme}
-            aria-label={isDark ? "Activar modo claro" : "Activar modo oscuro"}
-            title={isDark ? "Modo claro" : "Modo oscuro"}
+            aria-label={isDark ? "Activar Ancient Scroll Mode" : "Activar Dungeon Mode"}
+            title={isDark ? "Ancient Scroll Mode" : "Dungeon Mode"}
         >
             <span className="theme-toggle__icon">
-                {isDark ? "☀" : "🌙"}
+                {isDark ? "🔦" : "🏛️"}
             </span>
         </button>
     );

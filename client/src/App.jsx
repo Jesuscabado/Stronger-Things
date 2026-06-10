@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Header from "./components/layout/Header.jsx";
 import Footer from "./components/layout/Footer.jsx";
@@ -23,6 +23,11 @@ import LicensesPage from "./pages/LicensesPage.jsx";
 import PrivacyPage from "./pages/PrivacyPage.jsx";
 import TermsPage from "./pages/TermsPage.jsx";
 import AccountPage from "./pages/AccountPage.jsx";
+
+// Vitrina del sistema de diseño RPG — lazy para no engordar el bundle principal
+const ComponentShowcase = lazy(() =>
+    import("./components/rpg/examples/ComponentShowcase.jsx").then(m => ({ default: m.ComponentShowcase }))
+);
 
 function HomeRedirect() {
     const { user } = useAuth();
@@ -93,6 +98,11 @@ export default function App() {
                 } />
                 <Route path="/maps/:id/edit" element={
                     <ProtectedRoute><MapEditorPage /></ProtectedRoute>
+                } />
+                <Route path="/rpg-demo" element={
+                    <Suspense fallback={<div className="container"><p>Cargando vitrina…</p></div>}>
+                        <ComponentShowcase />
+                    </Suspense>
                 } />
                 <Route path="*" element={<div className="container"><h1>Aquí no hay nada</h1></div>} />
             </Routes>
