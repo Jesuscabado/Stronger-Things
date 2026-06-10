@@ -214,11 +214,17 @@
     color: white;
     padding: 0.2rem 0.4rem;
     border: 1px solid var(--blood-dark);
+    font-family: var(--font-pixel);
     font-size: 0.75rem;
     font-weight: 700;
     min-width: 1.5rem;
     text-align: center;
     box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* ─── Utilidad: números con tipografía pixel ─── */
+.rpg-number {
+    font-family: var(--font-pixel);
 }
 
 /* ─── Página/sección principal tipo menú RPG ─── */

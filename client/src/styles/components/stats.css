@@ -25,8 +25,8 @@
     color: var(--ink-faded);
     letter-spacing: 0.1em;
 }
-.stat__value { font-size: 1.6rem; font-weight: bold; line-height: 1; }
-.stat__mod { font-size: 0.85rem; color: var(--ink-faded); }
+.stat__value { font-family: var(--font-pixel); font-size: 1.6rem; font-weight: bold; line-height: 1; }
+.stat__mod { font-family: var(--font-pixel); font-size: 0.85rem; color: var(--ink-faded); }
 
 /* ─── Salvaciones y habilidades (listas tipo D&D) ─── */
 
@@ -83,7 +83,7 @@
 .dnd-list-row__mod {
     font-weight: bold;
     text-align: center;
-    font-family: "Cinzel", serif;
+    font-family: var(--font-pixel, "Cinzel", serif);
     color: var(--ink, #3d2817);
     border-bottom: 1px solid var(--parchment-shadow, #c4a878);
     padding: 0.1rem 0.3rem;

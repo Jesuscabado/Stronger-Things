@@ -41,6 +41,9 @@
     /* ─── Píxel Art: ancho de bordes pixelados ─── */
     --px: 2px;
 
+    /* ─── Tipografía pixel para números y estadísticas ─── */
+    --font-pixel: "Pixelify Sans", "Courier New", monospace;
+
     /* ─── Transiciones ─── */
     --transition-fast: 0.12s steps(2);
     --transition-normal: 0.25s ease;

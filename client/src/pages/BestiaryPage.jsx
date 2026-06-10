@@ -482,7 +482,7 @@ function MonsterDetailModal({ monster, campaigns, isAdmin, onClose, onEdit, onDe
                     {["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"].map(k => (
                         <div key={k}>
                             <div style={{ fontFamily: "Cinzel, serif", fontSize: "0.7rem", color: "var(--ink-faded)", textTransform: "uppercase" }}>{k.slice(0, 3)}</div>
-                            <div style={{ fontWeight: 700, color: "var(--gold)" }}>{abil(k)}</div>
+                            <div className="rpg-number" style={{ fontWeight: 700, color: "var(--gold)" }}>{abil(k)}</div>
                         </div>
                     ))}
                 </div>

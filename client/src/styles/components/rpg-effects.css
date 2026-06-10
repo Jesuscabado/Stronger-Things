@@ -134,7 +134,7 @@
 /* ─── Indicador de daño (damage number) ─── */
 .rpg-damage-number {
     position: absolute;
-    font-family: "Cinzel", serif;
+    font-family: var(--font-pixel);
     font-weight: 800;
     font-size: 1.5rem;
     color: var(--blood);
@@ -256,6 +256,7 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
+    font-family: var(--font-pixel);
     font-size: 0.75rem;
     font-weight: 700;
     color: white;

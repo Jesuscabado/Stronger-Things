@@ -944,7 +944,7 @@ function CampaignDashboard({ campaign, color, bg }) {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: "0.6rem", marginBottom: "1.2rem" }}>
                 {stats.map(({ label, value }) => (
                     <div key={label} style={{ background: bg, border: `1px solid ${color}33`, borderLeft: `3px solid ${color}`, borderRadius: "4px", padding: "0.65rem 0.85rem", textAlign: "center" }}>
-                        <div style={{ fontSize: "1.6rem", fontWeight: 700, color, lineHeight: 1 }}>{value}</div>
+                        <div className="rpg-number" style={{ fontSize: "1.6rem", fontWeight: 700, color, lineHeight: 1 }}>{value}</div>
                         <div style={{ fontSize: "0.7rem", color: "var(--ink-faded)", textTransform: "uppercase", letterSpacing: "0.05em", marginTop: "0.25rem" }}>{label}</div>
                     </div>
                 ))}
