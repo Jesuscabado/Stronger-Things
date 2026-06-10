@@ -152,6 +152,13 @@
     border-color: #1a2a40;
 }
 
+/* Versión compacta: para tarjetas y listas densas */
+.rpg-badge--small {
+    font-size: 0.68rem;
+    padding: 0.15rem 0.45rem;
+    box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
+}
+
 /* ─── Grid de elementos tipo "slot" (inventario, misiones) ─── */
 .rpg-grid {
     display: grid;

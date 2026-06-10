@@ -7,10 +7,11 @@
  *   <RPGBadge variant="danger">Peligroso</RPGBadge>
  */
 
-export function RPGBadge({ children, variant = 'default' }) {
+export function RPGBadge({ children, variant = 'default', small = false, className = '', style }) {
   const variantClass = variant === 'default' ? '' : `rpg-badge--${variant}`;
+  const sizeClass = small ? 'rpg-badge--small' : '';
   return (
-    <span className={`rpg-badge ${variantClass}`.trim()}>
+    <span className={`rpg-badge ${variantClass} ${sizeClass} ${className}`.trim()} style={style}>
       {children}
     </span>
   );
