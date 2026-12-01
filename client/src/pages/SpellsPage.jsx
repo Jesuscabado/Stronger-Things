@@ -460,7 +460,7 @@ export default function SpellsPage() {
                     {selected && (
                         <SpellDetailModal
                             spell={selected}
-                            isAdmin={isAdmin}
+                            canDelete={isAdmin || (!selected.isPublic && selected.createdBy === user?._id)}
                             onClose={() => setSelected(null)}
                             onDelete={() => { setSelected(null); handleDelete(selected); }}
                         />
@@ -489,9 +489,8 @@ function SpellCard({ spell, onClick, showLevelBadge }) {
     );
 }
 
-function SpellDetailModal({ spell, isAdmin, onClose, onDelete }) {
+function SpellDetailModal({ spell, canDelete, onClose, onDelete }) {
     const { color: schoolColor, bg: schoolBg } = spellSchoolColor(spell.school);
-    const canDelete = !spell.isPublic || isAdmin;
 
     return (
         <div className="modal-overlay" onClick={onClose}>

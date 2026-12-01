@@ -57,8 +57,12 @@ export const uploadMonsterImage = (buffer, monsterId) =>
 
 // ─── Eliminación ─────────────────────────────────────────────────────────────
 
-export const deleteFromCloudinary = (publicId) =>
-    cloudinary.uploader.destroy(publicId, { resource_type: "raw" });
+// Las hojas PDF se suben como "image"; se prueba "raw" por si hay archivos antiguos
+export const deleteFromCloudinary = async (publicId) => {
+    const result = await cloudinary.uploader.destroy(publicId, { resource_type: "image" });
+    if (result.result !== "not found") return result;
+    return cloudinary.uploader.destroy(publicId, { resource_type: "raw" });
+};
 
 export const deleteImageFromCloudinary = (publicId) =>
     cloudinary.uploader.destroy(publicId, { resource_type: "image" });

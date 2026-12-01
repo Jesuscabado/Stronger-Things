@@ -4,6 +4,14 @@ import { OAuth2Client } from "google-auth-library";
 import User from "../models/User.js";
 
 const SALT_ROUNDS = 10;
+const MIN_PASSWORD_LENGTH = 6;   // igual que el formulario de registro
+
+// Rechaza objetos u otros tipos que podrían colarse como filtros de Mongo
+const assertStrings = (...values) => {
+    if (values.some(v => typeof v !== "string")) {
+        throw Object.assign(new Error("Datos inválidos"), { status: 400 });
+    }
+};
 
 // Cliente OAuth de Google. Se inicializa una vez con el Client ID del .env.
 // Se usa solo para verificar el id_token que envía el frontend.
@@ -14,6 +22,14 @@ const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
  * Lanza error 400 si el email/username ya existen.
  */
 export const registerUser = async ({ username, email, password }) => {
+    assertStrings(username, email, password);
+    if (password.length < MIN_PASSWORD_LENGTH) {
+        throw Object.assign(
+            new Error(`La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres`),
+            { status: 400 }
+        );
+    }
+
     const exists = await User.findOne({ $or: [{ email }, { username }] });
     if (exists) {
         const err = new Error("Email o username ya registrado");
@@ -31,6 +47,8 @@ export const registerUser = async ({ username, email, password }) => {
  * Lanza 401 si email o password no son válidos.
  */
 export const loginUser = async ({ email, password }) => {
+    assertStrings(email, password);
+
     const user = await User.findOne({ email });
     if (!user) {
         const err = new Error("Credenciales inválidas");
@@ -65,7 +83,8 @@ export const loginUser = async ({ email, password }) => {
  * email y los datos del perfil, y:
  *   - Si existe un usuario con ese googleId  → login directo.
  *   - Si existe un usuario con ese email (registro local) → vincula la
- *     cuenta (provider pasa a "both") y login.
+ *     cuenta, descarta la contraseña local y login. El registro local no
+ *     verifica el email, así que esa contraseña pudo ponerla un tercero.
  *   - Si no existe ningún usuario → crea uno nuevo (provider "google").
  *
  * Devuelve { user, token } igual que loginUser, reutilizando el mismo
@@ -112,7 +131,8 @@ export const loginWithGoogle = async (credential) => {
         if (user) {
             // Ya tenía cuenta local: la vinculamos con Google.
             user.googleId = googleId;
-            user.provider = user.provider === "local" ? "both" : "google";
+            user.provider = "google";
+            user.password_hash = undefined;
             await user.save();
         } else {
             // 4) Usuario totalmente nuevo: crear con provider "google".
@@ -172,12 +192,16 @@ export const verifyToken = (token) => jwt.verify(token, process.env.JWT_SECRET);
  *   2. Personajes del usuario
  *   3. Cloudinary assets de monstruos privados (imagen)
  *   4. Monstruos privados del usuario
- *   5. El propio usuario
+ *   5. Campañas, mapas y sesiones que dirigía
+ *   6. El propio usuario
  */
 export const deleteAccount = async (userId) => {
-    const [Character, Monster] = await Promise.all([
+    const [Character, Monster, Campaign, GameMap, Session] = await Promise.all([
         import("../models/Character.js").then(m => m.default),
-        import("../models/Monster.js").then(m => m.default)
+        import("../models/Monster.js").then(m => m.default),
+        import("../models/Campaign.js").then(m => m.default),
+        import("../models/Map.js").then(m => m.default),
+        import("../models/Session.js").then(m => m.default)
     ]);
     const { deleteFromCloudinary, deleteImageFromCloudinary } = await import("./cloudinaryService.js");
 
@@ -208,6 +232,13 @@ export const deleteAccount = async (userId) => {
     // 4. Borrar monstruos privados
     await Monster.deleteMany({ user: userId, isPublic: false });
 
-    // 5. Borrar usuario
+    // 5. Borrar lo que dirigía como DM
+    await Promise.all([
+        Campaign.deleteMany({ dm: userId }),
+        GameMap.deleteMany({ dm: userId }),
+        Session.deleteMany({ dm: userId })
+    ]);
+
+    // 6. Borrar usuario
     await User.findByIdAndDelete(userId);
 };
