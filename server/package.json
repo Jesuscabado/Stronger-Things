@@ -38,7 +38,8 @@
     "google-auth-library": "^10.6.2",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.5.0",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
     "nodemon": "^3.1.7"
