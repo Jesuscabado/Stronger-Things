@@ -172,12 +172,16 @@ export const verifyToken = (token) => jwt.verify(token, process.env.JWT_SECRET);
  *   2. Personajes del usuario
  *   3. Cloudinary assets de monstruos privados (imagen)
  *   4. Monstruos privados del usuario
- *   5. El propio usuario
+ *   5. Campañas, mapas y sesiones que dirigía
+ *   6. El propio usuario
  */
 export const deleteAccount = async (userId) => {
-    const [Character, Monster] = await Promise.all([
+    const [Character, Monster, Campaign, GameMap, Session] = await Promise.all([
         import("../models/Character.js").then(m => m.default),
-        import("../models/Monster.js").then(m => m.default)
+        import("../models/Monster.js").then(m => m.default),
+        import("../models/Campaign.js").then(m => m.default),
+        import("../models/Map.js").then(m => m.default),
+        import("../models/Session.js").then(m => m.default)
     ]);
     const { deleteFromCloudinary, deleteImageFromCloudinary } = await import("./cloudinaryService.js");
 
@@ -208,6 +212,13 @@ export const deleteAccount = async (userId) => {
     // 4. Borrar monstruos privados
     await Monster.deleteMany({ user: userId, isPublic: false });
 
-    // 5. Borrar usuario
+    // 5. Borrar lo que dirigía como DM
+    await Promise.all([
+        Campaign.deleteMany({ dm: userId }),
+        GameMap.deleteMany({ dm: userId }),
+        Session.deleteMany({ dm: userId })
+    ]);
+
+    // 6. Borrar usuario
     await User.findByIdAndDelete(userId);
 };
