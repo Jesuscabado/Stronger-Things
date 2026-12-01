@@ -1,4 +1,5 @@
 import BaseObject from "../models/BaseObject.js";
+import { sanitizeCatalogData, canManageEntry } from "../utils/ownership.js";
 
 export const findAllBaseObjects = () => BaseObject.find();
 export const findBaseObjectById = (id) => BaseObject.findById(id);
@@ -9,7 +10,7 @@ export const checkNameExists = async (name, excludeId = null) => {
     return !!(await BaseObject.findOne(query).lean());
 };
 
-export const createBaseObject = async (data) => {
+export const createBaseObject = async (data, user) => {
     const escaped = data.name.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const existing = await BaseObject.findOne({ name: new RegExp(`^${escaped}$`, "i") });
     if (existing) {
@@ -17,21 +18,21 @@ export const createBaseObject = async (data) => {
         err.status = 409;
         throw err;
     }
-    return BaseObject.create(data);
+    return BaseObject.create({ ...sanitizeCatalogData(data, user), createdBy: user._id });
 };
 
-export const updateBaseObject = async (id, data, isAdmin = false) => {
+export const updateBaseObject = async (id, data, user) => {
     const obj = await BaseObject.findById(id);
     if (!obj) throw Object.assign(new Error("Objeto no encontrado"), { status: 404 });
-    if (obj.isPublic && !isAdmin) throw Object.assign(new Error("Solo los administradores pueden modificar objetos del catálogo SRD"), { status: 403 });
-    Object.assign(obj, data);
+    if (!canManageEntry(obj, user)) throw Object.assign(new Error("Solo puedes modificar objetos que hayas creado"), { status: 403 });
+    Object.assign(obj, sanitizeCatalogData(data, user));
     return obj.save();
 };
 
-export const deleteBaseObject = async (id, isAdmin = false) => {
+export const deleteBaseObject = async (id, user) => {
     const obj = await BaseObject.findById(id);
     if (!obj) throw Object.assign(new Error("Objeto no encontrado"), { status: 404 });
-    if (obj.isPublic && !isAdmin) throw Object.assign(new Error("Solo los administradores pueden eliminar objetos del catálogo SRD"), { status: 403 });
+    if (!canManageEntry(obj, user)) throw Object.assign(new Error("Solo puedes eliminar objetos que hayas creado"), { status: 403 });
     await obj.deleteOne();
     return { deleted: true, id };
 };

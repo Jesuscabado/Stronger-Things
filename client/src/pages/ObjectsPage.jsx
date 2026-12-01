@@ -56,9 +56,8 @@ function ObjectCard({ o, onClick }) {
 
 // ─── Modal de detalle de objeto ──────────────────────────────────────────────
 
-function ObjectDetailModal({ object: o, isAdmin, onClose, onEdit, onDelete }) {
+function ObjectDetailModal({ object: o, canEdit, onClose, onEdit, onDelete }) {
     const { color, bg } = rarityColor(o.stats?.rarity);
-    const canEdit = !o.isPublic || isAdmin;
 
     return (
         <div className="modal-overlay" onClick={onClose}>
@@ -298,7 +297,7 @@ export default function ObjectsPage() {
             {selected && (
                 <ObjectDetailModal
                     object={selected}
-                    isAdmin={isAdmin}
+                    canEdit={isAdmin || (!selected.isPublic && selected.createdBy === user?._id)}
                     onClose={() => setSelected(null)}
                     onEdit={() => { setSelected(null); openEdit(selected); }}
                     onDelete={() => { setSelected(null); handleDelete(selected); }}
