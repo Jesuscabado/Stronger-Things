@@ -5,10 +5,12 @@ services:
     build: .
     restart: unless-stopped
     command: npm run dev
+    
     ports:
       - ${APP_PORT}:3000
     environment:
       APP_PORT: 3000
+      FRONTEND_URL: ${FRONTEND_URL}
       MONGO_HOST: ${MONGO_CONTAINER_NAME}    
       MONGO_PORT: ${MONGO_INTERNAL_PORT}     
       USE_DRIVE_STORAGE: "true"       
