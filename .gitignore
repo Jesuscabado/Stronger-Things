@@ -156,3 +156,5 @@ translations.json
 srd-equipment.json
 srd-monsters.json
 srd-spells.json
+# Ajustes propios de cada servidor (proxy, dominios)
+server/docker-compose.override.yml
