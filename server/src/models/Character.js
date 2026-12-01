@@ -220,6 +220,8 @@ const characterSchema = new mongoose.Schema(
         inspiration: { type: Boolean, default: false },
 
         gold: { type: Number, default: 0, min: 0 },
+        silver: { type: Number, default: 0, min: 0 },
+        copper: { type: Number, default: 0, min: 0 },
 
         abilityScores: {
             strength:     { type: Number, default: 10, min: 1, max: 30 },

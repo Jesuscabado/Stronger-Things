@@ -1,0 +1,62 @@
+/* =========================================================================
+   Buscador de objetos del inventario
+   ========================================================================= */
+
+.item-search input {
+    width: 100%;
+}
+
+.item-search__results {
+    list-style: none;
+    margin: 0.3rem 0 0;
+    padding: 0;
+    max-height: 240px;
+    overflow-y: auto;
+    background: var(--parchment, #f5e9d4);
+    border: var(--px, 2px) solid var(--gold, #b8860b);
+}
+
+.item-search__option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.5rem 0.8rem;
+    cursor: pointer;
+    color: var(--ink, #3d2817);
+}
+
+.item-search__option + .item-search__option {
+    border-top: 1px dotted var(--parchment-shadow, #c4a878);
+}
+
+.item-search__option--active {
+    background: rgba(184, 134, 11, 0.25);
+}
+
+.item-search__category {
+    font-size: 0.8rem;
+    color: var(--ink-faded, #8b6f47);
+    white-space: nowrap;
+}
+
+.item-search__empty {
+    padding: 0.5rem 0;
+    font-style: italic;
+    color: var(--ink-faded, #8b6f47);
+}
+
+.item-search__selected {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.5rem 0.8rem;
+    border: var(--px, 2px) solid var(--gold, #b8860b);
+}
+
+/* Sin objeto elegido el botón de añadir queda atenuado */
+.item-search__submit:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}

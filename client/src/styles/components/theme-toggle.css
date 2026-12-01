@@ -1,5 +1,5 @@
 /* =========================================================================
-   Botón de alternar tema (🏛️ Dungeon Mode / 🔦 Ancient Scroll Mode).
+   Botón de alternar tema (Dungeon Mode / Ancient Scroll Mode).
    Vive en el header: botón cuadrado pixel art con sombra dura.
    ========================================================================= */
 
@@ -31,7 +31,12 @@
     box-shadow: none;
 }
 
+.theme-toggle:hover {
+    color: #1a0f08;
+}
+
 .theme-toggle__icon {
-    font-size: 1.1rem;
-    line-height: 1;
+    width: 22px;
+    height: 22px;
+    display: block;
 }

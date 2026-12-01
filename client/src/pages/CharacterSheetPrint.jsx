@@ -295,9 +295,11 @@ export default function CharacterSheetPrint() {
                         </div>
 
                         <div className="gold-box">
-                            <span className="gold-label">💰 ORO:</span>
+                            <span className="gold-label">💰 MONEDAS:</span>
                             <span className="gold-value">
-                                {blank ? `${BLANK} po` : `${character.gold ?? 0} po`}
+                                {blank
+                                    ? `${BLANK} po · ${BLANK} pp · ${BLANK} pc`
+                                    : `${character.gold ?? 0} po · ${character.silver ?? 0} pp · ${character.copper ?? 0} pc`}
                             </span>
                         </div>
 
