@@ -1,0 +1,398 @@
+/* =========================================================================
+   RPG Effects — Efectos visuales avanzados tipo JRPG.
+   Diálogos, combate, notificaciones con estética retro.
+   ========================================================================= */
+
+/* ─── Caja de diálogo RPG (estilo JRPG clásico) ─── */
+.rpg-dialog {
+    background: var(--parchment);
+    border: var(--px) solid var(--gold);
+    box-shadow:
+        inset 0 0 0 var(--px) var(--gold),
+        0 4px 16px var(--shadow-dark);
+    padding: 1.5rem;
+    position: relative;
+    max-width: 600px;
+    animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.rpg-dialog__speaker {
+    font-family: "Cinzel", serif;
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 1rem;
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.rpg-dialog__text {
+    font-family: "EB Garamond", serif;
+    color: var(--ink);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.rpg-dialog__choices {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.rpg-dialog__choice {
+    padding: 0.6rem 1rem;
+    background: var(--parchment-dark);
+    border: var(--px) solid var(--gold);
+    color: var(--ink);
+    cursor: pointer;
+    font-family: "EB Garamond", serif;
+    transition: all var(--transition-fast);
+    text-align: left;
+}
+
+.rpg-dialog__choice:hover {
+    background: var(--gold);
+    color: var(--leather);
+    transform: translate(calc(var(--px) * -1), 0);
+    box-shadow: calc(var(--px) * 1.5) 0 0 rgba(0, 0, 0, 0.3);
+}
+
+.rpg-dialog__choice:active {
+    transform: translate(var(--px), 0);
+    box-shadow: none;
+}
+
+/* ─── Panel de combate (turnos, acciones) ─── */
+.rpg-combat-panel {
+    background: var(--parchment);
+    border: var(--px) dashed var(--blood);
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.rpg-combat-panel__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    border-bottom: var(--px) solid var(--blood);
+    padding-bottom: 0.5rem;
+}
+
+.rpg-combat-panel__title {
+    font-family: "Cinzel", serif;
+    font-weight: 700;
+    color: var(--blood);
+    font-size: 1.1rem;
+}
+
+.rpg-combat-panel__turn {
+    background: var(--blood);
+    color: white;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--blood-dark);
+    font-weight: 700;
+    font-size: 0.85rem;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.rpg-combat-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 0.75rem;
+}
+
+.rpg-combat-action {
+    padding: 0.8rem;
+    background: rgba(184, 134, 11, 0.1);
+    border: var(--px) solid var(--gold);
+    cursor: pointer;
+    text-align: center;
+    font-weight: 600;
+    color: var(--ink);
+    transition: all var(--transition-fast);
+}
+
+.rpg-combat-action:hover {
+    background: var(--gold);
+    color: var(--leather);
+    transform: translate(calc(var(--px) * -0.5), calc(var(--px) * -0.5));
+    box-shadow: var(--px) var(--px) 0 rgba(0, 0, 0, 0.3);
+}
+
+/* ─── Indicador de daño (damage number) ─── */
+.rpg-damage-number {
+    position: absolute;
+    font-family: var(--font-pixel);
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: var(--blood);
+    text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.8);
+    pointer-events: none;
+    animation: floatUp 1s ease-out forwards;
+}
+
+@keyframes floatUp {
+    0% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-40px);
+    }
+}
+
+.rpg-damage-number--heal {
+    color: var(--forest-green);
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.rpg-damage-number--crit {
+    animation: floatUpCrit 0.8s ease-out forwards;
+    filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+@keyframes floatUpCrit {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-20px) scale(1.3);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-60px) scale(0.8);
+    }
+}
+
+/* ─── Notificación RPG (evento de combate) ─── */
+.rpg-notification {
+    background: var(--parchment);
+    border: var(--px) solid var(--gold);
+    padding: 0.8rem 1rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--ink);
+    animation: slideInLeft 0.3s ease-out;
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.rpg-notification--success {
+    border-color: var(--forest-green);
+    background: rgba(77, 107, 60, 0.05);
+}
+
+.rpg-notification--danger {
+    border-color: var(--blood);
+    background: rgba(139, 0, 0, 0.05);
+}
+
+.rpg-notification--magic {
+    border-color: var(--night-blue);
+    background: rgba(36, 59, 85, 0.05);
+}
+
+/* ─── Barra de progreso RPG ─── */
+.rpg-progress-bar {
+    background: var(--parchment-shadow);
+    border: var(--px) solid var(--ink-faded);
+    height: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.rpg-progress-bar__fill {
+    background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+    height: 100%;
+    transition: width 0.5s ease;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.rpg-progress-bar__fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 2px,
+        rgba(255, 255, 255, 0.1) 2px,
+        rgba(255, 255, 255, 0.1) 4px
+    );
+}
+
+.rpg-progress-bar__label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-pixel);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    z-index: 1;
+    width: 100%;
+    text-align: center;
+}
+
+/* ─── Barra de vida/maná RPG ─── */
+.rpg-stat-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.rpg-stat-bar__label {
+    min-width: 50px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--ink-faded);
+    text-align: right;
+}
+
+.rpg-stat-bar__bar {
+    flex: 1;
+}
+
+.rpg-stat-bar__values {
+    font-size: 0.75rem;
+    color: var(--ink-faded);
+    margin-left: 0.5rem;
+}
+
+/* ─── Tarjeta de personaje combate ─── */
+.rpg-character-card {
+    background: var(--parchment);
+    border: var(--px) solid var(--gold);
+    padding: 1rem;
+    margin-bottom: 1rem;
+    position: relative;
+}
+
+.rpg-character-card__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 1rem;
+    border-bottom: 1px dashed var(--gold);
+    padding-bottom: 0.75rem;
+}
+
+.rpg-character-card__name {
+    font-family: "Cinzel", serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--ink);
+}
+
+.rpg-character-card__status {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.rpg-character-card__health {
+    margin-bottom: 0.75rem;
+}
+
+/* ─── Efecto visual de ataque/hechizo (destello) ─── */
+.rpg-flash {
+    animation: flashEffect 0.2s ease-out;
+}
+
+@keyframes flashEffect {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+        filter: brightness(1.5);
+    }
+}
+
+/* ─── Efecto visual de crítico ─── */
+.rpg-crit {
+    animation: critEffect 0.4s ease-out;
+}
+
+@keyframes critEffect {
+    0% {
+        transform: scale(0.8) rotate(-2deg);
+    }
+    50% {
+        transform: scale(1.1) rotate(1deg);
+    }
+    100% {
+        transform: scale(1) rotate(0);
+    }
+}
+
+/* ─── Tooltip RPG ─── */
+.rpg-tooltip {
+    position: absolute;
+    background: var(--parchment-dark);
+    border: var(--px) solid var(--gold);
+    padding: 0.6rem 0.8rem;
+    font-size: 0.85rem;
+    color: var(--ink);
+    z-index: 1000;
+    box-shadow: 0 4px 8px var(--shadow);
+    max-width: 200px;
+    pointer-events: none;
+    animation: tooltipFade 0.2s ease-out;
+}
+
+@keyframes tooltipFade {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.rpg-tooltip::before {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 12px;
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 4px solid var(--gold);
+}

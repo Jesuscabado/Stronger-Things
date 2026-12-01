@@ -5,16 +5,14 @@ services:
     build: .
     restart: unless-stopped
     command: npm run dev
+    
     ports:
       - ${APP_PORT}:3000
     environment:
       APP_PORT: 3000
+      FRONTEND_URL: ${FRONTEND_URL}
       MONGO_HOST: ${MONGO_CONTAINER_NAME}    
       MONGO_PORT: ${MONGO_INTERNAL_PORT}     
-      USE_DRIVE_STORAGE: "true"       
-      GOOGLE_DRIVE_FOLDER_ID: "176ccWPfs5cWqqbypskPnoaTcpNPIogNO"
-      GOOGLE_CREDENTIALS_PATH: "/app/google-credentials.json"
-      DRIVE_SHARE_PUBLIC: "true"
       MONGO_USER: ${MONGO_USER}
       MONGO_PASSWORD: ${MONGO_PASSWORD}
       MONGO_DB: ${MONGO_DB}
@@ -35,7 +33,7 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
       MONGO_INITDB_DATABASE: ${MONGO_DB}
     ports:
-      - ${MONGO_PORT}:${MONGO_INTERNAL_PORT}  # *****:27017
+      - 127.0.0.1:${MONGO_PORT}:${MONGO_INTERNAL_PORT}  # solo accesible desde esta máquina
     volumes:
       - mongo_data:/data/db
 

@@ -41,7 +41,8 @@ const baseObjectSchema = new mongoose.Schema(
         },
         cost: { type: Number, default: 0 },                // precio base en piezas de oro
         stats: { type: statsSchema, default: () => ({}) },
-        isPublic: { type: Boolean, default: false }        // true = SRD, no editable por el usuario
+        isPublic: { type: Boolean, default: false },        // true = SRD, no editable por el usuario
+        createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" }   // autor de la entrada
     },
     { timestamps: true }
 );

@@ -129,6 +129,9 @@ export const remove = async (id, userId, isAdmin = false) => {
     if (!isAdmin && (!monster.user || monster.user.toString() !== userId.toString())) {
         throw forbidden();
     }
+    if (monster.image?.cloudinaryPublicId) {
+        await deleteImageFromCloudinary(monster.image.cloudinaryPublicId).catch(() => {});
+    }
     await monster.deleteOne();
     return { ok: true };
 };

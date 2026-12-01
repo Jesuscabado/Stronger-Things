@@ -78,7 +78,12 @@ export default defineConfig({
             }
         })
     ],
+    /* allowedHosts y preview es para la configuracion de tailscale */
     server: {
-        port: 5173
+        port: 5173, allowedHosts: [".ts.net"] 
+    },
+preview: { 
+        port: 5173, allowedHosts: [".ts.net"] 
     }
+
 });

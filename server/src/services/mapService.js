@@ -123,10 +123,28 @@ function extractFirstJSON(text) {
     return clean.slice(start);
 }
 
+// Límites de la generación: el mayor tamaño que ofrece el editor es 40×30
+const MIN_SIZE          = 5;
+const MAX_COLS          = 40;
+const MAX_ROWS          = 30;
+const MAX_PROMPT_LENGTH = 2000;
+const MAX_STYLE_LENGTH  = 300;
+
+const clampSize = (value, fallback, max) =>
+    Math.max(MIN_SIZE, Math.min(max, Math.round(Number(value)) || fallback));
+
 export const generateFromPrompt = async (prompt, options = {}, _dmId) => {
-    const cols = Number(options?.cols) || 20;
-    const rows = Number(options?.rows) || 15;
-    const style = options?.style ? `\nESTILO ADICIONAL: ${options.style}` : "";
+    if (typeof prompt !== "string" || prompt.length > MAX_PROMPT_LENGTH) {
+        throw Object.assign(
+            new Error(`La descripción debe ser un texto de hasta ${MAX_PROMPT_LENGTH} caracteres`),
+            { status: 400 }
+        );
+    }
+    const cols = clampSize(options?.cols, 20, MAX_COLS);
+    const rows = clampSize(options?.rows, 15, MAX_ROWS);
+    const style = options?.style
+        ? `\nESTILO ADICIONAL: ${String(options.style).slice(0, MAX_STYLE_LENGTH)}`
+        : "";
 
     const tileList = VALID_TILE_IDS.map(id => `"${id}"`).join(", ");
 

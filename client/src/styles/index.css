@@ -23,6 +23,8 @@
 @import "./layout.css";
 @import "./forms.css";
 
+@import "./components/rpg-borders.css";
+@import "./components/rpg-effects.css";
 @import "./components/stats.css";
 @import "./components/inventory.css";
 @import "./components/narrative.css";

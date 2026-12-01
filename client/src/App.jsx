@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Header from "./components/layout/Header.jsx";
 import Footer from "./components/layout/Footer.jsx";
@@ -17,12 +17,22 @@ import CharacterSheetPrint from "./pages/CharacterSheetPrint.jsx";
 import DiaryPage from "./pages/DiaryPage.jsx";
 import BestiaryPage from "./pages/BestiaryPage.jsx";
 import CampaignsPage from "./pages/CampaignsPage.jsx";
-import MapsPage from "./pages/MapsPage.jsx";
-import MapEditorPage from "./pages/MapEditorPage.jsx";
 import LicensesPage from "./pages/LicensesPage.jsx";
 import PrivacyPage from "./pages/PrivacyPage.jsx";
 import TermsPage from "./pages/TermsPage.jsx";
 import AccountPage from "./pages/AccountPage.jsx";
+
+// Páginas pesadas con carga diferida: los mapas arrastran react-konva
+// (la mayor parte del bundle) y la vitrina RPG solo se visita en /rpg-demo.
+const MapsPage = lazy(() => import("./pages/MapsPage.jsx"));
+const MapEditorPage = lazy(() => import("./pages/MapEditorPage.jsx"));
+const ComponentShowcase = lazy(() =>
+    import("./components/rpg/examples/ComponentShowcase.jsx").then(m => ({ default: m.ComponentShowcase }))
+);
+
+const LazyFallback = () => (
+    <div className="container"><p style={{ color: "var(--ink-faded)" }}>Cargando…</p></div>
+);
 
 function HomeRedirect() {
     const { user } = useAuth();
@@ -49,6 +59,7 @@ export default function App() {
         <>
             <Header />
             {showWelcome && <WelcomeGuide user={user} onClose={closeWelcome} />}
+            <Suspense fallback={<LazyFallback />}>
             <Routes>
                 <Route path="/" element={<HomeRedirect />} />
                 <Route path="/admin" element={<AdminRoute><AdminPage /></AdminRoute>} />
@@ -94,8 +105,10 @@ export default function App() {
                 <Route path="/maps/:id/edit" element={
                     <ProtectedRoute><MapEditorPage /></ProtectedRoute>
                 } />
+                <Route path="/rpg-demo" element={<ComponentShowcase />} />
                 <Route path="*" element={<div className="container"><h1>Aquí no hay nada</h1></div>} />
             </Routes>
+            </Suspense>
             <Footer />
         </>
     );

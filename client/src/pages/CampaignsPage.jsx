@@ -5,6 +5,7 @@ import PageIntro from "../components/layout/PageIntro.jsx";
 import { monstersApi } from "../api/monsters.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { campaignColor, monsterTypeColor } from "../utils/dndColors.js";
+import { RPGBadge } from "../components/rpg/index.js";
 
 // ─── Iconos SVG ──────────────────────────────────────────────────────────────
 
@@ -17,7 +18,11 @@ const IconEdit = ({ size = 14 }) => (
 // ─── Constantes ───────────────────────────────────────────────────────────────
 
 const STATUS_LABEL = { planning: "Planificando", active: "En curso", paused: "En pausa", completed: "Completada" };
-const STATUS_COLOR = { planning: "var(--ink-faded)", active: "var(--gold-bright)", paused: "var(--parchment-shadow)", completed: "var(--blood)" };
+const STATUS_VARIANT = { planning: "magic", active: "success", paused: "default", completed: "danger" };
+
+const StatusBadge = ({ status }) => (
+    <RPGBadge variant={STATUS_VARIANT[status]} small>{STATUS_LABEL[status]}</RPGBadge>
+);
 
 const LOG_KIND_LABEL = { diary: "Diario", note: "Nota", encounter: "Encuentro" };
 const LOG_KIND_ICON  = { diary: "📖", note: "📝", encounter: "⚔️" };
@@ -70,7 +75,7 @@ function PlayerCampaigns() {
         <div className="container">
             <PageIntro pageKey="campaigns-player" text="Aquí puedes consultar las campañas en las que participas: sesiones jugadas, bitácora, notas que comparte tu DM y encuestas de disponibilidad." />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem", flexWrap: "wrap", gap: "0.75rem" }}>
-                <h1 style={{ margin: 0 }}>Mis campañas</h1>
+                <h1 className="rpg-page__title" style={{ margin: 0 }}>🗺️ Mis campañas</h1>
             </div>
 
             {error   && <div className="alert" style={{ cursor: "pointer" }} onClick={() => setError("")}>{error}</div>}
@@ -88,7 +93,7 @@ function PlayerCampaigns() {
                     onFlash={flash}
                 />
             ) : campaigns.length === 0 ? (
-                <div className="scroll-card" style={{ textAlign: "center", padding: "2.5rem 2rem" }}>
+                <div className="rpg-panel" style={{ textAlign: "center", padding: "2.5rem 2rem" }}>
                     <div style={{ fontSize: "3rem", marginBottom: "0.75rem" }}>🗺️</div>
                     <p style={{ color: "var(--ink-faded)", margin: 0 }}>
                         Todavía no participas en ninguna campaña. Pide a tu Director de Juego que añada a uno de tus personajes como aventurero.
@@ -106,7 +111,7 @@ function PlayerCampaigns() {
                                 onClick={() => setSelectedId(c._id)}
                             >
                                 <h3 style={{ margin: 0, color }}>{c.name}</h3>
-                                <span style={{ fontSize: "0.78rem", color: STATUS_COLOR[c.status] }}>● {STATUS_LABEL[c.status]}</span>
+                                <div style={{ marginTop: "0.3rem" }}><StatusBadge status={c.status} /></div>
                                 {c.description && <p style={{ margin: "0.35rem 0 0", fontSize: "0.82rem", color: "var(--ink-faded)" }}>{c.description}</p>}
                                 <p style={{ margin: "0.6rem 0 0", fontSize: "0.78rem", color: "var(--ink-faded)" }}>
                                     {c.sessions?.length || 0} sesión{c.sessions?.length !== 1 ? "es" : ""} · {c.participants?.length || 0} aventurero{c.participants?.length !== 1 ? "s" : ""}
@@ -152,7 +157,7 @@ function PlayerCampaignDetail({ campaign, colorIndex, onClose, onChanged, onErro
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem", marginBottom: "0.75rem" }}>
                 <div style={{ flex: 1, minWidth: "140px" }}>
                     <h2 style={{ margin: 0, color }}>{campaign.name}</h2>
-                    <span style={{ fontSize: "0.8rem", color: STATUS_COLOR[campaign.status] }}>● {STATUS_LABEL[campaign.status]}</span>
+                    <div style={{ margin: "0.2rem 0" }}><StatusBadge status={campaign.status} /></div>
                     {campaign.description && <p style={{ margin: "0.3rem 0 0", color: "var(--ink-faded)", fontSize: "0.85rem" }}>{campaign.description}</p>}
                 </div>
                 <button className="btn btn-small" onClick={onClose}>✕</button>
@@ -471,7 +476,7 @@ function Campaigns() {
             <PageIntro pageKey="campaigns" text="Aquí gestionas tus campañas de D&D. Crea campañas, añade sesiones con su log de eventos y gestiona los aventureros que participan en cada una." />
             {/* Cabecera */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem", flexWrap: "wrap", gap: "0.75rem" }}>
-                <h1 style={{ margin: 0 }}>Campañas</h1>
+                <h1 className="rpg-page__title" style={{ margin: 0 }}>📜 Campañas</h1>
                 <button className="btn btn-primary" onClick={openCreateCampaign}>+ Nueva campaña</button>
             </div>
 
@@ -481,8 +486,9 @@ function Campaigns() {
             {loading ? (
                 <p style={{ color: "var(--ink-faded)" }}>Cargando campañas…</p>
             ) : campaigns.length === 0 && !showCampaignForm ? (
-                <div className="scroll-card" style={{ textAlign: "center", padding: "2rem" }}>
-                    <p style={{ color: "var(--ink-faded)" }}>Aún no tienes campañas. ¡Crea la primera!</p>
+                <div className="rpg-panel" style={{ textAlign: "center", padding: "2rem" }}>
+                    <div style={{ fontSize: "3rem", marginBottom: "0.75rem" }}>🏰</div>
+                    <p style={{ color: "var(--ink-faded)", margin: 0 }}>Aún no tienes campañas. ¡Crea la primera!</p>
                 </div>
             ) : (() => {
                 const colorIdx = Object.fromEntries(
@@ -523,7 +529,7 @@ function Campaigns() {
                                 onEdit={() => openEditCampaign(selectedCampaign)}
                                 onDelete={() => deleteCampaign(selectedCampaign)}
                               />)
-                        : <div className="scroll-card" style={{ padding: "3rem 2rem", textAlign: "center", color: "var(--ink-faded)" }}>
+                        : <div className="rpg-panel" style={{ padding: "3rem 2rem", textAlign: "center", color: "var(--ink-faded)" }}>
                             <div style={{ fontSize: "2.5rem", marginBottom: "0.75rem" }}>🗺️</div>
                             <p style={{ margin: 0 }}>Selecciona una campaña para ver sus detalles</p>
                           </div>;
@@ -589,7 +595,7 @@ function CampaignCard({ campaign, colorIndex, isSelected, expanded, onToggle, on
                             {" · "}
                             {campaign.participants?.length || 0} aventurero{campaign.participants?.length !== 1 ? "s" : ""}
                         </p>
-                        <span style={{ fontSize: "0.72rem", color: STATUS_COLOR[campaign.status] }}>● {STATUS_LABEL[campaign.status]}</span>
+                        <StatusBadge status={campaign.status} />
                     </div>
                 </div>
             </div>
@@ -708,7 +714,7 @@ function CampaignDetail({ campaign, colorIndex, onClose, onSelectSession, onChan
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem", marginBottom: "0.75rem" }}>
                 <div style={{ flex: 1, minWidth: "140px" }}>
                     <h2 style={{ margin: 0, color }}>{campaign.name}</h2>
-                    <span style={{ fontSize: "0.8rem", color: STATUS_COLOR[campaign.status] }}>● {STATUS_LABEL[campaign.status]}</span>
+                    <div style={{ margin: "0.2rem 0" }}><StatusBadge status={campaign.status} /></div>
                     {campaign.description && <p style={{ margin: "0.3rem 0 0", color: "var(--ink-faded)", fontSize: "0.85rem" }}>{campaign.description}</p>}
                 </div>
                 <div style={{ display: "flex", gap: "0.4rem", flexShrink: 0, alignItems: "flex-start" }}>
@@ -938,7 +944,7 @@ function CampaignDashboard({ campaign, color, bg }) {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: "0.6rem", marginBottom: "1.2rem" }}>
                 {stats.map(({ label, value }) => (
                     <div key={label} style={{ background: bg, border: `1px solid ${color}33`, borderLeft: `3px solid ${color}`, borderRadius: "4px", padding: "0.65rem 0.85rem", textAlign: "center" }}>
-                        <div style={{ fontSize: "1.6rem", fontWeight: 700, color, lineHeight: 1 }}>{value}</div>
+                        <div className="rpg-number" style={{ fontSize: "1.6rem", fontWeight: 700, color, lineHeight: 1 }}>{value}</div>
                         <div style={{ fontSize: "0.7rem", color: "var(--ink-faded)", textTransform: "uppercase", letterSpacing: "0.05em", marginTop: "0.25rem" }}>{label}</div>
                     </div>
                 ))}

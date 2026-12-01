@@ -1,4 +1,5 @@
 import Spell from "../models/Spell.js";
+import { sanitizeCatalogData, canManageEntry } from "../utils/ownership.js";
 
 /**
  * Devuelve el catálogo de hechizos.
@@ -11,7 +12,8 @@ export const listSpells = async ({ charClass, level, search } = {}) => {
         query.level = Number(level);
     }
     if (search) {
-        query.name = { $regex: search, $options: "i" };
+        const escaped = String(search).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        query.name = { $regex: escaped, $options: "i" };
     }
     return Spell.find(query).sort({ level: 1, name: 1 });
 };
@@ -25,7 +27,7 @@ export const checkNameExists = async (name, excludeId = null) => {
     return !!(await Spell.findOne(query).lean());
 };
 
-export const createSpell = async (data) => {
+export const createSpell = async (data, user) => {
     const escaped = data.name.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const existing = await Spell.findOne({ name: new RegExp(`^${escaped}$`, "i") });
     if (existing) {
@@ -33,7 +35,7 @@ export const createSpell = async (data) => {
         err.status = 409;
         throw err;
     }
-    return Spell.create(data);
+    return Spell.create({ ...sanitizeCatalogData(data, user), createdBy: user._id });
 };
 
 export const upsertSpellByName = async (data) => {
@@ -44,10 +46,10 @@ export const upsertSpellByName = async (data) => {
     );
 };
 
-export const deleteSpell = async (id, isAdmin = false) => {
+export const deleteSpell = async (id, user) => {
     const spell = await Spell.findById(id);
     if (!spell) throw Object.assign(new Error("Hechizo no encontrado"), { status: 404 });
-    if (spell.isPublic && !isAdmin) throw Object.assign(new Error("Solo los administradores pueden eliminar hechizos del catálogo SRD"), { status: 403 });
+    if (!canManageEntry(spell, user)) throw Object.assign(new Error("Solo puedes eliminar hechizos que hayas creado"), { status: 403 });
     await spell.deleteOne();
     return { deleted: true };
 };

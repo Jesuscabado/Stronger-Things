@@ -1,0 +1,14 @@
+# Secretos: nunca dentro de la imagen
+.env
+.env.*
+!.env.example
+google-credentials.json
+
+node_modules
+npm-debug.log*
+logs
+*.log
+uploads
+Dockerfile
+docker-compose.yml
+.dockerignore
