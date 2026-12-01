@@ -20,6 +20,11 @@ import { logger } from "./utils/logger.js";
 const app = express();
 const PORT = process.env.APP_PORT || 3000;
 
+// Detrás de un proxy inverso, la IP real del cliente llega en X-Forwarded-For.
+// Solo se acepta esa cabecera de proxies en redes locales o privadas, así un
+// cliente que conecte directamente desde Internet no puede falsear su IP.
+app.set("trust proxy", ["loopback", "linklocal", "uniquelocal"]);
+
 const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
     .split(",")
     .map(o => o.trim());
