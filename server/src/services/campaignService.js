@@ -38,8 +38,23 @@ const detailPopulate = (q) =>
         .populate({ path: "encounterTemplates.monsters", select: "name challengeRating type size" })
         .populate({ path: "availabilityPolls.options.votes", select: "name charClass level avatar" });
 
-// Populate para la vista de jugador — igual que el detalle del DM pero sin notas privadas
-const playerPopulate = (q) => detailPopulate(q);
+// Populate para la vista de jugador: no incluye el material de preparación del DM
+const playerPopulate = (q) =>
+    q
+        .populate({ path: "participants.character", select: "name charClass level avatar" })
+        .populate({ path: "sessions.attendees",     select: "name charClass level avatar" })
+        .populate({ path: "sessions.log.monster",  select: "name challengeRating type" })
+        .populate({ path: "sessions.log.monsters", select: "name challengeRating type" })
+        .populate({ path: "availabilityPolls.options.votes", select: "name charClass level avatar" });
+
+// Campos privados del DM: notas, secretos y preparación de encuentros
+const DM_ONLY_FIELDS = ["notes", "noteCards", "monsters", "encounterTemplates"];
+
+const toPlayerView = (campaign) => {
+    const view = { ...campaign };
+    DM_ONLY_FIELDS.forEach(field => delete view[field]);
+    return view;
+};
 
 // ─── Campañas ─────────────────────────────────────────────────────────────────
 
@@ -81,7 +96,7 @@ export const remove = async (id, dmId) => {
 
 // ─── Vista de jugador ─────────────────────────────────────────────────────────
 // Un jugador "participa" en una campaña si alguno de sus personajes está en
-// campaign.participants. Las notas privadas del DM (noteCards) nunca se exponen.
+// campaign.participants. Los campos de DM_ONLY_FIELDS nunca se exponen.
 
 const charIdsOfUser = async (userId) => {
     const chars = await Character.find({ user: userId }).select("_id").lean();
@@ -93,10 +108,10 @@ export const listForPlayer = async (userId) => {
     const campaigns = await listPopulate(
         Campaign.find(
             { "participants.character": { $in: charIds } },
-            "name description status participants sessions notes createdAt"
+            "name description status participants sessions createdAt"
         ).sort({ createdAt: -1 })
     ).lean();
-    return campaigns.map(({ noteCards, ...rest }) => rest);
+    return campaigns.map(toPlayerView);
 };
 
 export const getForPlayer = async (id, userId) => {
@@ -106,8 +121,7 @@ export const getForPlayer = async (id, userId) => {
     const myCharIds = new Set(charIds.map(c => c.toString()));
     const isParticipant = campaign.participants.some(p => myCharIds.has((p.character?._id || p.character)?.toString()));
     if (!isParticipant) throw forbidden();
-    delete campaign.noteCards;
-    return campaign;
+    return toPlayerView(campaign);
 };
 
 // ─── Participantes ────────────────────────────────────────────────────────────
