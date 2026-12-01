@@ -35,6 +35,8 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(express.static("dist")); // sirve el build del cliente copiado en server/dist
+// express.static ignora las carpetas ocultas: .well-known (app Android) va aparte
+app.use("/.well-known", express.static("dist/.well-known"));
 app.use(requestLogger);  
 app.get("/", (req, res) => {
     res.json({ status: "ok", api: "StrongerThings - D&D 5e" });
@@ -50,6 +52,17 @@ app.use("/api/sessions",  sessionRoutes);
 app.use("/api/maps",      mapRoutes);
 app.use("/api/admin",     adminRoutes);
    // Middleware global de errores
+
+// Al recargar una ruta del cliente (p. ej. /campaigns) devuelve la web.
+// La API y los archivos que no existen siguen respondiendo 404.
+app.use((req, res, next) => {
+    const isPage = req.method === "GET"
+        && !/^\/api(\/|$)/i.test(req.path)
+        && !req.path.includes(".")
+        && req.accepts("html");
+    if (!isPage) return next();
+    res.sendFile("index.html", { root: "dist" }, err => { if (err) next(); });
+});
 
 app.use(notFoundHandler);
 app.use(errorHandler);
