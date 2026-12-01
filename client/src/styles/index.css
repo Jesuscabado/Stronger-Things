@@ -36,6 +36,8 @@
 @import "./components/error-boundary.css";
 @import "./components/override-popover.css";
 @import "./components/theme-toggle.css";
+@import "./components/coin-purse.css";
+@import "./components/item-search.css";
 @import "./components/footer.css";
 
 @import "./pages/auth.css";
