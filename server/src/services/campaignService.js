@@ -50,8 +50,15 @@ const playerPopulate = (q) =>
 // Campos privados del DM: notas, secretos y preparación de encuentros
 const DM_ONLY_FIELDS = ["notes", "noteCards", "monsters", "encounterTemplates"];
 
+// Las entradas "note" del log son apuntes del DM: solo las ve quien las escribe.
+// Los jugadores reciben el diario y los encuentros.
+const withoutDmLogNotes = (session) => ({
+    ...session,
+    log: (session.log || []).filter(entry => entry.kind !== "note")
+});
+
 const toPlayerView = (campaign) => {
-    const view = { ...campaign };
+    const view = { ...campaign, sessions: (campaign.sessions || []).map(withoutDmLogNotes) };
     DM_ONLY_FIELDS.forEach(field => delete view[field]);
     return view;
 };
