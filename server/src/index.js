@@ -34,6 +34,7 @@ app.use(cors({
     credentials: true
 }));
 app.use(express.json());
+app.use(express.static("dist")); // sirve el build del cliente copiado en server/dist
 app.use(requestLogger);  
 app.get("/", (req, res) => {
     res.json({ status: "ok", api: "StrongerThings - D&D 5e" });
