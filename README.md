@@ -24,7 +24,10 @@ Aplicación web **full-stack** para gestionar partidas de **Dungeons & Dragons 5
 - Registro/login con email+contraseña o cuenta Google
 - Creación y edición completa de personajes D&D 5e (atributos, modificadores, combate, HP, inventario, hechizos, personalidad, físico, idiomas)
 - Hoja de personaje imprimible en A4 (PDF del navegador)
+- Hoja rellenable en PDF: exportar un personaje e importar una hoja rellenada (con vista previa)
+- Monedero de oro, plata y cobre; buscador de objetos al añadir al inventario
 - Subida de hojas externas en PDF (alojadas en Cloudinary)
+- Estilo visual a elegir en «Mi cuenta» (Clásico, Manuscrito, Castillo, Taberna, PSone)
 - Avatares de personaje
 - Diario de aventuras por personaje + vista global de crónicas
 
@@ -45,6 +48,18 @@ Aplicación web **full-stack** para gestionar partidas de **Dungeons & Dragons 5
 
 ---
 
+## Guía de uso
+
+Para una explicación de cómo se usa la aplicación (roles, personajes, campañas, mapas, cuenta) consulta [`docs/GUIA_USUARIO.md`](docs/GUIA_USUARIO.md).
+
+## Permisos y roles
+
+- **Primer administrador:** ver «Crear el primer administrador» más abajo.
+- **Director de Juego (DM):** lo asigna un administrador desde **Admin → usuarios → botón «🎲 DM»**. Sin ese rol no se ven Campañas ni Bestiario. Un administrador no puede cambiarse sus propios roles desde el panel; para hacerte DM a ti mismo, pídeselo a otro administrador o usa `mongosh`: `db.users.updateOne({ email: "tu@email.com" }, { $set: { isDM: true } })`.
+- **Mapas y Campañas (permisos extra):** se conceden por usuario en el mismo panel. Los administradores tienen acceso a Mapas sin límite.
+
+---
+
 ## Stack tecnológico
 
 | Capa | Tecnología |
@@ -55,7 +70,7 @@ Aplicación web **full-stack** para gestionar partidas de **Dungeons & Dragons 5
 | Autenticación | JWT + bcrypt, Google OAuth 2.0 |
 | IA | Anthropic SDK — Claude Sonnet (generación de mapas) |
 | Almacenamiento | Cloudinary (PDFs y avatares) |
-| CSS | Módulos CSS con dos temas: pergamino (claro) y dungeon (oscuro) |
+| CSS | CSS por módulos con tema claro/oscuro y cuatro estilos opcionales (`data-estilo`) |
 
 ---
 
