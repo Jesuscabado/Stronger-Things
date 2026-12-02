@@ -335,7 +335,7 @@ const handleRemoveDiaryEntry = async (entryId) => {
                             <input type="number" min="0" max="100" value={newItem.durability} onChange={(e) => setNewItem({ ...newItem, durability: e.target.value })} />
                         </div>
                     </div>
-                    <button className="btn btn-primary btn-small item-search__submit" type="submit" disabled={!newItem.baseObject}>Añadir al inventario</button>
+                    <button className="btn btn-primary btn-small" type="submit" disabled={!newItem.baseObject}>Añadir al inventario</button>
                 </form>
             )}
 

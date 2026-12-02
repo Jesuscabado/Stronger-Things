@@ -26,6 +26,21 @@ export const charactersApi = {
     downloadSheet: (id) => api.download(`/api/characters/${id}/sheet`),
     // Hoja oficial rellenable generada desde el personaje (devuelve un Blob)
     downloadFillableSheet: (id) => api.download(`/api/characters/${id}/sheet.pdf`),
+    // Importar desde la hoja rellenable: previsualiza sin guardar y después confirma
+    importPdfPreview: (file, targetId) => {
+        const fd = new FormData();
+        if (targetId) fd.append("targetId", targetId);
+        fd.append("sheet", file);
+        return api.upload("/api/characters/import-pdf", fd);
+    },
+    importPdfConfirm: (file, { mode, targetId, keepPdf }) => {
+        const fd = new FormData();
+        fd.append("mode", mode);
+        if (targetId) fd.append("targetId", targetId);
+        fd.append("keepPdf", String(!!keepPdf));
+        fd.append("sheet", file);
+        return api.upload("/api/characters/import-pdf/confirm", fd);
+    },
     deleteSheet: (id) => api.del(`/api/characters/${id}/sheet`),
 
     // avatar

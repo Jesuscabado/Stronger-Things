@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { charactersApi } from "../api/characters.js";
 import PageIntro from "../components/layout/PageIntro.jsx";
+import ImportSheetModal from "../components/character/ImportSheetModal.jsx";
 import { useNameCheck } from "../hooks/useNameCheck.js";
 import { RPGBadge } from "../components/rpg/index.js";
 import {
@@ -18,6 +19,7 @@ export default function CharactersPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [showCreate, setShowCreate] = useState(false);
+    const [showImport, setShowImport] = useState(false);
     const [form, setForm] = useState(emptyForm);
     const navigate = useNavigate();
     const { nameError, nameChecking } = useNameCheck(charactersApi.checkName, form.name);
@@ -88,11 +90,18 @@ export default function CharactersPage() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
                 <h1 className="rpg-page__title" style={{ margin: 0 }}>⚔️ Mis personajes</h1>
                 {!showCreate && (
-                    <button className="btn btn-primary" onClick={startCreate}>+ Nuevo héroe</button>
+                    <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                        <button className="btn" onClick={() => setShowImport(true)} title="Crear o actualizar un personaje desde una hoja rellenable en PDF">
+                            ⬆ Importar hoja PDF
+                        </button>
+                        <button className="btn btn-primary" onClick={startCreate}>+ Nuevo héroe</button>
+                    </div>
                 )}
             </div>
 
             {error && <div className="alert">{error}</div>}
+
+            {showImport && <ImportSheetModal characters={characters} onClose={() => { setShowImport(false); load(); }} />}
 
             {showCreate && (
                 <div className="modal-overlay modal-overlay--form" onClick={cancelCreate}>

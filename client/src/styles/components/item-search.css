@@ -55,8 +55,8 @@
     border: var(--px, 2px) solid var(--gold, #b8860b);
 }
 
-/* Sin objeto elegido el botón de añadir queda atenuado */
-.item-search__submit:disabled {
+/* Botones desactivados: atenuados y sin cursor de acción */
+.btn:disabled {
     opacity: 0.45;
     cursor: not-allowed;
 }
