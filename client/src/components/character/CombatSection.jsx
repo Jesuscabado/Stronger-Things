@@ -2,7 +2,9 @@ import { useState, useEffect } from "react";
 import {
     abilityMod,
     formatMod,
-    proficiencyBonus
+    proficiencyBonus,
+    equippedWeapons as getEquippedWeapons,
+    weaponAttackBonus
 } from "../../utils/dndCalc.js";
 
 const HIT_DICE_TYPES = ["d6", "d8", "d10", "d12"];
@@ -55,26 +57,9 @@ export default function CombatSection({ character, onUpdate }) {
         onUpdate({ hitPoints: { ...hp, [field]: value } });
     };
 
-    // Calcular ataques desde armas equipadas del inventario
-    const equippedWeapons = character.inventory?.filter(
-        i => i.equipped && i.baseObject?.stats?.damage
-    ) || [];
-
-    const computeAttackBonus = (weapon) => {
-        const props = weapon.baseObject?.stats?.properties || [];
-        const isFinesse = props.some(p =>
-            p.toLowerCase().includes("sutileza") || p.toLowerCase().includes("finesse")
-        );
-        const isRanged = props.some(p =>
-            p.toLowerCase().includes("distancia") || p.toLowerCase().includes("ranged") ||
-            p.toLowerCase().includes("arrojadiza") || p.toLowerCase().includes("thrown")
-        );
-        const strMod = abilityMod(stats.strength);
-        const dxMod = dexMod;
-        // Sutileza = el mayor de los dos. A distancia = DES.
-        const baseMod = isRanged ? dxMod : (isFinesse ? Math.max(strMod, dxMod) : strMod);
-        return baseMod + pb;
-    };
+    // Ataques calculados desde las armas equipadas del inventario
+    const equippedWeapons = getEquippedWeapons(character);
+    const computeAttackBonus = (weapon) => weaponAttackBonus(character, weapon);
 
     return (
         <>

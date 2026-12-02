@@ -33,6 +33,7 @@ export default function CharacterDetailPage() {
     const [newItem, setNewItem] = useState({ baseObject: "", customName: "", quantity: 1, durability: 100 });
     const [editingItem, setEditingItem] = useState(null);
     const [showPreview, setShowPreview] = useState(false);
+    const [downloadingFillable, setDownloadingFillable] = useState(false);
 
     /* Carga inicial: solo se ejecuta una vez al montar.
        Después, todas las modificaciones aplican el personaje devuelto
@@ -173,6 +174,20 @@ export default function CharacterDetailPage() {
             a.click();
             URL.revokeObjectURL(url);
         } catch (err) { setError(err.message); }
+    };
+
+    const handleDownloadFillableSheet = async () => {
+        setDownloadingFillable(true);
+        try {
+            const blob = await charactersApi.downloadFillableSheet(id);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Hoja - ${character.name}.pdf`;
+            a.click();
+            URL.revokeObjectURL(url);
+        } catch (err) { setError(err.message); }
+        finally { setDownloadingFillable(false); }
     };
 
     const handleDeleteSheet = async () => {
@@ -320,7 +335,7 @@ const handleRemoveDiaryEntry = async (entryId) => {
                             <input type="number" min="0" max="100" value={newItem.durability} onChange={(e) => setNewItem({ ...newItem, durability: e.target.value })} />
                         </div>
                     </div>
-                    <button className="btn btn-primary btn-small item-search__submit" type="submit" disabled={!newItem.baseObject}>Añadir al inventario</button>
+                    <button className="btn btn-primary btn-small" type="submit" disabled={!newItem.baseObject}>Añadir al inventario</button>
                 </form>
             )}
 
@@ -426,12 +441,22 @@ const handleRemoveDiaryEntry = async (entryId) => {
         <div className="container">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
                 <button className="btn btn-small" onClick={() => navigate("/characters")}>← Volver</button>
-                <button
-                    className="btn btn-gold"
-                    onClick={() => window.open(`/characters/${id}/print`, "_blank")}
-                >
-                    🖨 Imprimir hoja
-                </button>
+                <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", justifyContent: "flex-end" }}>
+                    <button
+                        className="btn btn-gold"
+                        onClick={handleDownloadFillableSheet}
+                        disabled={downloadingFillable}
+                        title="PDF con campos editables, para rellenar en cualquier lector"
+                    >
+                        {downloadingFillable ? "Generando..." : "⬇ Descargar hoja rellenable"}
+                    </button>
+                    <button
+                        className="btn btn-gold"
+                        onClick={() => window.open(`/characters/${id}/print`, "_blank")}
+                    >
+                        🖨 Imprimir hoja
+                    </button>
+                </div>
             </div>
 
             {error && <div className="alert">{error}</div>}

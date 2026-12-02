@@ -158,3 +158,8 @@ srd-monsters.json
 srd-spells.json
 # Ajustes propios de cada servidor (proxy, dominios)
 server/docker-compose.override.yml
+
+# Hoja de personaje de Wizards of the Coast: solo para uso personal, no se redistribuye.
+# Colocar el PDF en blanco en server/assets/sheets/ y generar la plantilla
+# con "node scripts/build-sheet-template.js" desde server/
+server/assets/sheets/*.pdf
