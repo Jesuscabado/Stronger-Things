@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { characterSheetUpload, avatarUpload } from "../config/upload.js";
+import { characterSheetUpload, avatarUpload, sheetImportUpload } from "../config/upload.js";
 import {
     checkName,
     getAllCharacters,
@@ -14,6 +14,8 @@ import {
     downloadCharacterSheet,
     deleteCharacterSheet,
     downloadFillableSheet,
+    previewSheetImport,
+    confirmSheetImport,
     uploadAvatar,
     deleteAvatar,
     addSpellToCharacter,
@@ -35,6 +37,14 @@ router.use(authRequired);
 
 // Búsqueda global de personajes (sólo DMs, para añadir a sesiones)
 router.get("/search", dmRequired, searchCharactersForDM);
+
+// Importar un personaje desde la hoja rellenable (previsualización y confirmación)
+const importLimit = rateLimit({
+    max: 20, windowMs: 10 * 60_000, keyFn: (req) => String(req.user._id),
+    message: "Demasiadas importaciones. Espera unos minutos."
+});
+router.post("/import-pdf", importLimit, sheetImportUpload, previewSheetImport);
+router.post("/import-pdf/confirm", importLimit, sheetImportUpload, confirmSheetImport);
 
 // CRUD del personaje
 router.get("/check-name", checkName);

@@ -1,5 +1,6 @@
 import * as characterService from "../services/characterService.js";
 import { exportSheet } from "../services/pdfSheet/exportSheet.js";
+import * as sheetImport from "../services/pdfSheet/importService.js";
 
 const handleStatusError = (error, res, next) => {
     if (error.status) return res.status(error.status).json({ message: error.message });
@@ -115,6 +116,24 @@ export const downloadFillableSheet = async (req, res, next) => {
             ...(warnings.length && { "X-Sheet-Warnings": encodeURIComponent(warnings.join("; ")) })
         });
         res.send(Buffer.from(pdf));
+    } catch (error) { handleStatusError(error, res, next); }
+};
+
+// Importar una hoja rellenable: primero se previsualiza (no guarda nada)...
+export const previewSheetImport = async (req, res, next) => {
+    try {
+        res.json(await sheetImport.previewImport(req.file.buffer, req.user._id, req.body.targetId || null));
+    } catch (error) { handleStatusError(error, res, next); }
+};
+
+// ...y después se confirma: crea un personaje nuevo o sobrescribe uno del usuario
+export const confirmSheetImport = async (req, res, next) => {
+    try {
+        const { mode, targetId, keepPdf } = req.body;
+        const result = await sheetImport.applyImport(req.file, req.user._id, {
+            mode, targetId, keepPdf: keepPdf === "true"
+        });
+        res.status(mode === "create" ? 201 : 200).json(result);
     } catch (error) { handleStatusError(error, res, next); }
 };
 
