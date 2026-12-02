@@ -44,6 +44,7 @@
 @import "./pages/sheet-print.css";
 
 @import "./themes/dark.css";
+@import "./themes/medieval.css";
 
 @import "./responsive.css";
 @import "./print.css";
