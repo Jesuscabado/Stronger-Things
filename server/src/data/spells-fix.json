@@ -1,0 +1,227 @@
+[
+  {
+    "name": "Sueño",
+    "nameOriginal": "Dream",
+    "description": "Este conjuro moldea los sueños de una criatura. Elige una criatura que conozcas como objetivo de este conjuro. El objetivo debe estar en el mismo plano de existencia que tú. Las criaturas que no duermen, como los elfos, no pueden ser contactadas por este conjuro. Tú, o una criatura dispuesta que toques, entras en un estado de trance, actuando como mensajero.\n\nMientras está en trance, el mensajero es consciente de su entorno, pero no puede realizar acciones ni moverse.\n\nSi el objetivo está dormido, el mensajero aparece en los sueños del objetivo y puede conversar con este mientras permanezca dormido, durante la duración del conjuro. El mensajero también puede moldear el entorno del sueño, creando paisajes, objetos e otras imágenes. El mensajero puede emerger del trance en cualquier momento, terminando el efecto del conjuro anticipadamente. El objetivo recuerda perfectamente el sueño al despertar. Si el objetivo está despierto cuando lanzas el conjuro, el mensajero lo sabe y puede terminar el trance (y el conjuro) o esperar a que el objetivo se duerma, momento en el cual el mensajero aparece en los sueños del objetivo.\n\nPuedes hacer que el mensajero parezca monstruoso y aterrador para el objetivo. Si lo haces, el mensajero puede entregar un mensaje de no más de diez palabras y entonces el objetivo debe realizar una tirada de salvación de Sabiduría. Si falla la tirada, ecos de la monstruosidad fantasmal generan una pesadilla que dura todo el sueño del objetivo e impide que este obtenga beneficio alguno de ese descanso. Además, cuando el objetivo despierta, sufre 3d6 de daño psíquico.\n\nSi tienes una parte del cuerpo, mechón de cabello, recorte de uña u otra porción similar del cuerpo del objetivo, este realiza su tirada de salvación con desventaja.",
+    "atHigherLevels": "",
+    "level": 5,
+    "school": "Ilusión",
+    "castingTime": "1 minute",
+    "range": "Special",
+    "duration": "8 hours",
+    "concentration": false,
+    "ritual": false,
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "materialDesc": "A handful of sand, a dab of ink, and a writing quill plucked from a sleeping bird."
+    },
+    "damageType": "Psíquico",
+    "damageAtSlot": {
+      "5": "3d6"
+    },
+    "classes": [
+      "Bard",
+      "Warlock",
+      "Wizard"
+    ],
+    "isPublic": true
+  },
+  {
+    "name": "Dormir",
+    "nameOriginal": "Sleep",
+    "description": "Este conjuro envía a las criaturas a un sueño mágico. Lanza 5d8; el total es cuántos puntos de golpe de criaturas puede afectar este conjuro. Las criaturas dentro de 20 pies de un punto que elijas dentro del alcance se ven afectadas en orden ascendente de sus puntos de golpe actuales (ignorando criaturas inconscientes).\n\nCom comenzando por la criatura que tiene los puntos de golpe actuales más bajos, cada criatura afectada por este conjuro cae inconsciente hasta que el conjuro termina, el durmiente recibe daño, o alguien usa una acción para sacudir o abofetear al durmiente para despertarlo. Resta los puntos de golpe de cada criatura del total antes de pasar a la criatura con los siguientes puntos de golpe más bajos. Los puntos de golpe de una criatura deben ser iguales o menores que el total restante para que esa criatura sea afectada.\n\nLos no-muertos y las criaturas inmunes a ser encantadas no se ven afectadas por este conjuro.",
+    "atHigherLevels": "Cuando lanzas este conjuro usando un espacio de conjuro de 2º nivel o superior, lanza 2d8 adicionales por cada nivel de espacio superior al 1º.",
+    "level": 1,
+    "school": "Encantamiento",
+    "castingTime": "1 action",
+    "range": "90 feet",
+    "duration": "1 minute",
+    "concentration": false,
+    "ritual": false,
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "materialDesc": "A pinch of fine sand, rose petals, or a cricket."
+    },
+    "damageType": "",
+    "damageAtSlot": {
+      "1": "5d8"
+    },
+    "classes": [
+      "Bard",
+      "Sorcerer",
+      "Wizard"
+    ],
+    "isPublic": true
+  },
+  {
+    "name": "Relámpago",
+    "nameOriginal": "Lightning Bolt",
+    "description": "Un rayo que forma una línea de 30 metros de largo y 1,5 metros de ancho brota de ti en una dirección que elijas. Cada criatura en la línea debe realizar una tirada de salvación de Destreza. Una criatura recibe 8d6 de daño de rayo si falla la tirada de salvación, o la mitad si tiene éxito.\n\nEl rayo enciende objetos inflamables en el área que no estén siendo usados o transportados.",
+    "atHigherLevels": "Cuando lanzas este conjuro usando un espacio de conjuro de 4.º nivel o superior, el daño aumenta 1d6 por cada nivel de espacio por encima del 3.º.",
+    "level": 3,
+    "school": "Evocación",
+    "castingTime": "1 action",
+    "range": "Self",
+    "duration": "Instantaneous",
+    "concentration": false,
+    "ritual": false,
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "materialDesc": "A bit of fur and a rod of amber, crystal, or glass."
+    },
+    "damageType": "Rayo",
+    "damageAtSlot": {
+      "3": "8d6",
+      "4": "9d6",
+      "5": "10d6",
+      "6": "11d6",
+      "7": "12d6",
+      "8": "13d6",
+      "9": "14d6"
+    },
+    "classes": [
+      "Sorcerer",
+      "Wizard"
+    ],
+    "isPublic": true
+  },
+  {
+    "name": "Rayo Abrasador",
+    "nameOriginal": "Scorching Ray",
+    "description": "Creas tres rayos de fuego y los lanzas contra objetivos dentro de tu alcance. Puedes lanzarlos contra un objetivo o varios.\n\nRealiza un ataque de conjuro a distancia para cada rayo. Si aciertas, el objetivo recibe 2d6 de daño de fuego.",
+    "atHigherLevels": "Cuando lanzas este conjuro usando un espacio de conjuro de 3er nivel o superior, creas un rayo adicional por cada nivel de espacio por encima del 2º.",
+    "level": 2,
+    "school": "Evocación",
+    "castingTime": "1 action",
+    "range": "120 feet",
+    "duration": "Instantaneous",
+    "concentration": false,
+    "ritual": false,
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "materialDesc": ""
+    },
+    "damageType": "Fuego",
+    "damageAtSlot": {
+      "2": "2d6"
+    },
+    "classes": [
+      "Sorcerer",
+      "Wizard"
+    ],
+    "isPublic": true
+  },
+  {
+    "name": "Curar Heridas en Masa",
+    "nameOriginal": "Mass Cure Wounds",
+    "description": "Una onda de energía curativa se expande desde un punto que elijas dentro del alcance. Elige hasta seis criaturas en una esfera de 30 pies de radio centrada en ese punto. Cada objetivo recupera puntos de golpe iguales a 3d8 + tu modificador de habilidad de lanzamiento de conjuros. Este conjuro no tiene efecto en no-muertos ni constructos.",
+    "atHigherLevels": "Cuando lanzas este conjuro usando un espacio de conjuro de 6.º nivel o superior, la curación aumenta 1d8 por cada nivel de espacio por encima del 5.º.",
+    "level": 5,
+    "school": "Conjuración",
+    "castingTime": "1 action",
+    "range": "60 feet",
+    "duration": "Instantaneous",
+    "concentration": false,
+    "ritual": false,
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "materialDesc": ""
+    },
+    "damageType": "",
+    "damageAtSlot": {},
+    "classes": [
+      "Bard",
+      "Cleric",
+      "Druid"
+    ],
+    "isPublic": true
+  },
+  {
+    "name": "Curación en Masa",
+    "nameOriginal": "Mass Heal",
+    "description": "Una onda de energía curativa fluye desde ti hacia criaturas heridas a tu alrededor. Restauras hasta 700 puntos de golpe, divididos como elijas entre cualquier número de criaturas que puedas ver dentro del alcance. Las criaturas curadas por este conjuro también se ven libres de todas las enfermedades y cualquier efecto que las haya dejado ciegas o sordas. Este conjuro no tiene efecto en no-muertos ni constructos.",
+    "atHigherLevels": "",
+    "level": 9,
+    "school": "Conjuración",
+    "castingTime": "1 action",
+    "range": "60 feet",
+    "duration": "Instantaneous",
+    "concentration": false,
+    "ritual": false,
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "materialDesc": ""
+    },
+    "damageType": "",
+    "damageAtSlot": {},
+    "classes": [
+      "Cleric"
+    ],
+    "isPublic": true
+  },
+  {
+    "name": "Resucitar a los Muertos",
+    "nameOriginal": "Raise Dead",
+    "description": "Devuelves la vida a una criatura muerta que toques, siempre que lleve muerta no más de 10 días. Si el alma de la criatura está dispuesta y es libre para reunirse con el cuerpo, la criatura vuelve a la vida con 1 punto de golpe.\n\nEste conjuro también neutraliza cualquier veneno y cura enfermedades no mágicas que afectaran a la criatura cuando murió. Sin embargo, este conjuro no elimina enfermedades mágicas, maldiciones o efectos similares; si no se eliminan antes de lanzar el conjuro, surtirán efecto cuando la criatura vuelva a la vida. El conjuro no puede devolver la vida a una criatura no-muerta.\n\nEste conjuro cierra todas las heridas mortales, pero no restaura partes del cuerpo que falten. Si a la criatura le faltan partes del cuerpo u órganos integrales para su supervivencia —su cabeza, por ejemplo—, el conjuro falla automáticamente.\n\nVolver de entre los muertos es una prueba. El objetivo sufre una penalización de -4 a todos sus ataques, tiradas de salvación y pruebas de habilidad. Cada vez que el objetivo termina un descanso largo, la penalización se reduce en 1 hasta que desaparece.",
+    "atHigherLevels": "",
+    "level": 5,
+    "school": "Nigromancia",
+    "castingTime": "1 hour",
+    "range": "Touch",
+    "duration": "Instantaneous",
+    "concentration": false,
+    "ritual": false,
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "materialDesc": "A diamond worth at least 500gp, which the spell consumes."
+    },
+    "damageType": "",
+    "damageAtSlot": {},
+    "classes": [
+      "Bard",
+      "Cleric",
+      "Paladin"
+    ],
+    "isPublic": true
+  },
+  {
+    "name": "Revivir",
+    "nameOriginal": "Revivify",
+    "description": "Tocas una criatura que ha muerto en el último minuto. Esa criatura vuelve a la vida con 1 punto de golpe. Este conjuro no puede devolver a la vida a una criatura que ha muerto de vejez, ni puede restaurar ninguna parte del cuerpo que falte.",
+    "atHigherLevels": "",
+    "level": 3,
+    "school": "Conjuración",
+    "castingTime": "1 action",
+    "range": "Touch",
+    "duration": "Instantaneous",
+    "concentration": false,
+    "ritual": false,
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "materialDesc": "Diamonds worth 300gp, which the spell consumes."
+    },
+    "damageType": "",
+    "damageAtSlot": {},
+    "classes": [
+      "Cleric",
+      "Paladin"
+    ],
+    "isPublic": true
+  }
+]
