@@ -1,4 +1,5 @@
 import * as characterService from "../services/characterService.js";
+import { exportSheet } from "../services/pdfSheet/exportSheet.js";
 
 const handleStatusError = (error, res, next) => {
     if (error.status) return res.status(error.status).json({ message: error.message });
@@ -95,6 +96,26 @@ export const downloadCharacterSheet = async (req, res, next) => {
         const { url } = await characterService.getCharacterSheetUrl(req.params.id, req.user._id);
         res.redirect(url);
     } catch (e) { handleStatusError(e, res, next); }
+};
+
+// Hoja oficial rellenable (PDF con campos editables) generada desde el personaje
+export const downloadFillableSheet = async (req, res, next) => {
+    try {
+        // findCharacterById comprueba que el personaje pertenece al usuario
+        const character = await characterService.findCharacterById(req.params.id, req.user._id);
+        const { pdf, warnings } = await exportSheet(character.toObject());
+
+        const ascii = character.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^\w.\- ]+/g, "").trim().replace(/\s+/g, "-") || "personaje";
+        res.set({
+            "Content-Type": "application/pdf",
+            "Content-Length": String(pdf.length),
+            "Content-Disposition":
+                `attachment; filename="hoja-${ascii}.pdf"; filename*=UTF-8''${encodeURIComponent(`Hoja - ${character.name}.pdf`)}`,
+            ...(warnings.length && { "X-Sheet-Warnings": encodeURIComponent(warnings.join("; ")) })
+        });
+        res.send(Buffer.from(pdf));
+    } catch (error) { handleStatusError(error, res, next); }
 };
 
 export const deleteCharacterSheet = async (req, res, next) => {

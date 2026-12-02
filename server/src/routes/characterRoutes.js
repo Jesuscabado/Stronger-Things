@@ -13,6 +13,7 @@ import {
     uploadCharacterSheet,
     downloadCharacterSheet,
     deleteCharacterSheet,
+    downloadFillableSheet,
     uploadAvatar,
     deleteAvatar,
     addSpellToCharacter,
@@ -26,6 +27,7 @@ import {
 import { validateBody, validateObjectId } from "../middlewares/validateBody.js";
 import { authRequired } from "../middlewares/authRequired.js";
 import { dmRequired } from "../middlewares/dmRequired.js";
+import { rateLimit } from "../middlewares/rateLimit.js";
 
 const router = Router();
 
@@ -46,6 +48,14 @@ router.delete("/:id", validateObjectId(), deleteCharacter);
 router.post("/:id/inventory", validateObjectId(), validateBody(["baseObject"]), addItemToInventory);
 router.put("/:id/inventory/:itemId", validateObjectId(), validateObjectId("itemId"), updateInventoryItem);
 router.delete("/:id/inventory/:itemId", validateObjectId(), validateObjectId("itemId"), removeInventoryItem);
+
+// Hoja oficial rellenable generada desde el personaje (se calcula en cada petición)
+router.get(
+    "/:id/sheet.pdf",
+    validateObjectId(),
+    rateLimit({ max: 30, windowMs: 10 * 60_000, keyFn: (req) => String(req.user._id), message: "Demasiadas descargas. Espera unos minutos." }),
+    downloadFillableSheet
+);
 
 // Hoja de personaje (PDF)
 router.post("/:id/sheet", validateObjectId(), characterSheetUpload.single("sheet"), uploadCharacterSheet);
