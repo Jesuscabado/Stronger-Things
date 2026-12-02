@@ -6,7 +6,8 @@ const ESTILOS = [
     ["", "Actual"],
     ["manuscrito", "Manuscrito"],
     ["castillo", "Castillo"],
-    ["taberna", "Taberna"]
+    ["taberna", "Taberna"],
+    ["psone", "PSone"]
 ];
 
 const leer = () => {
