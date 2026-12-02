@@ -11,6 +11,7 @@ import CharactersPage from "./pages/CharactersPage.jsx";
 import CharacterDetailPage from "./pages/CharacterDetailPage.jsx";
 import ObjectsPage from "./pages/ObjectsPage.jsx";
 import SpellsPage from "./pages/SpellsPage.jsx";
+import ClassesPage from "./pages/ClassesPage.jsx";
 import AdminPage from "./pages/AdminPage.jsx";
 import AdminRoute from "./components/layout/AdminRoute.jsx";
 import CharacterSheetPrint from "./pages/CharacterSheetPrint.jsx";
@@ -88,6 +89,9 @@ export default function App() {
                 } />
                 <Route path="/spells" element={
                     <ProtectedRoute><SpellsPage /></ProtectedRoute>
+                } />
+                <Route path="/classes" element={
+                    <ProtectedRoute><ClassesPage /></ProtectedRoute>
                 } />
                 <Route path="/bestiary" element={
                     <ProtectedRoute><BestiaryPage /></ProtectedRoute>

@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { charactersApi } from "../api/characters.js";
 import { objectsApi } from "../api/objects.js";
 import { translateClass, translateRace, translateAlignment } from "../utils/dndLabels.js";
 import { translateCategory } from "../utils/categoryLabels.js";
 import PDFPreviewModal from "../components/ui/PDFPreviewModal.jsx";
 import Tabs from "../components/layout/Tabs.jsx";
+import ClassGuide from "../components/character/ClassGuide.jsx";
 import GeneralSection from "../components/character/GeneralSection.jsx";
 import StatsSection from "../components/character/StatsSection.jsx";
 import CombatSection from "../components/character/CombatSection.jsx";
@@ -426,6 +427,15 @@ const handleRemoveDiaryEntry = async (entryId) => {
         </div>
     );
 
+    const guideTab = (
+        <div className="scroll-card">
+            <ClassGuide charClass={character.charClass} />
+            <p style={{ marginTop: "1rem", fontSize: "0.9rem" }}>
+                <Link to={`/classes?clase=${character.charClass}`}>Ver la guía completa de clases</Link>
+            </p>
+        </div>
+    );
+
     const tabs = [
         { id: "general", label: "General", icon: "👤", content: generalTab },
         { id: "stats", label: "Atributos", icon: "💪", content: statsTab },
@@ -434,6 +444,7 @@ const handleRemoveDiaryEntry = async (entryId) => {
         { id: "personality", label: "Personalidad", icon: "📖", content: personalityTab },
         { id: "spells", label: "Conjuros", icon: "✨", content: spellsTab },
         { id: "diary",       label: "Diario",      icon: "📔", content: diaryTab }, 
+        { id: "guide", label: "Guía", icon: "🧭", content: guideTab },
         { id: "sheet", label: "Hoja PDF", icon: "📜", content: sheetTab }
     ];
 
