@@ -1,0 +1,20 @@
+/* Selector de estilo visual (Mi cuenta). Usa solo tokens, así se adapta a cada estilo. */
+.style-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.75rem;
+}
+.style-picker__option {
+    display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start;
+    text-align: left; padding: 0.8rem; min-height: 44px; cursor: pointer;
+    background: transparent; color: var(--ink);
+    border: 2px solid var(--parchment-shadow); border-radius: 4px;
+    font: inherit;
+}
+.style-picker__option:hover { border-color: var(--gold); }
+.style-picker__option.is-active { border-color: var(--gold-bright); box-shadow: 0 0 0 2px var(--gold-bright); }
+.style-picker__swatches { display: flex; gap: 3px; }
+.style-picker__swatches i { width: 22px; height: 22px; border: 1px solid rgba(0, 0, 0, .4); display: block; }
+.style-picker__name { font-family: "Cinzel", serif; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.style-picker__desc { font-size: .85rem; color: var(--ink-faded); line-height: 1.3; }
+.style-picker__option.is-active .style-picker__name::after { content: " ✓"; color: var(--gold-bright); }

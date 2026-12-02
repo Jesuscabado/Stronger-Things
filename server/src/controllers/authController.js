@@ -55,6 +55,21 @@ export const me = async (req, res) => {
         } catch (err) { next(err); }
     };
 
+const UI_STYLES = ["", "manuscrito", "castillo", "taberna", "psone"];
+
+/** PATCH /api/auth/me/style — guarda el estilo visual preferido del usuario. */
+export const setUiStyle = async (req, res, next) => {
+    try {
+        const { uiStyle } = req.body;
+        if (typeof uiStyle !== "string" || !UI_STYLES.includes(uiStyle)) {
+            return res.status(400).json({ message: "Estilo no válido" });
+        }
+        req.user.uiStyle = uiStyle;
+        await req.user.save();
+        res.json(req.user);
+    } catch (err) { next(err); }
+};
+
 export const deleteMe = async (req, res, next) => {
     try {
         await authService.deleteAccount(req.user._id);

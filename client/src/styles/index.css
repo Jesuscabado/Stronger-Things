@@ -39,6 +39,7 @@
 @import "./components/coin-purse.css";
 @import "./components/item-search.css";
 @import "./components/footer.css";
+@import "./components/style-picker.css";
 
 @import "./pages/auth.css";
 @import "./pages/sheet-print.css";

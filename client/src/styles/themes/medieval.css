@@ -30,17 +30,6 @@ html[data-estilo] textarea { border-radius: 0; }
 html[data-estilo] .scroll-card { border-radius: 0; }
 html[data-estilo] h1 { text-wrap: balance; }
 
-/* Selector temporal de estilos (solo para comparar) */
-.estilo-switcher {
-    position: fixed; left: 8px; bottom: 8px; z-index: 9999;
-    display: flex; flex-wrap: wrap; gap: 4px; max-width: calc(100vw - 16px);
-    padding: 6px; background: rgba(0,0,0,.82); border: 1px solid #d4a435;
-}
-.estilo-switcher button {
-    font: 600 12px/1 system-ui, sans-serif; padding: 8px 10px; min-height: 34px;
-    background: #222; color: #f4e8d0; border: 1px solid #555; cursor: pointer;
-}
-.estilo-switcher button[aria-pressed="true"] { background: #d4a435; color: #111; border-color: #d4a435; }
 
 /* =========================================================================
    1. MANUSCRITO — vitela iluminada
