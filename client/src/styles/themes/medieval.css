@@ -375,3 +375,35 @@ html[data-estilo="psone"] select:focus,
 html[data-estilo="psone"] textarea:focus { background-color: rgba(0, 0, 0, .55); outline: 0; }
 html[data-estilo="psone"] ::placeholder { color: #c6c843; }
 html[data-estilo="psone"] form label { color: #d0d0d0; text-shadow: 2px 2px #000; }
+
+/* PSone: los paneles rpg-* tienen fondos claros fijos; aquí pasan a cristal oscuro
+   para que el texto blanco (estadísticas, rasgos) se lea. */
+html[data-estilo="psone"] .rpg-panel,
+html[data-estilo="psone"] .rpg-panel--stone,
+html[data-estilo="psone"] .rpg-panel--wood,
+html[data-estilo="psone"] .rpg-panel--magic,
+html[data-estilo="psone"] .rpg-panel--danger,
+html[data-estilo="psone"] .rpg-panel--success {
+    background: rgba(0, 0, 0, .45);
+    color: #fff;
+    border: 1px solid #c6c6c6;
+    border-radius: 4px;
+    box-shadow: inset 0 0 2px 2px rgba(0, 0, 0, .3);
+}
+html[data-estilo="psone"] .rpg-panel::before { display: none; }
+html[data-estilo="psone"] .rpg-panel--danger { border-color: #e93f36; }
+html[data-estilo="psone"] .rpg-panel--success { border-color: #5dc66d; }
+html[data-estilo="psone"] .rpg-panel *,
+html[data-estilo="psone"] .stat,
+html[data-estilo="psone"] .stat * { color: inherit; }
+/* Etiquetas (FUE, DES…) en gris claro y valores en blanco/amarillo con buen contraste */
+html[data-estilo="psone"] .rpg-panel strong,
+html[data-estilo="psone"] .stat__label { color: #c6c9e6; }
+html[data-estilo="psone"] .stat { background: rgba(0, 0, 0, .4); border-color: #c6c6c6; }
+html[data-estilo="psone"] .stat__value { color: #fff; }
+html[data-estilo="psone"] .stat__mod { color: #f4f251; }
+/* Chips/insignias con color dinámico: más brillo sobre fondo azul */
+html[data-estilo="psone"] .rpg-badge[style],
+html[data-estilo="psone"] .chip[style] { filter: brightness(1.7) saturate(1.2); background: rgba(0, 0, 0, .35); }
+html[data-estilo="psone"] .rpg-slot,
+html[data-estilo="psone"] .rpg-list-item { background: rgba(0, 0, 0, .35); color: #fff; }
