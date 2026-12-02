@@ -5,6 +5,7 @@
  *   field     nombre del campo en el PDF
  *   path      ruta en el modelo (o dato del que se obtiene)
  *   type      "text" | "int" | "signed" | "bool" | "enum" | "list" | "dots"
+ *   transform "initiative": la hoja guarda el total y el modelo solo el extra
  *   direction "both"   se exporta y se importa
  *             "export" solo se exporta (valor calculado o sin vuelta atrás)
  *             "check"  se exporta y al importar solo sirve para detectar un
@@ -47,7 +48,8 @@ const combat = [
     entry("bono_competencia", "combatStats.proficiencyBonusOverride", "signed", "check", { derived: "proficiencyBonus" }),
     entry("percepcion_pasiva", "combatStats.passivePerceptionOverride", "int", "check", { derived: "passivePerception" }),
     int("clase_armadura", "combatStats.armorClass", 0),
-    entry("iniciativa", "combatStats.initiative", "signed"),
+    // En la hoja va el total (bonificador extra + mod. de Destreza); el modelo guarda solo el extra
+    entry("iniciativa", "combatStats.initiative", "signed", "both", { transform: "initiative" }),
     int("velocidad", "combatStats.speed", 0),
     int("pg_maximos", "hitPoints.max", 0),
     int("pg_actuales", "hitPoints.current"),
