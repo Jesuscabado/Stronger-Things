@@ -77,6 +77,11 @@ function buildPages(user) {
             desc: "Explora el inventario de objetos del SRD: armas, armaduras, pociones y objetos maravillosos.",
         },
         {
+            icon: "🧭",
+            name: "Guía de clases",
+            desc: "En la pestaña «Guía» de cada personaje, o en /classes: qué hace cada clase en combate y consejos para interpretarla.",
+        },
+        {
             icon: "✨",
             name: "Hechizos",
             desc: "Consulta todos los hechizos disponibles, organizados por escuela de magia y nivel.",
@@ -93,7 +98,7 @@ function buildPages(user) {
 
     if (user?.role === "admin" || user?.features?.includes("maps")) {
         pages.push({
-            icon: "🧭",
+            icon: "🗺️",
             name: "Mapas",
             desc: "Editor de mapas tácticos: pinta terreno, coloca tokens y genera mapas con IA a partir de una descripción.",
         });

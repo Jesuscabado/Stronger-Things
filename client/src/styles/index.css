@@ -40,6 +40,7 @@
 @import "./components/item-search.css";
 @import "./components/footer.css";
 @import "./components/style-picker.css";
+@import "./components/class-guide.css";
 
 @import "./pages/auth.css";
 @import "./pages/sheet-print.css";

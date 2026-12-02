@@ -1,0 +1,27 @@
+/* Guía de clases: usa solo tokens para adaptarse a todos los estilos y temas. */
+.class-guide__title { margin-bottom: .2em; }
+.class-guide__tagline { font-style: italic; color: var(--ink-faded); margin-bottom: .8rem; }
+.class-guide__facts {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: .6rem; margin: 0 0 1.2rem;
+}
+.class-guide__facts > div { padding: .5rem .7rem; border: 1px solid var(--parchment-shadow); }
+.class-guide__facts dt { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-faded); }
+.class-guide__facts dd { margin: 0; font-weight: 600; }
+.class-guide h3 { font-size: 1.1rem; margin: 1rem 0 .4rem; }
+.class-guide__list { padding-left: 1.2rem; display: flex; flex-direction: column; gap: .45rem; }
+.class-guide__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
+
+.class-picker { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.2rem; }
+.class-picker__btn {
+    min-height: 40px; padding: .4rem .9rem; cursor: pointer; font: inherit;
+    font-family: "Cinzel", serif; color: var(--ink); background: transparent;
+    border: 2px solid var(--parchment-shadow); border-radius: 3px;
+}
+.class-picker__btn:hover { border-color: var(--gold); }
+.class-picker__btn.is-active { border-color: var(--gold-bright); background: var(--gold); color: var(--leather); }
+
+@media (max-width: 700px) {
+    .class-guide__cols { grid-template-columns: 1fr; }
+    .class-picker__btn { flex: 1 1 calc(33% - .5rem); }
+}

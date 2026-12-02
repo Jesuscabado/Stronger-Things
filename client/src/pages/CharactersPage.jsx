@@ -128,6 +128,11 @@ export default function CharactersPage() {
                                         <option key={o.value} value={o.value}>{o.label}</option>
                                     ))}
                                 </select>
+                                <p className="field-hint">
+                                    <Link to={`/classes?clase=${form.charClass}`} target="_blank" rel="noopener noreferrer">
+                                        ¿Dudas? Lee la guía de esta clase
+                                    </Link>
+                                </p>
                             </div>
                             <div className="field">
                                 <label>Raza</label>

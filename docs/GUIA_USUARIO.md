@@ -33,6 +33,9 @@ El rol de DM y el acceso a Mapas **los concede un administrador** (ver `README.m
 - **PDF rellenable:** descarga la hoja oficial en PDF con los datos de tu personaje ya escritos, ábrela y edítala en tu lector de PDF.
 - **Importar PDF:** en «Personajes» elige *Importar hoja*. Verás una vista previa de lo que se va a leer y confirmas antes de crear el personaje.
 
+### Guía de clases
+Cada personaje tiene una pestaña **Guía** con lo que puede hacer su clase en combate y consejos para interpretarla y jugarla mejor. La guía completa de las 13 clases, con un repaso de las acciones de un turno, está en `/classes`; también se enlaza desde el formulario de creación de personaje.
+
 ### Catálogo y hechizos
 - **Catálogo:** armas, armaduras, pociones y objetos maravillosos del SRD. Los del SRD son de consulta; puedes crear los tuyos.
 - **Hechizos:** por escuela y nivel, con descripción, alcance, duración y componentes. Los hechizos del SRD son de consulta; puedes crear los tuyos.
