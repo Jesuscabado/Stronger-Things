@@ -24,6 +24,8 @@ export const charactersApi = {
         return api.upload(`/api/characters/${id}/sheet`, fd);
     },
     downloadSheet: (id) => api.download(`/api/characters/${id}/sheet`),
+    // Hoja oficial rellenable generada desde el personaje (devuelve un Blob)
+    downloadFillableSheet: (id) => api.download(`/api/characters/${id}/sheet.pdf`),
     deleteSheet: (id) => api.del(`/api/characters/${id}/sheet`),
 
     // avatar
