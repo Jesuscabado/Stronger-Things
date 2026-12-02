@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import StylePicker from "../components/account/StylePicker.jsx";
 
 export default function AccountPage() {
     const { user, deleteAccount } = useAuth();
@@ -42,6 +43,14 @@ export default function AccountPage() {
                         {user?.provider === "both" ? "Email + Google" : user?.provider ?? "local"}
                     </p>
                 </div>
+            </div>
+
+            <div className="scroll-card" style={{ maxWidth: 640, margin: "0 auto 1.5rem" }}>
+                <h2>Apariencia</h2>
+                <p style={{ marginBottom: "1rem", color: "var(--ink-faded)" }}>
+                    Elige el estilo visual de la aplicación. Se guarda en tu cuenta y se aplica en todos tus dispositivos.
+                </p>
+                <StylePicker />
             </div>
 
             <div className="scroll-card" style={{ maxWidth: 640, margin: "0 auto 1.5rem", borderColor: "var(--blood)" }}>

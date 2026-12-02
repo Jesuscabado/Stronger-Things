@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { register, login, me, toggleDM, googleLogin, deleteMe } from "../controllers/authController.js";
+import { register, login, me, toggleDM, googleLogin, deleteMe, setUiStyle } from "../controllers/authController.js";
 import { validateBody } from "../middlewares/validateBody.js";
 import { authRequired } from "../middlewares/authRequired.js";
 import { rateLimit } from "../middlewares/rateLimit.js";
@@ -15,5 +15,6 @@ router.post("/login", loginLimit, validateBody(["email", "password"]), login);
 router.post("/google", loginLimit, googleLogin);
 router.get("/me", authRequired, me);
 router.patch("/me/dm", authRequired, toggleDM);
+router.patch("/me/style", authRequired, setUiStyle);
 router.delete("/me", authRequired, deleteMe);
 export default router;
