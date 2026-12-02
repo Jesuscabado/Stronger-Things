@@ -28,7 +28,7 @@ const MIN_RECOGNIZED = 0.8;       // fracción de campos conocidos para aceptar 
 /* ───────── Utilidades ───────── */
 
 export const normalizeName = (text) =>
-    String(text ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "")
+    String(text ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
         .toLowerCase().replace(/\s+/g, " ").trim();
 
 const cleanText = (value, max) =>
@@ -69,8 +69,9 @@ const ENUMS = {
 };
 
 // "+3", "-1", "−1" (menos tipográfico), "3", "3.0"
-const parseNumber = (text) => {
-    const s = String(text).replace(/[−–—]/g, "-").replace(/\s+/g, "");
+export const parseNumber = (text) => {
+    // Solo se ignoran los espacios de los extremos: "3 4" no es 34
+    const s = String(text).replace(/[−–—]/g, "-").trim();
     return /^[+-]?\d+(\.\d+)?$/.test(s) ? Math.trunc(Number(s)) : null;
 };
 
