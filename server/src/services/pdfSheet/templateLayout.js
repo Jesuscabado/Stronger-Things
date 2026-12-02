@@ -138,7 +138,9 @@ SPELL_LINES.forEach((count, level) => {
             text(3, `truco_${i + 1}`, 54 + dx, y - 15, 236, 15, { size: 8 });
         } else {
             check(3, `conjuro_${level}_${i + 1}_preparado`, 57.5 + dx, y - 6, 9);
-            text(3, `conjuro_${level}_${i + 1}`, 65 + dx, y - 15, 225, 15, { size: 8 });
+            // La primera línea del nivel 1 lleva impreso el rótulo "NOMBRE DEL CONJURO": se tapa con fondo blanco
+            const example = level === 1 && i === 0;
+            text(3, `conjuro_${level}_${i + 1}`, 65 + dx, y - (example ? 14 : 15), 225, example ? 13 : 15, { size: 8, opaque: example });
         }
     }
 });

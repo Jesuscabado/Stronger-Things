@@ -38,8 +38,8 @@ for (const f of layout) {
         y: height - (f.y + f.h) * scale,
         width: f.w * scale,
         height: f.h * scale,
-        // Sin fondo ni borde: se ve el dibujo original de la hoja
-        backgroundColor: undefined,
+        // Sin fondo (salvo `opaque`) ni borde: se ve el dibujo original de la hoja
+        backgroundColor: f.opaque ? rgb(1, 1, 1) : undefined,
         borderColor: undefined,
         borderWidth: 0,
         textColor: rgb(0.08, 0.06, 0.05)
