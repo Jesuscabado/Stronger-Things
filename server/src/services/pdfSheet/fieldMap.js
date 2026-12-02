@@ -18,6 +18,7 @@ import { ABILITIES, SKILLS, SPELL_LINES, ATTACK_ROWS, DEATH_SAVES } from "./shee
 
 const entry = (field, path, type = "text", direction = "both", extra = {}) =>
     ({ field, path, type, direction, ...extra });
+const MAX_COINS = 999_999_999;
 const int = (field, path, min, max) => entry(field, path, "int", "both", { min, max });
 
 const identity = [
@@ -28,7 +29,7 @@ const identity = [
     entry("jugador", "user.username", "text", "export"),
     entry("raza", "race", "enum", "both", { labels: "race" }),
     entry("alineamiento", "alignment", "enum", "both", { labels: "alignment" }),
-    int("experiencia", "experiencePoints", 0)
+    int("experiencia", "experiencePoints", 0, 10_000_000)
 ];
 
 const abilities = ABILITIES.flatMap(([key, es]) => [
@@ -45,15 +46,15 @@ const skills = SKILLS.flatMap(([key, es]) => [
 
 const combat = [
     entry("inspiracion", "inspiration", "bool"),
-    entry("bono_competencia", "combatStats.proficiencyBonusOverride", "signed", "check", { derived: "proficiencyBonus" }),
-    entry("percepcion_pasiva", "combatStats.passivePerceptionOverride", "int", "check", { derived: "passivePerception" }),
-    int("clase_armadura", "combatStats.armorClass", 0),
+    entry("bono_competencia", "combatStats.proficiencyBonusOverride", "signed", "check", { derived: "proficiencyBonus", min: -99, max: 99 }),
+    entry("percepcion_pasiva", "combatStats.passivePerceptionOverride", "int", "check", { derived: "passivePerception", min: 0, max: 99 }),
+    int("clase_armadura", "combatStats.armorClass", 0, 99),
     // En la hoja va el total (bonificador extra + mod. de Destreza); el modelo guarda solo el extra
-    entry("iniciativa", "combatStats.initiative", "signed", "both", { transform: "initiative" }),
-    int("velocidad", "combatStats.speed", 0),
-    int("pg_maximos", "hitPoints.max", 0),
-    int("pg_actuales", "hitPoints.current"),
-    int("pg_temporales", "hitPoints.temporary", 0),
+    entry("iniciativa", "combatStats.initiative", "signed", "both", { transform: "initiative", min: -99, max: 99 }),
+    int("velocidad", "combatStats.speed", 0, 999),
+    int("pg_maximos", "hitPoints.max", 0, 9999),
+    int("pg_actuales", "hitPoints.current", 0, 9999),
+    int("pg_temporales", "hitPoints.temporary", 0, 9999),
     int("dados_golpe_total", "combatStats.hitDice.total", 0, 20),
     entry("dados_golpe_tipo", "combatStats.hitDice.type"),
     int("dados_golpe_usados", "combatStats.hitDice.used", 0, 20),
@@ -90,16 +91,16 @@ const physical = [
 
 // En la hoja en español: PC = cobre, PP = plata, PO = oro
 const coins = [
-    int("monedas_cobre", "copper", 0),
-    int("monedas_plata", "silver", 0),
-    int("monedas_oro", "gold", 0)
+    int("monedas_cobre", "copper", 0, MAX_COINS),
+    int("monedas_plata", "silver", 0, MAX_COINS),
+    int("monedas_oro", "gold", 0, MAX_COINS)
 ];
 
 const spellcasting = [
     entry("conjuros_clase", "derived:spellcastingClass", "text", "export"),
     entry("conjuros_aptitud", "spellcasting.ability", "enum", "both", { labels: "ability" }),
-    int("conjuros_cd", "spellcasting.saveDC", 0),
-    entry("conjuros_ataque", "spellcasting.attackBonus", "signed"),
+    int("conjuros_cd", "spellcasting.saveDC", 0, 99),
+    entry("conjuros_ataque", "spellcasting.attackBonus", "signed", "both", { min: -99, max: 99 }),
     ...SPELL_LINES.slice(1).flatMap((_, i) => [
         int(`espacios_${i + 1}_total`, `spellcasting.spellSlots.level${i + 1}.total`, 0, 99),
         int(`espacios_${i + 1}_gastados`, `spellcasting.spellSlots.level${i + 1}.used`, 0, 99)
