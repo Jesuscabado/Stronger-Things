@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { ROOT, baseShape, treeShape, writeManifest } from "./lib/assets.js";
-import { crop, decodePng, encodePng, resize, trim } from "./lib/png.js";
+import { blit, crop, decodePng, encodePng, resize, trim } from "./lib/png.js";
 import { TREE_KINDS } from "./lib/trees.js";
 
 const downloads = process.argv[2] ?? ["Descargas", "Downloads"].map(d => join(homedir(), d)).find(existsSync);
@@ -26,7 +26,7 @@ const collector = (pack) => {
     const target = join(ROOT, pack);
     rmSync(target, { recursive: true, force: true });
     mkdirSync(target, { recursive: true });
-    const result = { assets: [], tiles: [], tokens: [] };
+    const result = { assets: [], tiles: [], tokens: [], skins: [] };
     const counts = {};
     const save = (key, image) => {
         writeFileSync(join(target, `${key}.png`), encodePng(image));
@@ -44,19 +44,24 @@ const collector = (pack) => {
                 ...(shape === "tree" ? treeShape(image) : baseShape(image, shape))
             });
         },
-        tile(key, name, category, image) {
+        /** replaces: tiles de serie que dejan de ofrecerse porque este los sustituye */
+        tile(key, name, category, image, replaces = []) {
             const middle = (Math.floor(image.h / 2) * image.w + Math.floor(image.w / 2)) * 4;
             const color = `#${image.data.subarray(middle, middle + 3).toString("hex")}`;
-            result.tiles.push({ id: `${pack}/${key}`, pack, name, category, color, img: save(`tile_${key}`, resize(image, 32, 32)) });
+            result.tiles.push({ id: `${pack}/${key}`, pack, name, category, color, replaces, img: save(`tile_${key}`, resize(image, 32, 32)) });
         },
-        token(key, name, image) {
+        /** Dibujo nuevo para un tile de serie, que conserva su id y su nombre */
+        skin(id, image) {
+            result.skins.push({ id, pack, img: save(`skin_${id}`, resize(image, 32, 32)) });
+        },
+        token(key, name, image, replaces = []) {
             const figure = trim(image);
             // centrada y con aire, para que el borde redondo de la ficha no la corte
             const side = Math.ceil(Math.max(figure.w, figure.h) * 1.15);
             const square = { w: side, h: side, data: Buffer.alloc(side * side * 4) };
             const left = Math.floor((side - figure.w) / 2);
             for (let y = 0; y < figure.h; y++) figure.data.copy(square.data, ((y + Math.floor((side - figure.h) / 2)) * side + left) * 4, y * figure.w * 4, (y + 1) * figure.w * 4);
-            result.tokens.push({ id: `${pack}/${key}`, pack, name, img: save(`ficha_${key}`, square) });
+            result.tokens.push({ id: `${pack}/${key}`, pack, name, replaces, img: save(`ficha_${key}`, square) });
         }
     };
 };
@@ -152,10 +157,31 @@ const dungeon = (dir, add) => {
         for (const box of boxes) add.asset(group, label, crop(sheet, ...box), shape, { tag });
     }
     const walls = read(dir, "PNG/walls_floor.png");
-    add.tile("suelo", "Suelo de mazmorra", "terrain", crop(walls, 0, 336, 32, 32));
-    add.tile("suelo-claro", "Suelo de mazmorra claro", "terrain", crop(walls, 176, 336, 32, 32));
-    add.tile("muro", "Muro de mazmorra", "wall", crop(walls, 16, 40, 16, 16));
-    add.tile("techo", "Roca maciza", "wall", crop(walls, 20, 8, 16, 16));
+    const floor = crop(walls, 0, 336, 32, 32);
+    add.tile("suelo", "Suelo de mazmorra", "terrain", floor, ["floor-stone-basic"]);
+    add.tile("suelo-claro", "Suelo de mazmorra claro", "terrain", crop(walls, 176, 336, 32, 32), ["floor-stone"]);
+    add.tile("muro", "Muro de mazmorra", "wall", crop(walls, 16, 40, 16, 16), ["wall-stone"]);
+    add.tile("techo", "Roca maciza", "wall", crop(walls, 20, 8, 16, 16), ["muro-piedra"]);
+
+    // puertas, escaleras y cofre ocupan una casilla: se dibujan sobre el suelo
+    const onFloor = (image) => {
+        const scale = Math.min(1, 32 / Math.max(image.w, image.h));
+        const fitted = scale < 1 ? resize(image, Math.round(image.w * scale), Math.round(image.h * scale)) : image;
+        return blit({ ...floor, data: Buffer.from(floor.data) }, fitted, Math.floor((32 - fitted.w) / 2), Math.floor((32 - fitted.h) / 2));
+    };
+    const doors = read(dir, "PNG/doors_lever_chest_animation.png");
+    add.skin("door", onFloor(crop(doors, 0, 32, 32, 32)));
+    add.skin("puerta-piedra", onFloor(crop(doors, 0, 64, 32, 32)));
+    add.skin("stairs-up", onFloor(crop(sheet, 14, 0, 32, 52)));
+    add.skin("stairs-down", onFloor(crop(sheet, 4, 69, 24, 24)));
+    add.skin("chest", onFloor(crop(sheet, 135, 4, 19, 18)));
+
+    // tira de agua de 16 px de alto: se repite para llenar la casilla
+    const strip = crop(read(dir, "PNG/Water_coasts_animation.png"), 128, 432, 32, 16);
+    add.skin("water", { w: 32, h: 32, data: Buffer.concat([strip.data, strip.data]) });
+
+    add.token("cofre", "Cofre", crop(sheet, 135, 4, 19, 18), ["/tiles/tokens/chest-close.png"]);
+    add.token("tesoro", "Tesoro", crop(sheet, 163, 36, 29, 22), ["/tiles/tokens/cofre.png"]);
 };
 
 // ─── Capilla ─────────────────────────────────────────────────────────────────
@@ -190,6 +216,22 @@ const chapel = (dir, add) => {
     add.tile("muro", "Muro blanco", "wall", crop(walls, 56, 12, 16, 16));
     add.tile("techo", "Muro oscuro", "wall", crop(walls, 70, 282, 16, 16));
 
+    const street = read(dir, "PNG/Walls_street.png");
+    add.skin("floor-stone-details", crop(street, 224, 128, 32, 32));
+    add.skin("floor-dirt", crop(street, 32, 192, 32, 32));
+    add.skin("floor-terrain", crop(street, 192, 240, 32, 32));
+    add.skin("wall-brick", crop(street, 56, 24, 16, 16));
+    // la hoja no trae césped en casilla: color liso con hojas suyas. Tampoco
+    // piedras sobre hierba, así que esa variante es solo más frondosa
+    const green = resize(crop(street, 56, 152, 1, 1), 32, 32);
+    const leafy = (...pieces) => pieces.reduce((tile, [box, x, y]) => blit(tile, crop(street, ...box), x, y), { ...green, data: Buffer.from(green.data) });
+    add.skin("floor-grass", leafy([[224, 180, 16, 12], 7, 9]));
+    add.skin("floor-grass-stones", leafy([[272, 192, 16, 16], 2, 1], [[304, 208, 16, 16], 15, 15]));
+
+    const interior = read(dir, "PNG/Interior_objects.png");
+    const chapelFloor = crop(walls, 32, 496, 32, 32);
+    add.skin("altar", blit({ ...chapelFloor, data: Buffer.from(chapelFloor.data) }, resize(crop(interior, 262, 100, 35, 24), 32, 22), 0, 5));
+
     const packed = "PNG/Animation_packed";
     add.token("sacerdote", "Sacerdote", crop(read(dir, `${packed}/Priest/Priest_Idle_front.png`), 0, 0, 32, 48));
     for (let i = 1; i <= 4; i++) {
@@ -221,8 +263,8 @@ for (const { pack, id, build } of PACKS) {
         const add = collector(pack);
         build(dir, add);
         writeManifest(pack, add.result);
-        const { assets, tiles, tokens } = add.result;
-        console.log(`✓ ${pack}: ${assets.length} objetos, ${tiles.length} suelos y muros, ${tokens.length} fichas`);
+        const { assets, tiles, tokens, skins } = add.result;
+        console.log(`✓ ${pack}: ${assets.length} objetos, ${tiles.length + skins.length} suelos y muros, ${tokens.length} fichas`);
     } finally {
         rmSync(dir, { recursive: true, force: true });
     }

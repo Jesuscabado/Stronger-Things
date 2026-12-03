@@ -56,9 +56,9 @@ export const baseShape = (image, { blocks, blockW, blockH } = {}) => {
 };
 
 /** Sustituye en el manifiesto todo lo que hubiera de ese pack. */
-export const writeManifest = (pack, { assets = [], tiles = [], tokens = [] }) => {
+export const writeManifest = (pack, { assets = [], tiles = [], tokens = [], skins = [] }) => {
     const path = join(ROOT, "manifest.json");
     const previous = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
     const merge = (key, added) => [...(previous[key] ?? []).filter(a => a.pack !== pack), ...added];
-    writeFileSync(path, JSON.stringify({ assets: merge("assets", assets), tiles: merge("tiles", tiles), tokens: merge("tokens", tokens) }, null, 1));
+    writeFileSync(path, JSON.stringify({ assets: merge("assets", assets), tiles: merge("tiles", tiles), tokens: merge("tokens", tokens), skins: merge("skins", skins) }, null, 1));
 };

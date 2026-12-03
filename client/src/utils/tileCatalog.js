@@ -6,7 +6,8 @@
  *   - name     etiqueta legible para la UI
  *   - category agrupación en la paleta ("terrain" | "wall" | "furniture")
  *   - color    color de fallback para minimap y mientras carga la imagen
- *   - img      (opcional) ruta relativa a /public — se usa si el archivo existe
+ *   - img      (opcional) ruta relativa a /public; los packs importados pueden
+ *              dar otro dibujo a cualquier id (ver hooks/useAssetPack.js)
  *   - svg      SVG placeholder 32×32 usado cuando no hay img o mientras carga
  */
 
@@ -158,25 +159,25 @@ const TILE_ALTAR = svg(
 export const TILE_CATALOG = [
     // ── Terrain ──
     { id: "floor-stone",                   name: "Suelo de piedra",          category: "terrain",   color: "#5a5a5a", svg: TILE_FLOOR_STONE },
-    { id: "floor-stone-basic",             name: "Suelo de piedra liso",     category: "terrain",   color: "#5a5a5a", img: "/tiles/terrain/floor-stone-basic.png",             svg: TILE_FLOOR_STONE },
-    { id: "floor-stone-details",           name: "Suelo de piedra detallado",category: "terrain",   color: "#606060", img: "/tiles/terrain/floor-stone-details.png",           svg: TILE_FLOOR_STONE },
+    { id: "floor-stone-basic",             name: "Suelo de piedra liso",     category: "terrain",   color: "#5a5a5a", svg: TILE_FLOOR_STONE },
+    { id: "floor-stone-details",           name: "Suelo de piedra detallado",category: "terrain",   color: "#606060", svg: TILE_FLOOR_STONE },
     { id: "floor-wood",                    name: "Suelo de madera",          category: "terrain",   color: "#7a5230", svg: TILE_FLOOR_WOOD  },
-    { id: "floor-grass",                   name: "Hierba",                   category: "terrain",   color: "#4a7c3f", img: "/tiles/terrain/floor-grass.png",                   svg: TILE_FLOOR_GRASS },
-    { id: "floor-grass-stones",            name: "Hierba con piedras",       category: "terrain",   color: "#4a7c3f", img: "/tiles/terrain/floor-grass-stones.png",            svg: TILE_FLOOR_GRASS },
+    { id: "floor-grass",                   name: "Hierba",                   category: "terrain",   color: "#4a7c3f", svg: TILE_FLOOR_GRASS },
+    { id: "floor-grass-stones",            name: "Hierba con piedras",       category: "terrain",   color: "#4a7c3f", svg: TILE_FLOOR_GRASS },
     { id: "floor-dirt",                    name: "Tierra",                   category: "terrain",   color: "#8b7355", svg: TILE_FLOOR_DIRT  },
-    { id: "floor-terrain",                 name: "Terreno natural",          category: "terrain",   color: "#7a6040", img: "/tiles/terrain/floor-terrain.png",                 svg: TILE_FLOOR_DIRT  },
-    { id: "water",                         name: "Agua",                     category: "terrain",   color: "#1e6b9e", img: "/tiles/terrain/floor-water.png",                   svg: TILE_WATER       },
+    { id: "floor-terrain",                 name: "Terreno natural",          category: "terrain",   color: "#7a6040", svg: TILE_FLOOR_DIRT  },
+    { id: "water",                         name: "Agua",                     category: "terrain",   color: "#1e6b9e", svg: TILE_WATER       },
     { id: "floor-water-tierra-arriba",     name: "Agua (costa N)",           category: "terrain",   color: "#1e6b9e", img: "/tiles/terrain/floor-water-tierra-arriba.png",     svg: TILE_WATER       },
     { id: "floor-water-tierra-arriba-dcha",name: "Agua (costa NE)",          category: "terrain",   color: "#1e6b9e", img: "/tiles/terrain/floor-water-tierra-arriba-dcha.png",svg: TILE_WATER       },
     { id: "floor-water-tierra-arriba-izq", name: "Agua (costa NO)",          category: "terrain",   color: "#1e6b9e", img: "/tiles/terrain/floor-water-tierra-arriba-izq.png", svg: TILE_WATER       },
     { id: "lava",                          name: "Lava",                     category: "terrain",   color: "#cc4400", svg: TILE_LAVA        },
     // ── Walls ──
-    { id: "wall-stone",      name: "Muro de piedra",        category: "wall",      color: "#2d2d2d", img: "/tiles/walls/wall-stone.png",  svg: TILE_WALL_STONE },
-    { id: "wall-brick",      name: "Muro de ladrillo",      category: "wall",      color: "#4a3728", img: "/tiles/walls/brick-wall.png",  svg: TILE_WALL_BRICK },
-    { id: "muro-piedra",     name: "Muro de piedra grueso", category: "wall",      color: "#2a2a2a", img: "/tiles/furniture/stone_wall.png", svg: TILE_WALL_STONE },
+    { id: "wall-stone",      name: "Muro de piedra",        category: "wall",      color: "#2d2d2d", svg: TILE_WALL_STONE },
+    { id: "wall-brick",      name: "Muro de ladrillo",      category: "wall",      color: "#4a3728", svg: TILE_WALL_BRICK },
+    { id: "muro-piedra",     name: "Muro de piedra grueso", category: "wall",      color: "#2a2a2a", svg: TILE_WALL_STONE },
     // ── Furniture ──
-    { id: "door",            name: "Puerta de madera",      category: "furniture", color: "#6b4226", img: "/tiles/furniture/wood-door.png",     svg: TILE_DOOR       },
-    { id: "puerta-piedra",   name: "Puerta de piedra",      category: "furniture", color: "#4a4a4a", img: "/tiles/furniture/puerta-piedra.png", svg: TILE_DOOR       },
+    { id: "door",            name: "Puerta de madera",      category: "furniture", color: "#6b4226", svg: TILE_DOOR       },
+    { id: "puerta-piedra",   name: "Puerta de piedra",      category: "furniture", color: "#4a4a4a", svg: TILE_DOOR       },
     { id: "stairs-up",       name: "Escaleras ↑",           category: "furniture", color: "#888888", svg: TILE_STAIRS_UP   },
     { id: "stairs-down",     name: "Escaleras ↓",           category: "furniture", color: "#555555", svg: TILE_STAIRS_DOWN },
     { id: "chest",           name: "Cofre",                 category: "furniture", color: "#6b4226", svg: TILE_CHEST       },
@@ -192,8 +193,6 @@ export const TOKEN_IMAGES = [
     { id: "araña",       name: "Araña",    img: "/tiles/tokens/araña.png"       },
     { id: "ciclope",     name: "Cíclope",  img: "/tiles/tokens/ciclope.png"     },
     { id: "fantasma",    name: "Fantasma", img: "/tiles/tokens/fantasma.png"    },
-    { id: "cofre",       name: "Tesoro",   img: "/tiles/tokens/cofre.png"       },
-    { id: "chest-close", name: "Cofre",    img: "/tiles/tokens/chest-close.png" },
 ];
 
 /** Mapa id → tile para búsquedas O(1) */

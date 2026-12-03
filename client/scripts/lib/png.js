@@ -74,6 +74,23 @@ export const resize = (image, w, h) => {
     return { w, h, data };
 };
 
+/** Dibuja `image` sobre `target` en (x, y) mezclando la transparencia. */
+export const blit = (target, image, x, y) => {
+    for (let row = 0; row < image.h; row++) {
+        for (let col = 0; col < image.w; col++) {
+            const tx = x + col;
+            const ty = y + row;
+            if (tx < 0 || ty < 0 || tx >= target.w || ty >= target.h) continue;
+            const from = (row * image.w + col) * 4;
+            const to = (ty * target.w + tx) * 4;
+            const alpha = image.data[from + 3] / 255;
+            for (let i = 0; i < 3; i++) target.data[to + i] = Math.round(image.data[from + i] * alpha + target.data[to + i] * (1 - alpha));
+            target.data[to + 3] = Math.max(target.data[to + 3], image.data[from + 3]);
+        }
+    }
+    return target;
+};
+
 /** Caja de los píxeles con opacidad >= min; null si no hay ninguno. */
 export const bounds = (image, min = SOLID) => {
     let box = null;

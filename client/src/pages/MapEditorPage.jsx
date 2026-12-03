@@ -115,7 +115,7 @@ function Editor() {
     const tokenImages = useTokenImages();
 
     const [activeTab, setActiveTab]       = useState("terrain");
-    const [selectedTile, setSelectedTile] = useState("floor-stone");
+    const [selectedTile, setSelectedTile] = useState("floor-grass");
 
     const isPainting = useRef(false);
     const stageRef   = useRef(null);
@@ -464,7 +464,7 @@ function Editor() {
                         setActiveTab={setActiveTab}
                         selectedTile={selectedTile}
                         setSelectedTile={setSelectedTile}
-                        packTiles={assetPack.tiles}
+                        assetPack={assetPack}
                         decorPanel={
                             <DecorPanel
                                 assetPack={assetPack}
@@ -662,11 +662,15 @@ function Editor() {
 
 // ─── Palette ──────────────────────────────────────────────────────────────────
 
-function Palette({ activeTab, setActiveTab, selectedTile, setSelectedTile, decorPanel, packTiles = [] }) {
-    const imported = (category) => packTiles.filter(t => t.category === category);
+function Palette({ activeTab, setActiveTab, selectedTile, setSelectedTile, decorPanel, assetPack }) {
+    const imported = (category) => assetPack.tiles.filter(t => t.category === category);
+    // Los de serie con dibujo nuevo lo estrenan; los sustituidos desaparecen
+    const builtIn = (list) => list
+        .filter(t => !assetPack.replaced.has(t.id))
+        .map(t => assetPack.skins[t.id] ? { ...t, img: assetPack.skins[t.id] } : t);
     const tiles =
-        activeTab === "terrain"   ? [...TERRAIN_TILES, ...imported("terrain")] :
-        activeTab === "furniture" ? [...WALL_TILES, ...imported("wall"), ...FURNITURE_TILES] :
+        activeTab === "terrain"   ? [...builtIn(TERRAIN_TILES), ...imported("terrain")] :
+        activeTab === "furniture" ? [...builtIn(WALL_TILES), ...imported("wall"), ...builtIn(FURNITURE_TILES)] :
         [];
 
     return (

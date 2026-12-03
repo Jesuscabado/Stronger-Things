@@ -2,6 +2,8 @@
 
 Este directorio contiene las imágenes PNG usadas en el editor de mapas tácticos.
 
+La mayoría de los dibujos vienen ahora de los **packs importados** (ver al final): sin ellos, esos tiles se ven como el color o dibujo sencillo de `tileCatalog.js`. Aquí solo quedan los que aún no tienen sustituto: las tres costas de agua, la mesa, la cueva y las fichas de araña, cíclope y fantasma.
+
 ## Estructura
 
 ```
