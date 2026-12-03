@@ -309,6 +309,7 @@ export default function MapViewPage() {
     const [hovered,    setHovered]    = useState(null); // { token, character, x, y }
     const [selectedId, setSelected]   = useState(null); // ficha cuya área de movimiento se muestra
     const [warning,    setWarning]    = useState("");
+    const [attackOptions, setAttackOptions] = useState(null); // { tokenId, attacks }
     const [combat,     setCombat]     = useState(null); // estado de combate
 
     const [pulse,      setPulse]      = useState(false);  // parpadeo del turno activo
@@ -350,6 +351,7 @@ export default function MapViewPage() {
         onPresence:    setPresence,
         onCombatState: setCombat,
         onWarning:     setWarning,
+        onAttackOptions: setAttackOptions,
         onError:       setError
     });
 
@@ -523,6 +525,8 @@ export default function MapViewPage() {
                     isDM={isDM}
                     myCharId={myCharId}
                     socketCombat={socketCombat}
+                    attackOptions={attackOptions}
+                    onClearAttackOptions={() => setAttackOptions(null)}
                 />
             )}
 

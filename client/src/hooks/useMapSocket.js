@@ -26,6 +26,7 @@ export function useSessionSocket(campaignId, sessionId, token, handlers) {
         socket.on("presence",     (data) => handlersRef.current.onPresence?.(data));
         socket.on("selfInfo",     (data) => handlersRef.current.onSelfInfo?.(data));
         socket.on("combat:state", (data) => handlersRef.current.onCombatState?.(data));
+        socket.on("attack:options", (data) => handlersRef.current.onAttackOptions?.(data));
         socket.on("warning",      (msg)  => handlersRef.current.onWarning?.(msg));
         socket.on("error",        (msg)  => handlersRef.current.onError?.(msg));
 
@@ -54,6 +55,9 @@ export function useSessionSocket(campaignId, sessionId, token, handlers) {
         deathSave:  (tokenId, type, value)         => emit("combat:deathSave",  { tokenId, type, value }),
         action:     (tokenId, actionType, used)    => emit("combat:action",     { tokenId, actionType, used }),
         movement:   (tokenId, used)                => emit("combat:movement",   { tokenId, used }),
+        attackOptions: (tokenId)                   => emit("attack:options",    { tokenId }),
+        attack:     (payload)                      => emit("combat:attack",     payload),
+        resolve:    (attackId, apply, damage)      => emit("combat:resolve",    { attackId, apply, damage }),
     };
 
     return { emitTokenMoved, emitSetMap, combat };

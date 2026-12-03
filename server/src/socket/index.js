@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { Server } from "socket.io";
 import { isValidObjectId } from "mongoose";
 import jwt from "jsonwebtoken";
@@ -6,6 +7,8 @@ import MapModel from "../models/Map.js";
 import Campaign from "../models/Campaign.js";
 import Character from "../models/Character.js";
 import SessionCombat from "../models/SessionCombat.js";
+import Monster from "../models/Monster.js";
+import { canAttack, characterAttacks, customAttack, logAttack, monsterAttacks, resolveAttack, settleAttack } from "./attacks.js";
 import { buildEntries, canEditHp, canEndTurn, combatResults, ownsCharacter, resolveAccess, trackMovement } from "./combatRules.js";
 
 // Datos de cada ficha que necesitan la sala y el combate
@@ -40,7 +43,8 @@ const emptyCombat = () => ({
     active:       false,
     round:        1,
     currentIndex: 0,
-    entries:      []   // ver buildEntries en combatRules.js
+    entries:      [],  // ver buildEntries en combatRules.js
+    attacks:      []   // registro de ataques, ver attacks.js
 });
 
 const getCombat = (roomId) => {
@@ -64,6 +68,20 @@ const saveCombat = (sessionId) => {
             ? SessionCombat.updateOne({ session: sessionId }, { $set: { state } }, { upsert: true })
             : SessionCombat.deleteOne({ session: sessionId }))
         .catch(err => console.error("[socket] no se pudo guardar el combate:", err.message));
+};
+
+/** Armas, hechizos o acciones que la ficha de un combatiente permite usar. */
+const loadAttacks = async (combat, tokenId) => {
+    const map = await MapModel.findById(combat.mapId, "tokens").lean();
+    const token = map?.tokens.find(t => t.id === tokenId);
+    if (token?.character) {
+        const character = await Character.findById(token.character)
+            .populate("inventory.baseObject")
+            .populate("spellcasting.spellsKnown.spell")
+            .lean();
+        return characterAttacks(character);
+    }
+    return token?.monster ? monsterAttacks(await Monster.findById(token.monster, "actions").lean()) : [];
 };
 
 /** Vuelca HP y estados a las fichas de personaje y al mapa. */
@@ -341,6 +359,41 @@ export const initSocket = (httpServer) => {
             if (!entry || !Number.isFinite(used)) return false;
             entry.movement.used = Math.max(0, used);
         });
+
+        // ── Ataques ──────────────────────────────────────────────────────────
+        const mayAttack = (me, combat, entry) => canAttack(me, combat, entry);
+
+        on("attack:options", async ({ sessionId, tokenId }) => {
+            const me = memberOf(sessionId);
+            if (!me) return;
+            const combat = getCombat(sessionId);
+            if (!canAttack(me, combat, combat.entries.find(e => e.tokenId === tokenId))) return;
+            socket.emit("attack:options", { tokenId, attacks: await loadAttacks(combat, tokenId) });
+        });
+
+        onCombat("combat:attack", mayAttack, async ({ combat, entry, targetId, attackId, custom, roll }) => {
+            const target = combat.entries.find(e => e.tokenId === targetId);
+            if (!target || target === entry) {
+                socket.emit("error", "Elige un objetivo");
+                return false;
+            }
+            const attack = attackId
+                ? (await loadAttacks(combat, entry.tokenId)).find(a => a.id === attackId)
+                : customAttack(custom);
+            const result = attack && resolveAttack(attack, target.ac, roll);
+            if (!result) {
+                socket.emit("error", "Ataque o tirada no válidos (daño como 1d8+3)");
+                return false;
+            }
+            logAttack(combat, {
+                id: randomUUID(), round: combat.round,
+                attackerName: entry.name, targetId, targetName: target.name,
+                ...result
+            });
+        });
+
+        onCombat("combat:resolve", dmOnly, ({ combat, attackId, apply, damage }) =>
+            settleAttack(combat, attackId, Boolean(apply), damage));
 
         // ── disconnect ───────────────────────────────────────────────────────
         socket.on("disconnect", leaveCurrentRoom);

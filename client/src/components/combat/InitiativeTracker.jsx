@@ -1,4 +1,6 @@
 import { useState } from "react";
+import AttackDialog from "./AttackDialog.jsx";
+import AttackLog from "./AttackLog.jsx";
 import { CONDITIONS } from "../../utils/conditions.js";
 
 // ── Colores de tema ──────────────────────────────────────────────────────────
@@ -44,7 +46,8 @@ const S = {
 
 // ── Componente principal ─────────────────────────────────────────────────────
 
-export default function InitiativeTracker({ combat, tokens, isDM, myCharId, socketCombat }) {
+export default function InitiativeTracker({ combat, tokens, isDM, myCharId, socketCombat, attackOptions, onClearAttackOptions }) {
+    const [attackerId,   setAttackerId]   = useState(null);
     const [setupOpen,    setSetupOpen]    = useState(false);
     const [expandedId,   setExpandedId]   = useState(null);
     const [rollValues,   setRollValues]   = useState({}); // tokenId → initiative input
@@ -76,6 +79,13 @@ export default function InitiativeTracker({ combat, tokens, isDM, myCharId, sock
         setSetupOpen(false);
         setRollValues({});
     };
+
+    const openAttack = (tokenId) => {
+        onClearAttackOptions();
+        socketCombat.attackOptions(tokenId);
+        setAttackerId(tokenId);
+    };
+    const attacker = combat.active ? combat.entries.find(e => e.tokenId === attackerId) : null;
 
     const isMine = (entry) => Boolean(myCharId) && entry?.characterId === myCharId;
 
@@ -203,6 +213,14 @@ export default function InitiativeTracker({ combat, tokens, isDM, myCharId, sock
                                     </div>
                                 )}
 
+                                {(isActive ? isDM || isMe : isDM && isExpanded) && (
+                                    <button className="btn btn-small"
+                                        style={{ width: "100%", marginTop: "0.35rem", fontSize: "0.65rem", background: "#3a0000", color: "#ffb0a0", borderColor: "#8a2a1a" }}
+                                        onClick={e => { e.stopPropagation(); openAttack(entry.tokenId); }}>
+                                        ⚔️ Atacar
+                                    </button>
+                                )}
+
                                 {isActive && isMe && !isDM && (
                                     <button className="btn btn-small"
                                         style={{ width: "100%", marginTop: "0.35rem", fontSize: "0.65rem" }}
@@ -293,7 +311,20 @@ export default function InitiativeTracker({ combat, tokens, isDM, myCharId, sock
                         </div>
                     );
                 })}
+
+                {combat.active && <AttackLog attacks={combat.attacks} isDM={isDM} onResolve={socketCombat.resolve} />}
             </div>
+
+            {attacker && (
+                <AttackDialog
+                    key={attacker.tokenId}
+                    attacker={attacker}
+                    targets={combat.entries.filter(e => e.tokenId !== attacker.tokenId)}
+                    options={attackOptions?.tokenId === attacker.tokenId ? attackOptions.attacks : null}
+                    onSubmit={socketCombat.attack}
+                    onClose={() => setAttackerId(null)}
+                />
+            )}
         </div>
     );
 }
