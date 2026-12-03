@@ -108,7 +108,7 @@ export default function ImportSheetModal({ characters, onClose }) {
                 <button className="modal-close" onClick={onClose} disabled={busy}>×</button>
                 <h2>Importar hoja de personaje</h2>
                 <p style={{ color: "var(--ink-faded)", marginTop: 0 }}>
-                    Sube una hoja rellenable que hayas descargado desde la ficha de un personaje y editado en tu lector de PDF.
+                    Sube tu hoja en PDF: la rellenable que descargas desde la ficha de un personaje o la hoja rellenable oficial de D&amp;D 5e (en inglés). No se leen fotos, escaneos ni PDF sin campos rellenables.
                 </p>
 
                 {error && <div className="alert">{error}</div>}

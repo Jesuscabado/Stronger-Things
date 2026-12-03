@@ -31,7 +31,10 @@ El rol de DM y el acceso a Mapas **los concede un administrador** (ver `README.m
 ### Hoja de personaje
 - **Imprimir:** hoja A4 desde el navegador.
 - **PDF rellenable:** descarga la hoja oficial en PDF con los datos de tu personaje ya escritos, ábrela y edítala en tu lector de PDF.
-- **Importar PDF:** en «Personajes» elige *Importar hoja*. Verás una vista previa de lo que se va a leer y confirmas antes de crear el personaje.
+- **Importar PDF:** en «Personajes» elige *Importar hoja PDF*. Verás una vista previa de lo que se va a leer y confirmas antes de crear el personaje. Sirve para traer partidas ya empezadas desde:
+  - la hoja rellenable de StrongerThings;
+  - la hoja rellenable **oficial de D&D 5e** (en inglés). Los objetos y conjuros que no estén en el catálogo se anotan como texto en *Tesoro* y *Rasgos adicionales*. Revisa raza, clase y equipo en la vista previa.
+  - No se leen fotos, escaneos ni PDF sin campos rellenables.
 
 ### Guía de clases
 Cada personaje tiene una pestaña **Guía** con lo que puede hacer su clase en combate y consejos para interpretarla y jugarla mejor. La guía completa de las 13 clases, con un repaso de las acciones de un turno, está en `/classes`; también se enlaza desde el formulario de creación de personaje.
@@ -66,5 +69,5 @@ Pulsa tu nombre en el menú:
 
 - **No veo «Campañas» ni «Bestiario».** Falta el rol de DM.
 - **No veo «Mapas».** Falta el permiso de Mapas.
-- **Importé un PDF y faltan datos.** La importación solo lee la hoja rellenable de StrongerThings, no hojas de otros orígenes. Usa la vista previa para revisar antes de confirmar.
+- **Importé un PDF y faltan datos.** Solo se leen los campos rellenables de la hoja de StrongerThings y de la oficial en inglés. Revisa la vista previa antes de confirmar.
 - **No veo el cambio de estilo.** Prueba a recargar sin caché o en una ventana privada.

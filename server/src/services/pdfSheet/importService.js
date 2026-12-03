@@ -10,6 +10,7 @@ import Character from "../../models/Character.js";
 import BaseObject from "../../models/BaseObject.js";
 import Spell from "../../models/Spell.js";
 import * as characterService from "../characterService.js";
+import { itemAliases } from "./officialSheet.js";
 import { parseSheet, resolveDerived, normalizeName, SheetImportError } from "./importSheet.js";
 
 const err = (message, status) => Object.assign(new Error(message), { status });
@@ -29,13 +30,18 @@ const buildIndex = (docs) => {
 const resolveCatalog = async (parsed) => {
     const [objects, spells] = await Promise.all([
         BaseObject.find({}, "name").lean(),
-        Spell.find({}, "name level").lean()
+        Spell.find({}, "name nameOriginal level").lean()
     ]);
     const objectIndex = buildIndex(objects);
     const spellIndex = buildIndex(spells);
+    // Las hojas en inglés usan el nombre original del conjuro
+    for (const s of spells) {
+        if (s.nameOriginal && !spellIndex.has(normalizeName(s.nameOriginal))) spellIndex.set(normalizeName(s.nameOriginal), s);
+    }
 
     const inventory = parsed.inventory.map(line => {
-        const found = objectIndex.get(normalizeName(line.name));
+        const names = parsed.source === "official" ? itemAliases(line.name) : [line.name];
+        const found = names.map(n => objectIndex.get(normalizeName(n))).find(Boolean);
         return { ...line, baseObject: found?._id, matched: !!found };
     });
     const knownSpells = parsed.spells.map(line => {
@@ -45,12 +51,33 @@ const resolveCatalog = async (parsed) => {
     return { inventory, spells: knownSpells };
 };
 
-const catalogWarnings = ({ inventory, spells }) => [
-    ...inventory.filter(i => !i.matched).map(i => `Objeto «${i.name}» no está en el catálogo y no se importará`),
-    ...spells.filter(s => !s.matched).map(s => `Conjuro «${s.name}» no está en el catálogo y no se importará`),
+const catalogWarnings = ({ inventory, spells }, source) => {
+    const fate = (field) => source === "official" ? `se anotará en «${field}»` : "no se importará";
+    return [
+    ...inventory.filter(i => !i.matched).map(i => `Objeto «${i.name}» no está en el catálogo y ${fate("Tesoro")}`),
+    ...spells.filter(s => !s.matched).map(s => `Conjuro «${s.name}» no está en el catálogo y ${fate("Rasgos adicionales")}`),
     ...spells.filter(s => s.matched && s.catalogLevel !== s.level)
         .map(s => `«${s.name}» está en el nivel ${s.level} de la hoja pero en el catálogo es de nivel ${s.catalogLevel}`)
-];
+    ];
+};
+
+/**
+ * En hojas externas (partidas ya empezadas) no se pierde lo que no está en el
+ * catálogo: se anota como texto en la ficha.
+ */
+export const keepUnmatched = (parsed, resolved) => {
+    if (parsed.source !== "official") return;
+    const append = (key, title, lines) => {
+        if (!lines.length) return;
+        const personality = (parsed.data.personality ??= {});
+        const block = `${title}\n${lines.map(l => `- ${l}`).join("\n")}`;
+        personality[key] = [personality[key], block].filter(Boolean).join("\n\n").slice(0, 5000);
+    };
+    append("treasure", "Equipo sin ficha en el catálogo:",
+        resolved.inventory.filter(i => !i.matched).map(i => `${i.quantity} x ${i.name}`));
+    append("featuresAndTraits", "Conjuros sin ficha en el catálogo:",
+        resolved.spells.filter(s => !s.matched).map(s => `${s.name} (nivel ${s.level})`));
+};
 
 /* ───────── Personaje destino ───────── */
 
@@ -95,6 +122,7 @@ export const previewImport = async (buffer, userId, targetId = null) => {
     const parsed = await parseSheet(buffer);
     const target = targetId ? await loadTarget(targetId, userId) : null;
     const resolved = await resolveCatalog(parsed);
+    keepUnmatched(parsed, resolved);
     const data = resolveDerived(parsed, target ? target.toObject() : {});
 
     const sameName = data.name
@@ -105,7 +133,7 @@ export const previewImport = async (buffer, userId, targetId = null) => {
         data,
         inventory: resolved.inventory.map(({ name, quantity, customName, matched }) => ({ name, quantity, customName, matched })),
         spells: resolved.spells.map(({ name, level, prepared, matched }) => ({ name, level, prepared, matched })),
-        warnings: [...parsed.warnings, ...catalogWarnings(resolved)],
+        warnings: [...parsed.warnings, ...catalogWarnings(resolved, parsed.source)],
         ignoredFields: parsed.ignored,
         nameExists: sameName,
         canCreate: !!data.name && !sameName
@@ -136,7 +164,8 @@ export const applyImport = async (file, userId, { mode, targetId, keepPdf }) => 
 
     const parsed = await parseSheet(file.buffer);
     const resolved = await resolveCatalog(parsed);
-    const warnings = [...parsed.warnings, ...catalogWarnings(resolved)];
+    keepUnmatched(parsed, resolved);
+    const warnings = [...parsed.warnings, ...catalogWarnings(resolved, parsed.source)];
     let characterId;
 
     if (mode === "create") {
