@@ -72,6 +72,10 @@ npm start                # Arranca en producción
 npm run seed:download    # Descarga JSON del SRD desde dnd5eapi.co
 npm run seed             # Inserta datos SRD en MongoDB (traduce con IA si ANTHROPIC_API_KEY está definida)
 npm run seed:monsters    # Inserta solo monstruos
+
+npm test                 # Tests con Vitest (no necesitan MongoDB)
+node scripts/build-sheet-template.js   # Genera la hoja rellenable (ver "Hoja rellenable en PDF")
+node scripts/list-pdf-fields.js [ruta.pdf] [--json]   # Lista los campos de un PDF
 ```
 
 ---
@@ -119,6 +123,31 @@ Todas las respuestas son `application/json`.
 | POST | `/api/characters/:id/sheet` | 🔒 | Subir PDF de hoja (multipart, máx 50 MB) |
 | GET | `/api/characters/:id/sheet` | 🔒 | Redirige a Cloudinary |
 | DELETE | `/api/characters/:id/sheet` | 🔒 | Eliminar PDF |
+| GET | `/api/characters/:id/sheet.pdf` | 🔒 | Descarga la hoja rellenable (PDF editable) generada desde el personaje. 503 si la plantilla no está instalada |
+| POST | `/api/characters/import-pdf` | 🔒 | Previsualiza una hoja rellenable (multipart, campo `sheet`, máx 15 MB). **No guarda nada.** Opcional `targetId` para ver qué se eliminaría al sobrescribir |
+| POST | `/api/characters/import-pdf/confirm` | 🔒 | Aplica la importación (multipart: `sheet`, `mode` = `create` \| `overwrite`, `targetId` si sobrescribe, `keepPdf` = `true` \| `false`). Devuelve `{ character, warnings }` |
+
+#### Hoja rellenable en PDF
+
+Un personaje se puede exportar a la hoja de D&D 5e en español con campos editables, rellenarla en cualquier lector de PDF y volver a importarla.
+
+**Instalación de la plantilla.** La hoja original es de Wizards of the Coast (permiso de copia solo para uso personal), por eso **no está en el repositorio**: `server/assets/sheets/*.pdf` está en `.gitignore`.
+
+1. Coloca la hoja en blanco en español, sin campos, en `server/assets/sheets/dnd_blankcharactersheet_es.pdf`.
+2. Desde `server/`, ejecuta `node scripts/build-sheet-template.js`. Crea `server/assets/sheets/dnd5e-sheet.pdf` con 337 campos.
+3. En el VPS hay que copiar `dnd5e-sheet.pdf` a mano (no viaja con `git pull`). Si falta, la descarga responde 503 y el resto de la API no se ve afectada.
+
+**Cómo funciona**
+- `GET /api/characters/:id/sheet.pdf` rellena la plantilla sin aplanarla. Los valores calculados (modificadores, salvaciones, habilidades, bono de competencia, percepción pasiva, ataques) usan la misma lógica que la aplicación (`src/shared/dndCalc.js`).
+- La importación es en dos pasos. La previsualización no guarda nada; al confirmar, el servidor **vuelve a leer el PDF** en lugar de fiarse de lo que envíe el cliente.
+- Los valores se validan siempre: números dentro del rango del esquema (con aviso), textos recortados a 5000 caracteres, enums de clase, raza y alineamiento reconocidos por su nombre en español o inglés (si no, se ignoran con aviso) y listas limitadas a 50 elementos.
+- Objetos y conjuros se emparejan **por nombre** (sin mayúsculas ni acentos) con el catálogo. Los que no existen se avisan y no se importan.
+- Al sobrescribir se conservan avatar, diario y los datos propios de la aplicación (durabilidad, estado de equipado y notas de los objetos y conjuros que sigan en la hoja). Lo que desaparece de la hoja se elimina.
+- Se rechaza lo que no sea una hoja de StrongerThings (422), un PDF corrupto o protegido (400) o de más de 15 MB (413). Límites: 30 descargas y 20 importaciones cada 10 minutos por usuario.
+
+**Sin equivalencia.** Solo en la hoja: electro, platino, nombre de organización, notas de ataques y el recuadro "Rasgos y atributos" de la página 1. Solo en la aplicación: diario, avatar, durabilidad y notas de objetos, notas de conjuros.
+
+**Mantenimiento.** `src/services/pdfSheet/templateLayout.js` define dónde va cada campo y `fieldMap.js` a qué dato corresponde; los tests comprueban que ambos describen los mismos campos. Si cambias uno, regenera la plantilla.
 
 ### Catálogo de objetos
 
@@ -282,6 +311,8 @@ server/src/
 │   ├── mapService.js      CRUD de mapas + generación con IA
 │   ├── translationService.js Traducciones del SRD
 │   └── …
+├── shared/                dndCalc.js y dndLabels.js (también los usa el cliente)
+├── services/pdfSheet/     Hoja rellenable: plantilla, mapeo, exportación e importación
 ├── data/
 │   └── tileCatalog.json   Referencia de tiles válidos
 ├── seed*.js               Scripts de población de datos

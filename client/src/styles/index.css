@@ -23,6 +23,8 @@
 @import "./layout.css";
 @import "./forms.css";
 
+@import "./components/rpg-borders.css";
+@import "./components/rpg-effects.css";
 @import "./components/stats.css";
 @import "./components/inventory.css";
 @import "./components/narrative.css";
@@ -34,12 +36,17 @@
 @import "./components/error-boundary.css";
 @import "./components/override-popover.css";
 @import "./components/theme-toggle.css";
+@import "./components/coin-purse.css";
+@import "./components/item-search.css";
 @import "./components/footer.css";
+@import "./components/style-picker.css";
+@import "./components/class-guide.css";
 
 @import "./pages/auth.css";
 @import "./pages/sheet-print.css";
 
 @import "./themes/dark.css";
+@import "./themes/medieval.css";
 
 @import "./responsive.css";
 @import "./print.css";

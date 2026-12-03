@@ -1,5 +1,6 @@
 import User from "../models/User.js";
 import Character from "../models/Character.js";
+import { deleteAccount } from "./authService.js";
 
 export const findAllUsers = () => User.find().sort({ createdAt: -1 });
 
@@ -55,9 +56,8 @@ export const deleteUser = async (id) => {
         err.status = 404;
         throw err;
     }
-    // Borramos en cascada todos sus personajes
-    await Character.deleteMany({ user: id });
-    await user.deleteOne();
+    // Mismo borrado en cascada que cuando el usuario elimina su propia cuenta
+    await deleteAccount(user._id);
     return { deleted: true, id };
 };
 

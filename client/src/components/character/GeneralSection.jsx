@@ -6,7 +6,8 @@ import {
     ALIGNMENT_OPTIONS,
     translateClass,
     translateRace,
-    translateAlignment
+    translateAlignment,
+    translateBackground
 } from "../../utils/dndLabels.js";
 
 const BACKGROUNDS = [
@@ -15,23 +16,6 @@ const BACKGROUNDS = [
     "Sailor", "Soldier", "Urchin", "Custom"
 ];
 
-const BACKGROUND_LABELS = {
-    Acolyte:        "Acólito",
-    Charlatan:      "Charlatán",
-    Criminal:       "Criminal",
-    Entertainer:    "Artista",
-    "Folk Hero":    "Héroe del pueblo",
-    "Guild Artisan":"Artesano gremial",
-    Hermit:         "Ermitaño",
-    Noble:          "Noble",
-    Outlander:      "Forastero",
-    Sage:           "Sabio",
-    Sailor:         "Marinero",
-    Soldier:        "Soldado",
-    Urchin:         "Pilluelo",
-    Custom:         "Personalizado"
-};
-const translateBackground = (en) => BACKGROUND_LABELS[en] || en;
 
 /**
  * Pestaña GENERAL — identidad básica del personaje.

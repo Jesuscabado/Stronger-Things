@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { characterSheetUpload, avatarUpload } from "../config/upload.js";
+import { characterSheetUpload, avatarUpload, sheetImportUpload } from "../config/upload.js";
 import {
     checkName,
     getAllCharacters,
@@ -13,6 +13,9 @@ import {
     uploadCharacterSheet,
     downloadCharacterSheet,
     deleteCharacterSheet,
+    downloadFillableSheet,
+    previewSheetImport,
+    confirmSheetImport,
     uploadAvatar,
     deleteAvatar,
     addSpellToCharacter,
@@ -26,6 +29,7 @@ import {
 import { validateBody, validateObjectId } from "../middlewares/validateBody.js";
 import { authRequired } from "../middlewares/authRequired.js";
 import { dmRequired } from "../middlewares/dmRequired.js";
+import { rateLimit } from "../middlewares/rateLimit.js";
 
 const router = Router();
 
@@ -33,6 +37,14 @@ router.use(authRequired);
 
 // Búsqueda global de personajes (sólo DMs, para añadir a sesiones)
 router.get("/search", dmRequired, searchCharactersForDM);
+
+// Importar un personaje desde la hoja rellenable (previsualización y confirmación)
+const importLimit = rateLimit({
+    max: 20, windowMs: 10 * 60_000, keyFn: (req) => String(req.user._id),
+    message: "Demasiadas importaciones. Espera unos minutos."
+});
+router.post("/import-pdf", importLimit, sheetImportUpload, previewSheetImport);
+router.post("/import-pdf/confirm", importLimit, sheetImportUpload, confirmSheetImport);
 
 // CRUD del personaje
 router.get("/check-name", checkName);
@@ -46,6 +58,14 @@ router.delete("/:id", validateObjectId(), deleteCharacter);
 router.post("/:id/inventory", validateObjectId(), validateBody(["baseObject"]), addItemToInventory);
 router.put("/:id/inventory/:itemId", validateObjectId(), validateObjectId("itemId"), updateInventoryItem);
 router.delete("/:id/inventory/:itemId", validateObjectId(), validateObjectId("itemId"), removeInventoryItem);
+
+// Hoja oficial rellenable generada desde el personaje (se calcula en cada petición)
+router.get(
+    "/:id/sheet.pdf",
+    validateObjectId(),
+    rateLimit({ max: 30, windowMs: 10 * 60_000, keyFn: (req) => String(req.user._id), message: "Demasiadas descargas. Espera unos minutos." }),
+    downloadFillableSheet
+);
 
 // Hoja de personaje (PDF)
 router.post("/:id/sheet", validateObjectId(), characterSheetUpload.single("sheet"), uploadCharacterSheet);

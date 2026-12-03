@@ -45,7 +45,8 @@ const spellSchema = new mongoose.Schema(
         // Clases que pueden lanzarlo (claves en inglés del modelo Character.charClass)
         classes: { type: [String], default: [] },                   // ["Wizard", "Sorcerer"]
 
-        isPublic: { type: Boolean, default: false }                 // true = SRD, solo editable por admin
+        isPublic: { type: Boolean, default: false },                 // true = SRD, solo editable por admin
+        createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" }   // autor de la entrada
     },
     { timestamps: true }
 );

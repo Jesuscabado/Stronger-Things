@@ -1,5 +1,52 @@
 import { useTheme } from "../../context/ThemeContext.jsx";
 
+// Iconos pixel art: cada "#" es un píxel. Toman el color del botón.
+const SUN = [
+    ".....#.....",
+    ".#...#...#.",
+    "..#.....#..",
+    "....###....",
+    "...#####...",
+    "##.#####.##",
+    "...#####...",
+    "....###....",
+    "..#.....#..",
+    ".#...#...#.",
+    ".....#....."
+];
+
+const MOON = [
+    "....####...",
+    "..####.....",
+    ".####......",
+    ".###.......",
+    "####.......",
+    "####.......",
+    "####.......",
+    ".####....#.",
+    ".######.##.",
+    "..#######..",
+    "....####..."
+];
+
+function PixelIcon({ rows }) {
+    return (
+        <svg
+            className="theme-toggle__icon"
+            viewBox={`0 0 ${rows[0].length} ${rows.length}`}
+            shapeRendering="crispEdges"
+            fill="currentColor"
+            aria-hidden="true"
+        >
+            {rows.flatMap((row, y) =>
+                [...row].map((px, x) =>
+                    px === "#" ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" /> : null
+                )
+            )}
+        </svg>
+    );
+}
+
 export default function ThemeToggle() {
     const { isDark, toggleTheme } = useTheme();
 
@@ -7,12 +54,11 @@ export default function ThemeToggle() {
         <button
             className="theme-toggle"
             onClick={toggleTheme}
-            aria-label={isDark ? "Activar modo claro" : "Activar modo oscuro"}
-            title={isDark ? "Modo claro" : "Modo oscuro"}
+            aria-label={isDark ? "Activar Ancient Scroll Mode" : "Activar Dungeon Mode"}
+            title={isDark ? "Ancient Scroll Mode" : "Dungeon Mode"}
         >
-            <span className="theme-toggle__icon">
-                {isDark ? "☀" : "🌙"}
-            </span>
+            {/* Muestra el modo al que se cambia: sol en oscuro, luna en claro */}
+            <PixelIcon rows={isDark ? SUN : MOON} />
         </button>
     );
 }

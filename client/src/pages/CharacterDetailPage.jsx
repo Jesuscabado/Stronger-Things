@@ -1,16 +1,20 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { charactersApi } from "../api/characters.js";
 import { objectsApi } from "../api/objects.js";
 import { translateClass, translateRace, translateAlignment } from "../utils/dndLabels.js";
+import { translateCategory } from "../utils/categoryLabels.js";
 import PDFPreviewModal from "../components/ui/PDFPreviewModal.jsx";
 import Tabs from "../components/layout/Tabs.jsx";
+import ClassGuide from "../components/character/ClassGuide.jsx";
 import GeneralSection from "../components/character/GeneralSection.jsx";
 import StatsSection from "../components/character/StatsSection.jsx";
 import CombatSection from "../components/character/CombatSection.jsx";
 import PersonalitySection from "../components/character/PersonalitySection.jsx";
 import SpellsSection from "../components/character/SpellsSection.jsx";
 import DiarySection from "../components/character/DiarySection.jsx";
+import CoinPurse from "../components/character/CoinPurse.jsx";
+import ItemSearch from "../components/character/ItemSearch.jsx";
 
 const formatFileSize = (bytes) => {
     if (!bytes) return "0 KB";
@@ -30,6 +34,7 @@ export default function CharacterDetailPage() {
     const [newItem, setNewItem] = useState({ baseObject: "", customName: "", quantity: 1, durability: 100 });
     const [editingItem, setEditingItem] = useState(null);
     const [showPreview, setShowPreview] = useState(false);
+    const [downloadingFillable, setDownloadingFillable] = useState(false);
 
     /* Carga inicial: solo se ejecuta una vez al montar.
        Después, todas las modificaciones aplican el personaje devuelto
@@ -172,6 +177,20 @@ export default function CharacterDetailPage() {
         } catch (err) { setError(err.message); }
     };
 
+    const handleDownloadFillableSheet = async () => {
+        setDownloadingFillable(true);
+        try {
+            const blob = await charactersApi.downloadFillableSheet(id);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Hoja - ${character.name}.pdf`;
+            a.click();
+            URL.revokeObjectURL(url);
+        } catch (err) { setError(err.message); }
+        finally { setDownloadingFillable(false); }
+    };
+
     const handleDeleteSheet = async () => {
         if (!confirm("¿Eliminar la hoja de personaje?")) return;
         try {
@@ -257,7 +276,12 @@ const handleRemoveDiaryEntry = async (entryId) => {
     if (loading) return <div className="loading">Consultando los pergaminos...</div>;
     if (!character) return <div className="container"><div className="alert">{error || "Personaje no encontrado"}</div></div>;
 
-    const generalTab = <GeneralSection character={character} onUpdate={updateField} />;
+    const generalTab = (
+        <>
+            <GeneralSection character={character} onUpdate={updateField} />
+            <CoinPurse character={character} onUpdate={updateField} />
+        </>
+    );
     const statsTab = <StatsSection character={character} onUpdate={updateField} />;
     const combatTab = <CombatSection character={character} onUpdate={updateField} />;
     const personalityTab = <PersonalitySection character={character} onUpdate={updateField} />;
@@ -293,10 +317,11 @@ const handleRemoveDiaryEntry = async (entryId) => {
                     <div className="grid grid-2">
                         <div className="field">
                             <label>Objeto del catálogo</label>
-                            <select value={newItem.baseObject} onChange={(e) => setNewItem({ ...newItem, baseObject: e.target.value })} required>
-                                <option value="">— Selecciona —</option>
-                                {catalog.map(o => <option key={o._id} value={o._id}>{o.name} ({o.category})</option>)}
-                            </select>
+                            <ItemSearch
+                                items={catalog}
+                                selectedId={newItem.baseObject}
+                                onSelect={(baseObject) => setNewItem(prev => ({ ...prev, baseObject }))}
+                            />
                         </div>
                         <div className="field">
                             <label>Nombre personalizado (opcional)</label>
@@ -311,7 +336,7 @@ const handleRemoveDiaryEntry = async (entryId) => {
                             <input type="number" min="0" max="100" value={newItem.durability} onChange={(e) => setNewItem({ ...newItem, durability: e.target.value })} />
                         </div>
                     </div>
-                    <button className="btn btn-primary btn-small" type="submit">Añadir al inventario</button>
+                    <button className="btn btn-primary btn-small" type="submit" disabled={!newItem.baseObject}>Añadir al inventario</button>
                 </form>
             )}
 
@@ -332,7 +357,7 @@ const handleRemoveDiaryEntry = async (entryId) => {
                                     {item.equipped && <span className="equipped-badge" style={{ marginLeft: "0.5rem" }}>equipada</span>}
                                 </div>
                                 <div style={{ fontSize: "0.85rem", color: "var(--ink-faded)" }}>
-                                    {item.baseObject?.category}
+                                    {translateCategory(item.baseObject?.category)}
                                     {item.baseObject?.stats?.damage && ` • ${item.baseObject.stats.damage} ${item.baseObject.stats.damageType}`}
                                     {item.baseObject?.stats?.armorClass && ` • CA ${item.baseObject.stats.armorClass}`}
                                     {item.quantity > 1 && ` • x${item.quantity}`}
@@ -402,6 +427,15 @@ const handleRemoveDiaryEntry = async (entryId) => {
         </div>
     );
 
+    const guideTab = (
+        <div className="scroll-card">
+            <ClassGuide charClass={character.charClass} />
+            <p style={{ marginTop: "1rem", fontSize: "0.9rem" }}>
+                <Link to={`/classes?clase=${character.charClass}`}>Ver la guía completa de clases</Link>
+            </p>
+        </div>
+    );
+
     const tabs = [
         { id: "general", label: "General", icon: "👤", content: generalTab },
         { id: "stats", label: "Atributos", icon: "💪", content: statsTab },
@@ -410,6 +444,7 @@ const handleRemoveDiaryEntry = async (entryId) => {
         { id: "personality", label: "Personalidad", icon: "📖", content: personalityTab },
         { id: "spells", label: "Conjuros", icon: "✨", content: spellsTab },
         { id: "diary",       label: "Diario",      icon: "📔", content: diaryTab }, 
+        { id: "guide", label: "Guía", icon: "🧭", content: guideTab },
         { id: "sheet", label: "Hoja PDF", icon: "📜", content: sheetTab }
     ];
 
@@ -417,12 +452,22 @@ const handleRemoveDiaryEntry = async (entryId) => {
         <div className="container">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
                 <button className="btn btn-small" onClick={() => navigate("/characters")}>← Volver</button>
-                <button
-                    className="btn btn-gold"
-                    onClick={() => window.open(`/characters/${id}/print`, "_blank")}
-                >
-                    🖨 Imprimir hoja
-                </button>
+                <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", justifyContent: "flex-end" }}>
+                    <button
+                        className="btn btn-gold"
+                        onClick={handleDownloadFillableSheet}
+                        disabled={downloadingFillable}
+                        title="PDF con campos editables, para rellenar en cualquier lector"
+                    >
+                        {downloadingFillable ? "Generando..." : "⬇ Descargar hoja rellenable"}
+                    </button>
+                    <button
+                        className="btn btn-gold"
+                        onClick={() => window.open(`/characters/${id}/print`, "_blank")}
+                    >
+                        🖨 Imprimir hoja
+                    </button>
+                </div>
             </div>
 
             {error && <div className="alert">{error}</div>}

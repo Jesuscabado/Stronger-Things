@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { charactersApi } from "../api/characters.js";
 import PageIntro from "../components/layout/PageIntro.jsx";
+import ImportSheetModal from "../components/character/ImportSheetModal.jsx";
 import { useNameCheck } from "../hooks/useNameCheck.js";
+import { RPGBadge } from "../components/rpg/index.js";
 import {
     translateClass,
     translateRace,
@@ -17,6 +19,7 @@ export default function CharactersPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [showCreate, setShowCreate] = useState(false);
+    const [showImport, setShowImport] = useState(false);
     const [form, setForm] = useState(emptyForm);
     const navigate = useNavigate();
     const { nameError, nameChecking } = useNameCheck(charactersApi.checkName, form.name);
@@ -85,13 +88,20 @@ export default function CharactersPage() {
         <div className="container">
             <PageIntro pageKey="characters" text="Aquí viven tus personajes de D&D 5e. Crea fichas completas con atributos, habilidades, trasfondo, equipo y hechizos. También puedes imprimir la hoja de personaje." />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
-                <h1>Mis personajes</h1>
+                <h1 className="rpg-page__title" style={{ margin: 0 }}>⚔️ Mis personajes</h1>
                 {!showCreate && (
-                    <button className="btn btn-primary" onClick={startCreate}>+ Nuevo héroe</button>
+                    <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                        <button className="btn" onClick={() => setShowImport(true)} title="Crear o actualizar un personaje desde una hoja rellenable en PDF">
+                            ⬆ Importar hoja PDF
+                        </button>
+                        <button className="btn btn-primary" onClick={startCreate}>+ Nuevo héroe</button>
+                    </div>
                 )}
             </div>
 
             {error && <div className="alert">{error}</div>}
+
+            {showImport && <ImportSheetModal characters={characters} onClose={() => { setShowImport(false); load(); }} />}
 
             {showCreate && (
                 <div className="modal-overlay modal-overlay--form" onClick={cancelCreate}>
@@ -118,6 +128,11 @@ export default function CharactersPage() {
                                         <option key={o.value} value={o.value}>{o.label}</option>
                                     ))}
                                 </select>
+                                <p className="field-hint">
+                                    <Link to={`/classes?clase=${form.charClass}`} target="_blank" rel="noopener noreferrer">
+                                        ¿Dudas? Lee la guía de esta clase
+                                    </Link>
+                                </p>
                             </div>
                             <div className="field">
                                 <label>Raza</label>
@@ -149,7 +164,10 @@ export default function CharactersPage() {
             {loading ? (
                 <div className="loading">Convocando héroes...</div>
             ) : characters.length === 0 ? (
-                <div className="empty">No tienes héroes aún. Forja uno arriba.</div>
+                <div className="rpg-panel" style={{ textAlign: "center", padding: "2.5rem 2rem" }}>
+                    <div style={{ fontSize: "3rem", marginBottom: "0.75rem" }}>🧙</div>
+                    <p style={{ color: "var(--ink-faded)", margin: 0 }}>No tienes héroes aún. Forja uno arriba.</p>
+                </div>
             ) : (
                 <div className="grid grid-2">
                     {characters.map(c => (
@@ -178,8 +196,9 @@ export default function CharactersPage() {
                                     <h2 style={{ margin: 0, marginBottom: "0.2rem" }}>{c.name}</h2>
                                     <div>
                                         <span className="class-badge">{translateClass(c.charClass)}</span>{" "}
+                                        <RPGBadge small>Nv {c.level}</RPGBadge>{" "}
                                         <span style={{ color: "var(--ink-faded)", fontSize: "0.9rem" }}>
-                                            {translateRace(c.race)} • Nv {c.level}
+                                            {translateRace(c.race)}
                                         </span>
                                     </div>
                                 </div>

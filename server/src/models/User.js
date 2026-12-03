@@ -31,6 +31,12 @@ const userSchema = new mongoose.Schema(
             sparse: true,
             unique: true
         },
+        // Estilo visual elegido en "Mi cuenta" ("" = estilo clásico)
+        uiStyle: {
+            type: String,
+            enum: ["", "manuscrito", "castillo", "taberna", "psone"],
+            default: ""
+        },
         provider: {
             type: String,
             enum: ["local", "google", "both"],

@@ -36,7 +36,7 @@ export const getOne = async (req, res) => {
 
 export const create = async (req, res) => {
     try {
-        const spell = await spellService.createSpell(req.body);
+        const spell = await spellService.createSpell(req.body, req.user);
         res.status(201).json(spell);
     } catch (err) {
         res.status(err.status || 400).json({ message: err.message });
@@ -45,8 +45,7 @@ export const create = async (req, res) => {
 
 export const remove = async (req, res) => {
     try {
-        const isAdmin = req.user?.role === "admin";
-        await spellService.deleteSpell(req.params.id, isAdmin);
+        await spellService.deleteSpell(req.params.id, req.user);
         res.json({ message: "Hechizo eliminado" });
     } catch (err) {
         res.status(err.status || 500).json({ message: err.message });

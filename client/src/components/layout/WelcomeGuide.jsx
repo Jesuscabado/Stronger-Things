@@ -59,7 +59,7 @@ function buildPages(user) {
         pages.push({
             icon: "⚔️",
             name: "Personajes",
-            desc: "Crea y gestiona tus personajes de D&D 5e. Rellena la hoja de personaje con atributos, habilidades, equipo y hechizos.",
+            desc: "Crea y gestiona tus personajes de D&D 5e: atributos, equipo, monedero y hechizos. Puedes imprimir la hoja, descargarla en PDF rellenable o importar una ya rellenada.",
         });
     }
 
@@ -77,6 +77,11 @@ function buildPages(user) {
             desc: "Explora el inventario de objetos del SRD: armas, armaduras, pociones y objetos maravillosos.",
         },
         {
+            icon: "🧭",
+            name: "Guía de clases",
+            desc: "En la pestaña «Guía» de cada personaje, o en /classes: qué hace cada clase en combate y consejos para interpretarla.",
+        },
+        {
             icon: "✨",
             name: "Hechizos",
             desc: "Consulta todos los hechizos disponibles, organizados por escuela de magia y nivel.",
@@ -91,11 +96,33 @@ function buildPages(user) {
         });
     }
 
+    if (user?.role === "admin" || user?.features?.includes("maps")) {
+        pages.push({
+            icon: "🗺️",
+            name: "Mapas",
+            desc: "Editor de mapas tácticos: pinta terreno, coloca tokens y genera mapas con IA a partir de una descripción.",
+        });
+    }
+
     if (user?.role === "admin") {
         pages.push({
             icon: "🛡️",
             name: "Admin",
             desc: "Panel de administración: gestiona usuarios, roles y el contenido del SRD.",
+        });
+    }
+
+    pages.push({
+        icon: "👤",
+        name: "Mi cuenta",
+        desc: "Pulsa tu nombre en el menú para cambiar el estilo visual de la aplicación o eliminar tu cuenta. Con el sol o la luna cambias entre tema claro y oscuro.",
+    });
+
+    if (!user?.isDM) {
+        pages.push({
+            icon: "🎲",
+            name: "¿Quieres dirigir partidas?",
+            desc: "El rol de Director de Juego lo concede un administrador. Pídeselo para desbloquear Campañas y Bestiario.",
         });
     }
 

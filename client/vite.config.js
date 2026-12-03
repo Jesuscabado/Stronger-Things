@@ -78,7 +78,14 @@ export default defineConfig({
             }
         })
     ],
+    /* allowedHosts y preview es para la configuracion de tailscale */
     server: {
-        port: 5173
+        port: 5173, allowedHosts: [".ts.net"],
+        // dndCalc.js y dndLabels.js se comparten con el servidor (carpeta hermana)
+        fs: { allow: [".."] }
+    },
+preview: { 
+        port: 5173, allowedHosts: [".ts.net"] 
     }
+
 });

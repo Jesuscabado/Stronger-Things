@@ -1,0 +1,51 @@
+/* =========================================================================
+   Bolsa de monedas de la ficha de personaje
+   ========================================================================= */
+
+.coin-purse__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1rem;
+}
+
+.coin-purse__coin {
+    border: var(--px, 2px) solid var(--coin-color);
+    padding: 0.7rem;
+}
+
+.coin-purse__coin--gold   { --coin-color: #b8860b; }
+.coin-purse__coin--silver { --coin-color: #8a8f98; }
+.coin-purse__coin--copper { --coin-color: #b06a3b; }
+
+.coin-purse__coin label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-family: "Cinzel", serif;
+    font-weight: 700;
+}
+
+.coin-purse__controls {
+    display: flex;
+    align-items: stretch;
+    gap: 0.4rem;
+}
+
+.coin-purse__controls input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 1.2rem;
+}
+
+.coin-purse__actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.coin-purse__controls .btn {
+    min-width: 2.4rem;
+    font-size: 1.3rem;
+    line-height: 1;
+}
