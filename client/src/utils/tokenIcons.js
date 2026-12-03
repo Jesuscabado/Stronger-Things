@@ -73,7 +73,7 @@ export function tokenLook(token) {
             shape: "pc",
             fill:  token.color,
             art:   CLASS_ICON[token.character?.charClass] ?? "guerrero",
-            image: token.character?.avatar?.cloudinaryUrl
+            image: token.character?.mapSprite || token.character?.avatar?.cloudinaryUrl
         };
     }
     return { shape: "npc", fill: token.color, art: "pnj" };

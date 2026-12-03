@@ -249,7 +249,13 @@ const characterSchema = new mongoose.Schema(
         inventory: [inventoryItemSchema],
         diary: { type: [diaryEntrySchema], default: [] },
         characterSheet: characterSheetSchema,
-        avatar: avatarSchema
+        avatar: avatarSchema,
+        // Figura que el jugador elige para su ficha en el mapa; vacío = avatar o icono
+        mapSprite: {
+            type: String,
+            default: "",
+            match: [/^$|^\/assets-privados\/[\w-]+\/ficha_[\w-]+\.png$|^\/tiles\/tokens\/[\p{L}\w-]+\.png$/u, "Figura de mapa no válida"]
+        }
     },
     { timestamps: true }
 );

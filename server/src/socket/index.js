@@ -14,7 +14,7 @@ import { buildEntries, canEditHp, canEndTurn, combatResults, ownsCharacter, reso
 
 // Datos de cada ficha que necesitan la sala y el combate
 const TOKEN_POPULATE = [
-    { path: "tokens.character", select: "name charClass level avatar abilityScores hitPoints combatStats conditions" },
+    { path: "tokens.character", select: "name charClass level avatar mapSprite abilityScores hitPoints combatStats conditions" },
     { path: "tokens.monster",   select: "name challengeRating type speed hitPoints armorClass abilityScores image" }
 ];
 

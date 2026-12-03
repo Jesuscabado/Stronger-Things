@@ -16,6 +16,7 @@ import SpellsSection from "../components/character/SpellsSection.jsx";
 import DiarySection from "../components/character/DiarySection.jsx";
 import CoinPurse from "../components/character/CoinPurse.jsx";
 import ItemSearch from "../components/character/ItemSearch.jsx";
+import MapSpritePicker from "../components/character/MapSpritePicker.jsx";
 
 const formatFileSize = (bytes) => {
     if (!bytes) return "0 KB";
@@ -504,6 +505,7 @@ const handleRemoveDiaryEntry = async (entryId) => {
                                 <button className="btn btn-small btn-danger" onClick={handleDeleteAvatar}>Eliminar</button>
                             )}
                         </div>
+                        <MapSpritePicker value={character.mapSprite} onChange={img => updateField("mapSprite", img)} />
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                         <h1 style={{ fontFamily: "MedievalSharp", margin: 0 }}>{character.name}</h1>

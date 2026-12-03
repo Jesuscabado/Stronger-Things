@@ -596,7 +596,7 @@ export default function MapViewPage() {
 
                     {/* Tokens */}
                     <Layer>
-                        {tokens.map(t => {
+                        {[...tokens].sort((a, b) => a.y - b.y).map(t => {
                             const tokenImg    = t.tokenImg ? tokenImages[t.tokenImg] || assetPack.images[t.tokenImg] : null;
                             const draggable   = canDragToken(t);
                             const character   = t.character && typeof t.character === "object" ? t.character : null;

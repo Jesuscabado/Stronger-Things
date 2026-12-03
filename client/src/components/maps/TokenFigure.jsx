@@ -1,8 +1,31 @@
 import { useEffect, useState } from "react";
-import { Group, Circle, Line, Rect, Shape, Image as KonvaImage } from "react-konva";
+import { Group, Circle, Ellipse, Line, Rect, Shape, Image as KonvaImage } from "react-konva";
 import { PIXEL_ART, PIXEL_TONES, tokenLook } from "../../utils/tokenIcons.js";
+import { isSprite, spriteBox } from "../../utils/sprites.js";
 
 const BORDERS = { pc: "#f1cf6b", monster: "#0b0910", npc: "#d8e3ea", object: "#cfc6b4" };
+// bajo las figuras sin marco, el color de la base es lo que dice qué es cada una
+const BASES = { ...BORDERS, monster: "#d9483b" };
+// cuánto puede sobresalir una figura de su casilla
+const SPRITE_SCALE = 1.5;
+
+/** Figura recortada, de pie sobre una base de color, sin marco que la tape. */
+function Sprite({ image, shape, size, stroke, strokeWidth, shadowBlur }) {
+    const box = spriteBox(image);
+    const scale = size * SPRITE_SCALE / Math.max(box.width, box.height);
+    const width = box.width * scale, height = box.height * scale;
+    return (
+        <Group>
+            {/* solo la casilla responde al ratón, aunque la figura sobresalga */}
+            <Rect width={size} height={size} fill="transparent" />
+            <Ellipse x={size / 2} y={size - 6} radiusX={size * 0.42} radiusY={size * 0.18}
+                fill="rgba(0,0,0,0.3)" stroke={stroke ?? BASES[shape]} strokeWidth={strokeWidth ?? 1.5}
+                shadowColor={stroke ?? "black"} shadowBlur={shadowBlur} listening={false} />
+            <KonvaImage image={image} crop={box} x={(size - width) / 2} y={size - 3 - height}
+                width={width} height={height} imageSmoothingEnabled={false} listening={false} />
+        </Group>
+    );
+}
 
 function useRemoteImage(src) {
     const [image, setImage] = useState(null);
@@ -31,8 +54,9 @@ function Outline({ shape, size, ...props }) {
 }
 
 /**
- * Dibujo de una ficha. La forma dice qué es; dentro va, por este orden, la
- * imagen elegida por el DM, el avatar o ilustración, o el icono pixel art.
+ * Dibujo de una ficha. Por este orden: la imagen elegida por el DM, la figura
+ * elegida por el jugador, el avatar o ilustración, o el icono pixel art. Las
+ * figuras van sueltas; lo demás, dentro de una forma que dice qué es.
  */
 export default function TokenFigure({ token, tokenImg, size, stroke, strokeWidth, shadowBlur = 4 }) {
     const look   = tokenLook(token);
@@ -40,6 +64,10 @@ export default function TokenFigure({ token, tokenImg, size, stroke, strokeWidth
     const image  = tokenImg || remote;
     const art    = PIXEL_ART[look.art];
     const inner  = size * (look.shape === "npc" ? 0.5 : 0.6);
+
+    if (image && isSprite(image.src)) {
+        return <Sprite image={image} shape={look.shape} size={size} stroke={stroke} strokeWidth={strokeWidth} shadowBlur={shadowBlur} />;
+    }
 
     const clip = (ctx) => {
         const c = size / 2;
@@ -57,8 +85,7 @@ export default function TokenFigure({ token, tokenImg, size, stroke, strokeWidth
             <Outline shape={look.shape} size={size} fill={look.fill} shadowColor="black" shadowBlur={shadowBlur} shadowOpacity={0.5} />
             {image ? (
                 <Group clipFunc={clip} listening={false}>
-                    <KonvaImage width={size} height={size} image={image}
-                        imageSmoothingEnabled={!image.src?.includes("/assets-privados/")} />
+                    <KonvaImage width={size} height={size} image={image} />
                 </Group>
             ) : (
                 <Shape listening={false} sceneFunc={(ctx) => {

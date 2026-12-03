@@ -9,7 +9,7 @@ const EMPTY = { assets: [], tiles: [], tokens: [], skins: {}, replaced: new Set(
  * fichas) y sus imágenes. Los packs con licencia no van en el repositorio: si no
  * hay ninguno, llega vacío. `images` se indexa por id; las de ficha, por ruta.
  */
-export function useAssetPack() {
+export function useAssetPack({ preload = true } = {}) {
     const [pack, setPack] = useState(EMPTY);
 
     useEffect(() => {
@@ -42,7 +42,7 @@ export function useAssetPack() {
                     skins: Object.fromEntries(skins.map(s => [s.id, s.img])),
                     replaced: new Set(tiles.flatMap(t => t.replaces ?? []))
                 });
-                sources.forEach(([key, src]) => {
+                if (preload) sources.forEach(([key, src]) => {
                     const image = new window.Image();
                     image.onload = () => alive && setPack(p => ({ ...p, images: { ...p.images, [key]: image } }));
                     image.src = src;

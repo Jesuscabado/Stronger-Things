@@ -576,7 +576,7 @@ function Editor() {
 
                             {/* Tokens — en la pestaña Deco no capturan el ratón */}
                             <Layer listening={activeTab !== "decor"}>
-                                {tokens.map(t => (
+                                {[...tokens].sort((a, b) => a.y - b.y).map(t => (
                                     <TokenShape
                                         key={t.id}
                                         token={t}
