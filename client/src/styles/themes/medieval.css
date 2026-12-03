@@ -268,6 +268,19 @@ html[data-estilo="taberna"] input,
 html[data-estilo="taberna"] select,
 html[data-estilo="taberna"] textarea { border: 2px solid var(--leather); border-radius: 3px; }
 
+/* VT323 (licencia OFL, en public/fonts) para el texto de PSone. Se sirve desde
+   aquí para poder agrandarla con size-adjust: es pequeña para su cuerpo. */
+@font-face {
+    font-family: "VT323 PSone"; font-display: swap; size-adjust: 122%;
+    src: url("/fonts/vt323-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+@font-face {
+    font-family: "VT323 PSone"; font-display: swap; size-adjust: 122%;
+    src: url("/fonts/vt323-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4;
+}
+
 /* =========================================================================
    4. PSONE — menús de PlayStation 1 (inspirado en PSone.css, MIT):
    ventanas azul marino con marco blanco interior, botones con degradado
@@ -279,7 +292,7 @@ html[data-estilo="taberna"] textarea { border: 2px solid var(--leather); border-
 html:root[data-estilo="psone"],
 html:root[data-estilo="psone"][data-theme="dark"] {
     --font-display: "Pixelify Sans", "Courier New", monospace;
-    --font-body: "Pixelify Sans", "Courier New", monospace;
+    --font-body: "VT323 PSone", "Courier New", monospace;
     --parchment: #070d33;
     --parchment-dark: #0d2289;
     --parchment-shadow: #c6c6c6;
@@ -296,20 +309,22 @@ html:root[data-estilo="psone"][data-theme="dark"] {
     --shadow: rgba(0, 0, 0, .6);
     --shadow-dark: rgba(0, 0, 0, .85);
     --tab-active: #22657c;
+    --font-pixel: "VT323 PSone", "Courier New", monospace;
 }
 html:root[data-estilo="psone"][data-theme="light"] { --parchment: #1a2f9e; --parchment-dark: #2742c4; }
 html:root[data-estilo="psone"] body {
     background: #000;
     background-image: radial-gradient(ellipse at top, rgba(39, 66, 196, .35), transparent 65%);
-    font-size: 18px; line-height: 1.5;
+    font-size: 18px; line-height: 1.35;
     -webkit-font-smoothing: none; font-smooth: never;
+    font-synthesis-weight: none; /* VT323 no tiene negrita; la falsa la emborrona */
 }
 html:root[data-estilo="psone"] h1,
 html:root[data-estilo="psone"] h2,
 html:root[data-estilo="psone"] h3,
 html:root[data-estilo="psone"] h4 { text-transform: uppercase; letter-spacing: .08em; text-shadow: 2px 2px #000; font-weight: 700; color: var(--ink); }
 html:root[data-estilo="psone"] h1 { font-size: 2rem; }
-html:root[data-estilo="psone"] h2 { font-size: 1.4rem; color: #d0d0d0; }
+html:root[data-estilo="psone"] h2 { font-family: var(--font-body); font-weight: 400; font-size: 1.6rem; color: #d0d0d0; text-shadow: 1px 1px #000; }
 html:root[data-estilo="psone"] h3 { font-size: 1.15rem; }
 html:root[data-estilo="psone"] p,
 html:root[data-estilo="psone"] li { text-shadow: none; }
@@ -413,8 +428,13 @@ html:root[data-estilo="psone"] .badge-tag { color: #fff !important; }
 html:root[data-estilo="psone"] h3,
 html:root[data-estilo="psone"] h4,
 html:root[data-estilo="psone"] .rpg-badge { font-weight: 400; text-shadow: 1px 1px #000; }
-/* la B mayúscula pequeña se lee como G: estos títulos van tal como se escriben */
+/* La B de Pixelify se lee como G a tamaño pequeño: se queda en títulos grandes,
+   principales, cabecera y botones; el resto (también los h2) usa VT323 */
 html:root[data-estilo="psone"] h3,
-html:root[data-estilo="psone"] h4 { text-transform: none; letter-spacing: .03em; font-size: 1.25rem; }
+html:root[data-estilo="psone"] h4,
+html:root[data-estilo="psone"] .rpg-badge { font-family: var(--font-body); }
+html:root[data-estilo="psone"] h3,
+html:root[data-estilo="psone"] h4 { text-transform: none; letter-spacing: .03em; font-size: 1.3rem; }
 html:root[data-estilo="psone"] .rpg-badge { font-size: .85rem; letter-spacing: .06em; text-shadow: none; }
 html:root[data-estilo="psone"] .app-footer { background: linear-gradient(180deg, #070d33, #000); border-top: 2px solid #c6c6c6; }
+html:root[data-estilo="psone"] .stat__mod { font-size: 1.15rem; }
