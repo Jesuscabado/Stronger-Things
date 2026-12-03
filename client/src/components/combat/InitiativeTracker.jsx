@@ -240,6 +240,9 @@ export default function InitiativeTracker({ combat, tokens, isDM, myCharId, sock
                                         )}
                                     </div>
 
+                                    <QuickDamage entry={entry}
+                                        onApply={hp => socketCombat.setHp(entry.tokenId, hp)} />
+
                                     {/* Tiradas de muerte */}
                                     {isDM && entry.hp.current <= 0 && (
                                         <div style={{ marginBottom: "0.4rem" }}>
@@ -302,6 +305,32 @@ const btnStyle = {
     border: "1px solid #4a3820", borderRadius: 3,
     background: "#2e1a0e", color: "#e8d5b7", cursor: "pointer"
 };
+
+/** Aplica de golpe una cantidad de daño o curación. */
+function QuickDamage({ entry, onApply }) {
+    const [amount, setAmount] = useState("");
+    const value = Math.floor(Number(amount));
+    const valid = value > 0;
+
+    const apply = (sign) => {
+        if (!valid) return;
+        onApply(Math.max(0, Math.min(entry.hp.max, entry.hp.current + sign * value)));
+        setAmount("");
+    };
+
+    return (
+        <form onSubmit={e => { e.preventDefault(); apply(-1); }}
+            style={{ display: "flex", gap: "0.3rem", marginBottom: "0.4rem" }}>
+            <input type="number" min="1" inputMode="numeric" value={amount}
+                aria-label={`Cantidad de daño o curación para ${entry.name}`}
+                placeholder="Cant."
+                onChange={e => setAmount(e.target.value)}
+                style={{ width: 56, fontSize: "0.72rem", textAlign: "center", background: "#2e1a0e", color: "#e8d5b7", border: "1px solid #4a3820", borderRadius: 3, padding: "0.15rem" }} />
+            <button type="submit" disabled={!valid} style={{ ...btnStyle, flex: 1, color: "#ff8888", opacity: valid ? 1 : 0.5 }}>Daño</button>
+            <button type="button" disabled={!valid} onClick={() => apply(1)} style={{ ...btnStyle, flex: 1, color: "#88cc88", opacity: valid ? 1 : 0.5 }}>Curar</button>
+        </form>
+    );
+}
 
 function DeathSaves({ label, count, max, color, onChange }) {
     return (
