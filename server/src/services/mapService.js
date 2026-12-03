@@ -46,8 +46,8 @@ const listPopulate = (q) =>
 const detailPopulate = (q) =>
     q
         .populate({ path: "session",           select: "name date status" })
-        .populate({ path: "tokens.monster",    select: "name challengeRating type" })
-        .populate({ path: "tokens.character",  select: "name charClass level avatar" })
+        .populate({ path: "tokens.monster",    select: "name challengeRating type speed hitPoints armorClass abilityScores image" })
+        .populate({ path: "tokens.character",  select: "name charClass level avatar abilityScores hitPoints combatStats" })
         .populate({ path: "tokens.object",     select: "name description category stats" });
 
 // ─── CRUD ─────────────────────────────────────────────────────────────────────

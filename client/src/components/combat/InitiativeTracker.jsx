@@ -74,27 +74,30 @@ export default function InitiativeTracker({ combat, tokens, isDM, myCharId, sock
     const currentEntry = combat.active ? combat.entries[combat.currentIndex] : null;
 
     // ── Setup: iniciar combate ──────────────────────────────────────────────
-    const handleStart = () => {
-        const entries = tokens
-            .filter(t => t.kind === "pc" || t.kind === "monster" || t.kind === "npc")
-            .map(t => {
+    const fighters = tokens.filter(t => ["pc", "monster", "npc"].includes(t.kind));
+
+    // La iniciativa se tira una sola vez al abrir el panel: lo que se ve es lo que se envía
+    const toggleSetup = () => {
+        if (!setupOpen) {
+            setRollValues(Object.fromEntries(fighters.map(t => {
                 const dex = t.character?.abilityScores?.dexterity ?? t.monster?.abilityScores?.dexterity ?? 10;
-                const dexMod = Math.floor((dex - 10) / 2);
-                const roll   = Math.ceil(Math.random() * 20) + dexMod;
-                const hp     = t.character?.hitPoints ?? (t.monster?.hitPoints?.average ? { current: t.monster.hitPoints.average, max: t.monster.hitPoints.average } : { current: 0, max: 0 });
-                const spd    = t.character?.speed ?? parseInt(t.monster?.speed?.[0] ?? "30", 10);
-                return {
-                    tokenId:    t.id,
-                    name:       t.name,
-                    initiative: Number(rollValues[t.id] ?? roll),
-                    hp:         typeof hp === "object" ? hp : { current: hp, max: hp },
-                    movement:   Math.round((spd || 30) / 5) * 5
-                };
-            });
-        socketCombat.start(entries);
+                return [t.id, Math.ceil(Math.random() * 20) + Math.floor((dex - 10) / 2)];
+            })));
+        }
+        setSetupOpen(o => !o);
+    };
+
+    // HP, CA y velocidad los pone el servidor a partir de las fichas guardadas
+    const handleStart = () => {
+        socketCombat.start(fighters.map(t => {
+            const value = rollValues[t.id];
+            return { tokenId: t.id, initiative: value === "" || value === undefined ? undefined : Number(value) };
+        }));
         setSetupOpen(false);
         setRollValues({});
     };
+
+    const isMine = (entry) => Boolean(myCharId) && entry?.characterId === myCharId;
 
     return (
         <div style={S.panel}>
@@ -108,7 +111,7 @@ export default function InitiativeTracker({ combat, tokens, isDM, myCharId, sock
                         {!combat.active && (
                             <button className="btn btn-small"
                                 style={{ fontSize: "0.65rem", padding: "0.2rem 0.5rem", background: "#1a3a1a", color: "#88cc88", borderColor: "#2a6a2a" }}
-                                onClick={() => setSetupOpen(o => !o)}>
+                                onClick={toggleSetup}>
                                 {setupOpen ? "▲" : "▸ Iniciar"}
                             </button>
                         )}
@@ -135,19 +138,15 @@ export default function InitiativeTracker({ combat, tokens, isDM, myCharId, sock
                     <p style={{ fontSize: "0.68rem", color: "#887755", marginBottom: "0.4rem" }}>
                         Ajusta iniciativas (ya incluyen bono DEX):
                     </p>
-                    {tokens.filter(t => ["pc","monster","npc"].includes(t.kind)).map(t => {
-                        const dex = t.character?.abilityScores?.dexterity ?? t.monster?.abilityScores?.dexterity ?? 10;
-                        const def = (Math.ceil(Math.random() * 20) + Math.floor((dex - 10) / 2));
-                        return (
-                            <div key={t.id} style={{ display: "flex", alignItems: "center", gap: "0.4rem", marginBottom: "0.3rem" }}>
-                                <span style={{ flex: 1, fontSize: "0.72rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.name}</span>
-                                <input type="number" min="1" max="30"
-                                    value={rollValues[t.id] ?? def}
-                                    onChange={e => setRollValues(p => ({ ...p, [t.id]: e.target.value }))}
-                                    style={{ width: 44, fontSize: "0.72rem", textAlign: "center", background: "#2e1a0e", color: "#e8d5b7", border: "1px solid #4a3820", borderRadius: 3, padding: "0.15rem" }} />
-                            </div>
-                        );
-                    })}
+                    {fighters.map(t => (
+                        <div key={t.id} style={{ display: "flex", alignItems: "center", gap: "0.4rem", marginBottom: "0.3rem" }}>
+                            <span style={{ flex: 1, fontSize: "0.72rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.name}</span>
+                            <input type="number"
+                                value={rollValues[t.id] ?? ""}
+                                onChange={e => setRollValues(p => ({ ...p, [t.id]: e.target.value }))}
+                                style={{ width: 44, fontSize: "0.72rem", textAlign: "center", background: "#2e1a0e", color: "#e8d5b7", border: "1px solid #4a3820", borderRadius: 3, padding: "0.15rem" }} />
+                        </div>
+                    ))}
                     <button className="btn btn-primary"
                         style={{ width: "100%", marginTop: "0.4rem", fontSize: "0.72rem", padding: "0.35rem" }}
                         onClick={handleStart}>
@@ -167,7 +166,8 @@ export default function InitiativeTracker({ combat, tokens, isDM, myCharId, sock
                 {combat.active && combat.entries.map((entry, idx) => {
                     const isActive   = idx === combat.currentIndex;
                     const isDead     = entry.hp.current <= 0;
-                    const isMe       = entry.tokenId === myCharId || (myCharId && entry.tokenId === myCharId);
+                    const isMe       = isMine(entry);
+                    const canHp      = isDM || isMe;
                     const isExpanded = expandedId === entry.tokenId;
                     const hpPct      = entry.hp.max > 0 ? Math.max(0, entry.hp.current / entry.hp.max) : 0;
                     const hpColor    = hpPct > 0.5 ? "#88cc88" : hpPct > 0.25 ? "#ffcc44" : "#ff6666";
@@ -211,9 +211,9 @@ export default function InitiativeTracker({ combat, tokens, isDM, myCharId, sock
                                 {isActive && (
                                     <div style={{ display: "flex", gap: "0.25rem", marginTop: "0.25rem" }}>
                                         {[["action","Ac"],["bonus","BA"],["reaction","R"]].map(([k,label]) => (
-                                            <button key={k}
+                                            <button key={k} disabled={!isDM}
                                                 onClick={e => { e.stopPropagation(); socketCombat.action(entry.tokenId, k, !entry.actions[k]); }}
-                                                style={{ fontSize: "0.58rem", padding: "0.1rem 0.3rem", border: "1px solid #4a3820", borderRadius: 3, cursor: "pointer", background: entry.actions[k] ? "#3a0000" : "#1a3a1a", color: entry.actions[k] ? "#ff8888" : "#88cc88", textDecoration: entry.actions[k] ? "line-through" : "none" }}>
+                                                style={{ fontSize: "0.58rem", padding: "0.1rem 0.3rem", border: "1px solid #4a3820", borderRadius: 3, cursor: isDM ? "pointer" : "default", background: entry.actions[k] ? "#3a0000" : "#1a3a1a", color: entry.actions[k] ? "#ff8888" : "#88cc88", textDecoration: entry.actions[k] ? "line-through" : "none" }}>
                                                 {label}
                                             </button>
                                         ))}
@@ -222,10 +222,18 @@ export default function InitiativeTracker({ combat, tokens, isDM, myCharId, sock
                                         </span>
                                     </div>
                                 )}
+
+                                {isActive && isMe && !isDM && (
+                                    <button className="btn btn-small"
+                                        style={{ width: "100%", marginTop: "0.35rem", fontSize: "0.65rem" }}
+                                        onClick={e => { e.stopPropagation(); socketCombat.next(); }}>
+                                        Terminar turno
+                                    </button>
+                                )}
                             </div>
 
                             {/* Panel expandido */}
-                            {isExpanded && (
+                            {isExpanded && canHp && (
                                 <div style={{ background: "#1a1208", borderBottom: "1px solid #2a2010", padding: "0.4rem 0.6rem" }}
                                     onClick={e => e.stopPropagation()}>
 
@@ -240,6 +248,7 @@ export default function InitiativeTracker({ combat, tokens, isDM, myCharId, sock
                                         <button onClick={() => socketCombat.setHp(entry.tokenId, Math.min(entry.hp.max, entry.hp.current + 1))}
                                             style={{ ...btnStyle, color: "#88cc88" }}>+</button>
                                         <span style={{ fontSize: "0.65rem", color: "#887755" }}>/{entry.hp.max}</span>
+                                        {entry.ac != null && <span style={{ fontSize: "0.65rem", color: "#b8860b" }}>CA {entry.ac}</span>}
                                         {isDM && (
                                             <>
                                                 <span style={{ fontSize: "0.65rem", color: "#887755", marginLeft: 4 }}>Max</span>
@@ -252,7 +261,7 @@ export default function InitiativeTracker({ combat, tokens, isDM, myCharId, sock
                                     </div>
 
                                     {/* Tiradas de muerte */}
-                                    {entry.hp.current <= 0 && (
+                                    {isDM && entry.hp.current <= 0 && (
                                         <div style={{ marginBottom: "0.4rem" }}>
                                             <div style={{ fontSize: "0.62rem", color: "#887755", marginBottom: "0.2rem" }}>Salvaciones contra muerte</div>
                                             <div style={{ display: "flex", gap: "0.5rem" }}>
@@ -284,7 +293,7 @@ export default function InitiativeTracker({ combat, tokens, isDM, myCharId, sock
                                     )}
 
                                     {/* Movimiento */}
-                                    {isActive && (
+                                    {isDM && isActive && (
                                         <div style={{ display: "flex", alignItems: "center", gap: "0.35rem", marginTop: "0.4rem" }}>
                                             <span style={{ fontSize: "0.62rem", color: "#887755" }}>Mov.</span>
                                             <button onClick={() => socketCombat.movement(entry.tokenId, Math.max(0, entry.movement.used - 5))}

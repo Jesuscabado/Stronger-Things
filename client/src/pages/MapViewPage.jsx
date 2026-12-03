@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useMapSocket } from "../hooks/useMapSocket.js";
 import InitiativeTracker from '../components/combat/InitiativeTracker.jsx';
 import { TILE_CATALOG, TILE_BY_ID, TILE_DEFAULT, TOKEN_IMAGES } from "../utils/tileCatalog.js";
+import { parseSpeedFeet } from "../utils/speed.js";
 import { charactersApi } from "../api/characters.js";
 
 const CELL = 32;
@@ -15,11 +16,9 @@ const mod = (v) => { const m = Math.floor(((v||10)-10)/2); return (m>=0?"+":"")+
 // Extrae la velocidad en pies de un personaje o monstruo y la convierte a celdas
 function speedCells(token) {
     if (token.character && typeof token.character === "object")
-        return Math.round((token.character.speed ?? 30) / 5);
-    if (token.monster && typeof token.monster === "object") {
-        const ft = parseInt(token.monster.speed?.[0] ?? "30", 10) || 30;
-        return Math.round(ft / 5);
-    }
+        return Math.round((token.character.combatStats?.speed ?? 30) / 5);
+    if (token.monster && typeof token.monster === "object")
+        return Math.round(parseSpeedFeet(token.monster.speed) / 5);
     return 6;
 }
 
@@ -103,7 +102,7 @@ export function CharacterCard({ character: c, token, x, y }) {
 
     const avatarUrl = c.avatar?.cloudinaryUrl || c.avatar || null;
     const hp        = typeof c.hitPoints === "object" ? c.hitPoints : { current: c.hitPoints, max: c.hitPoints };
-    const ac        = c.armorClass ?? "—";
+    const ac        = c.combatStats?.armorClass ?? "—";
     const scores    = c.abilityScores ?? {};
     const cardW  = 270;
 
