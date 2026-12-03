@@ -61,7 +61,7 @@ export default function DiaryPage() {
                                 borderBottom: "none",
                                 opacity: tab === id ? 1 : 0.55,
                                 fontWeight: tab === id ? 700 : 400,
-                                background: tab === id ? "var(--parchment-shadow)" : undefined
+                                background: tab === id ? "var(--tab-active, var(--parchment-shadow))" : undefined
                             }}
                             onClick={() => setTab(id)}
                         >

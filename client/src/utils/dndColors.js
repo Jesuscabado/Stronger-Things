@@ -12,9 +12,14 @@ export const CAMPAIGN_PALETTE = [
     { color: "#8b5a2b", bg: "rgba(139,90,43,0.10)"   },
 ];
 
+// Los mismos tonos aclarados, para leerlos sobre el azul oscuro del estilo PSone
+const PSONE_COLORS = ["#ff8a80", "#9db8ff", "#5fe3e3", "#e0a0f5", "#ffb04d", "#7ee08f", "#c0b3ff", "#e0b080"];
+
 export function campaignColor(index) {
-    const n = typeof index === "number" ? index : 0;
-    return CAMPAIGN_PALETTE[n % CAMPAIGN_PALETTE.length];
+    const n = (typeof index === "number" ? index : 0) % CAMPAIGN_PALETTE.length;
+    const entry = CAMPAIGN_PALETTE[n];
+    const psone = globalThis.document?.documentElement.dataset.estilo === "psone";
+    return psone ? { ...entry, color: PSONE_COLORS[n] } : entry;
 }
 
 // ─── Tipos de monstruo ────────────────────────────────────────────────────────

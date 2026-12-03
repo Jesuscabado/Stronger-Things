@@ -272,8 +272,12 @@ html[data-estilo="taberna"] textarea { border: 2px solid var(--leather); border-
    4. PSONE — menús de PlayStation 1 (inspirado en PSone.css, MIT):
    ventanas azul marino con marco blanco interior, botones con degradado
    que se desvanece, sombras de texto duras y subrayado punteado.
+   Los selectores empiezan por html:root para ganar también en modo oscuro.
+   La sombra se reserva para los títulos: en letra pixelada pequeña cierra
+   los huecos y confunde unas letras con otras.
    ========================================================================= */
-html[data-estilo="psone"] {
+html:root[data-estilo="psone"],
+html:root[data-estilo="psone"][data-theme="dark"] {
     --font-display: "Pixelify Sans", "Courier New", monospace;
     --font-body: "Pixelify Sans", "Courier New", monospace;
     --parchment: #070d33;
@@ -291,108 +295,126 @@ html[data-estilo="psone"] {
     --forest-green: #4ea35b;
     --shadow: rgba(0, 0, 0, .6);
     --shadow-dark: rgba(0, 0, 0, .85);
+    --tab-active: #22657c;
 }
-html[data-estilo="psone"][data-theme="light"] { --parchment: #1a2f9e; --parchment-dark: #2742c4; }
-html[data-estilo="psone"] body {
+html:root[data-estilo="psone"][data-theme="light"] { --parchment: #1a2f9e; --parchment-dark: #2742c4; }
+html:root[data-estilo="psone"] body {
     background: #000;
     background-image: radial-gradient(ellipse at top, rgba(39, 66, 196, .35), transparent 65%);
     font-size: 18px; line-height: 1.5;
     -webkit-font-smoothing: none; font-smooth: never;
 }
-html[data-estilo="psone"] h1,
-html[data-estilo="psone"] h2,
-html[data-estilo="psone"] h3,
-html[data-estilo="psone"] h4 { text-transform: uppercase; letter-spacing: .08em; text-shadow: 3px 3px #000; font-weight: 700; color: var(--ink); }
-html[data-estilo="psone"] h1 { font-size: 2rem; }
-html[data-estilo="psone"] h2 { font-size: 1.4rem; color: #d0d0d0; }
-html[data-estilo="psone"] h3 { font-size: 1.15rem; }
-html[data-estilo="psone"] p,
-html[data-estilo="psone"] li { text-shadow: 2px 2px #000; }
-html[data-estilo="psone"] a { color: #f4f251; border-bottom: 0; text-shadow: 2px 2px #000; }
-html[data-estilo="psone"] a:hover { color: #fff; }
+html:root[data-estilo="psone"] h1,
+html:root[data-estilo="psone"] h2,
+html:root[data-estilo="psone"] h3,
+html:root[data-estilo="psone"] h4 { text-transform: uppercase; letter-spacing: .08em; text-shadow: 2px 2px #000; font-weight: 700; color: var(--ink); }
+html:root[data-estilo="psone"] h1 { font-size: 2rem; }
+html:root[data-estilo="psone"] h2 { font-size: 1.4rem; color: #d0d0d0; }
+html:root[data-estilo="psone"] h3 { font-size: 1.15rem; }
+html:root[data-estilo="psone"] p,
+html:root[data-estilo="psone"] li { text-shadow: none; }
+html:root[data-estilo="psone"] a { color: #f4f251; border-bottom: 0; text-shadow: 1px 1px #000; }
+html:root[data-estilo="psone"] a:hover { color: #fff; }
 
-html[data-estilo="psone"] .app-header {
+html:root[data-estilo="psone"] .app-header {
     background: linear-gradient(180deg, #000, #070d33);
     border-bottom: 2px solid #c6c6c6;
     box-shadow: 0 4px 0 #000;
 }
-html[data-estilo="psone"] .app-header__brand,
-html[data-estilo="psone"] .app-header__brand a { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .1em; font-size: 1.4rem; color: #fff; text-shadow: 3px 3px #000; }
-html[data-estilo="psone"] .app-header nav a { color: #d0d0d0; font-size: .9rem; }
-html[data-estilo="psone"] .app-header nav a:hover { color: #f4f251; }
+html:root[data-estilo="psone"] .app-header__brand,
+html:root[data-estilo="psone"] .app-header__brand a { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .1em; font-size: 1.4rem; color: #fff; text-shadow: 2px 2px #000; }
+html:root[data-estilo="psone"] .app-header nav a { color: #d0d0d0; font-size: .9rem; }
+html:root[data-estilo="psone"] .app-header nav a:hover { color: #f4f251; }
 
 /* Ventana: degradado azul, marco gris y marco blanco interior */
-html[data-estilo="psone"] .scroll-card {
+html:root[data-estilo="psone"] .scroll-card {
     background-image: linear-gradient(#0d2289, #06093b);
     border: 1px solid #c6c6c6;
     border-radius: 8px;
     box-shadow: inset 0 0 2px 2px rgba(0, 0, 0, .3), 0 4px 0 #000;
     color: #fff;
 }
-html[data-estilo="psone"] .scroll-card::before {
+html:root[data-estilo="psone"] .scroll-card::before {
     inset: 0; top: 0; height: auto; background: none; opacity: 1;
     border: 2px solid #fff; border-radius: 7px; pointer-events: none;
 }
-html[data-estilo="psone"] .scroll-card::after { display: none; }
+html:root[data-estilo="psone"] .scroll-card::after { display: none; }
 
 /* Botones: degradado horizontal que se desvanece en los bordes */
-html[data-estilo="psone"] .btn {
-    color: #fff; background: linear-gradient(90deg, transparent, #aeafae 25%, #aeafae 75%, transparent);
+html:root[data-estilo="psone"] .btn {
+    color: #fff; background: linear-gradient(90deg, transparent, #565a70 18%, #565a70 82%, transparent);
+    box-shadow: none;
     border: 0; border-top: 3px solid; border-bottom: 3px solid;
     border-image: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent) 1;
-    text-shadow: 2px 2px #000; text-transform: uppercase; letter-spacing: .08em; font-size: 1rem;
+    text-shadow: 1px 1px #000; text-transform: uppercase; letter-spacing: .1em; font-size: 1rem;
     padding-inline: 2rem;
 }
-html[data-estilo="psone"] .btn:hover { filter: none; background: linear-gradient(90deg, transparent, #d3d3d3 25%, #d3d3d3 75%, transparent); }
-html[data-estilo="psone"] .btn-primary { background: linear-gradient(90deg, transparent, #3e8ca5 25%, #3e8ca5 75%, transparent); color: #fff; }
-html[data-estilo="psone"] .btn-primary:hover { background: linear-gradient(90deg, transparent, #49a7c6 25%, #49a7c6 75%, transparent); }
-html[data-estilo="psone"] .btn-gold { background: linear-gradient(90deg, transparent, #f19c42 25%, #f19c42 75%, transparent); color: #fff; }
-html[data-estilo="psone"] .btn-danger { background: linear-gradient(90deg, transparent, #b62f28 25%, #b62f28 75%, transparent); }
-html[data-estilo="psone"] .app-header .btn { border-color: transparent; }
+html:root[data-estilo="psone"] .btn:hover { filter: none; box-shadow: none; background: linear-gradient(90deg, transparent, #6d728f 18%, #6d728f 82%, transparent); }
+html:root[data-estilo="psone"] .btn-primary { background: linear-gradient(90deg, transparent, #22657c 18%, #22657c 82%, transparent); color: #fff; }
+html:root[data-estilo="psone"] .btn-primary:hover { background: linear-gradient(90deg, transparent, #2c7f9b 18%, #2c7f9b 82%, transparent); }
+html:root[data-estilo="psone"] .btn-gold:hover { background: linear-gradient(90deg, transparent, #b86a14 18%, #b86a14 82%, transparent); }
+html:root[data-estilo="psone"] .btn-gold { background: linear-gradient(90deg, transparent, #99540c 18%, #99540c 82%, transparent); color: #fff; }
+html:root[data-estilo="psone"] .btn-danger { background: linear-gradient(90deg, transparent, #9c2720 18%, #9c2720 82%, transparent); }
+html:root[data-estilo="psone"] .app-header .btn { border-color: transparent; }
 
 /* Campos: sin caja, subrayado punteado */
-html[data-estilo="psone"] input,
-html[data-estilo="psone"] select,
-html[data-estilo="psone"] textarea {
+html:root[data-estilo="psone"] input,
+html:root[data-estilo="psone"] select,
+html:root[data-estilo="psone"] textarea {
     background: rgba(0, 0, 0, .35); color: #fff; border: 0;
     background-image: linear-gradient(to right, #fff 50%, transparent 50%);
     background-size: 14px 2px; background-repeat: repeat-x; background-position: left bottom;
     font-family: var(--font-body);
 }
-html[data-estilo="psone"] input:focus,
-html[data-estilo="psone"] select:focus,
-html[data-estilo="psone"] textarea:focus { background-color: rgba(0, 0, 0, .55); outline: 0; }
-html[data-estilo="psone"] ::placeholder { color: #c6c843; }
-html[data-estilo="psone"] form label { color: #d0d0d0; text-shadow: 2px 2px #000; }
+html:root[data-estilo="psone"] input:focus,
+html:root[data-estilo="psone"] select:focus,
+html:root[data-estilo="psone"] textarea:focus { background-color: rgba(0, 0, 0, .55); outline: 0; }
+html:root[data-estilo="psone"] ::placeholder { color: #c6c843; }
+html:root[data-estilo="psone"] form label { color: #d0d0d0; text-shadow: none; }
 
 /* PSone: los paneles rpg-* tienen fondos claros fijos; aquí pasan a cristal oscuro
    para que el texto blanco (estadísticas, rasgos) se lea. */
-html[data-estilo="psone"] .rpg-panel,
-html[data-estilo="psone"] .rpg-panel--stone,
-html[data-estilo="psone"] .rpg-panel--wood,
-html[data-estilo="psone"] .rpg-panel--magic,
-html[data-estilo="psone"] .rpg-panel--danger,
-html[data-estilo="psone"] .rpg-panel--success {
+html:root[data-estilo="psone"] .rpg-panel,
+html:root[data-estilo="psone"] .rpg-panel--stone,
+html:root[data-estilo="psone"] .rpg-panel--wood,
+html:root[data-estilo="psone"] .rpg-panel--magic,
+html:root[data-estilo="psone"] .rpg-panel--danger,
+html:root[data-estilo="psone"] .rpg-panel--success {
     background: rgba(0, 0, 0, .45);
     color: #fff;
     border: 1px solid #c6c6c6;
     border-radius: 4px;
     box-shadow: inset 0 0 2px 2px rgba(0, 0, 0, .3);
 }
-html[data-estilo="psone"] .rpg-panel::before { display: none; }
-html[data-estilo="psone"] .rpg-panel--danger { border-color: #e93f36; }
-html[data-estilo="psone"] .rpg-panel--success { border-color: #5dc66d; }
-html[data-estilo="psone"] .rpg-panel *,
-html[data-estilo="psone"] .stat,
-html[data-estilo="psone"] .stat * { color: inherit; }
+html:root[data-estilo="psone"] .rpg-panel::before { display: none; }
+html:root[data-estilo="psone"] .rpg-panel--danger { border-color: #e93f36; }
+html:root[data-estilo="psone"] .rpg-panel--success { border-color: #5dc66d; }
+html:root[data-estilo="psone"] .rpg-panel *,
+html:root[data-estilo="psone"] .stat,
+html:root[data-estilo="psone"] .stat * { color: inherit; }
 /* Etiquetas (FUE, DES…) en gris claro y valores en blanco/amarillo con buen contraste */
-html[data-estilo="psone"] .rpg-panel strong,
-html[data-estilo="psone"] .stat__label { color: #c6c9e6; }
-html[data-estilo="psone"] .stat { background: rgba(0, 0, 0, .4); border-color: #c6c6c6; }
-html[data-estilo="psone"] .stat__value { color: #fff; }
-html[data-estilo="psone"] .stat__mod { color: #f4f251; }
+html:root[data-estilo="psone"] .rpg-panel strong,
+html:root[data-estilo="psone"] .stat__label { color: #c6c9e6; }
+html:root[data-estilo="psone"] .stat { background: rgba(0, 0, 0, .4); border-color: #c6c6c6; }
+html:root[data-estilo="psone"] .stat__value { color: #fff; }
+html:root[data-estilo="psone"] .stat__mod { color: #f4f251; }
 /* Chips/insignias con color dinámico: más brillo sobre fondo azul */
-html[data-estilo="psone"] .rpg-badge[style],
-html[data-estilo="psone"] .chip[style] { filter: brightness(1.7) saturate(1.2); background: rgba(0, 0, 0, .35); }
-html[data-estilo="psone"] .rpg-slot,
-html[data-estilo="psone"] .rpg-list-item { background: rgba(0, 0, 0, .35); color: #fff; }
+html:root[data-estilo="psone"] .rpg-badge[style],
+html:root[data-estilo="psone"] .chip[style] { filter: brightness(1.7) saturate(1.2); background: rgba(0, 0, 0, .35); }
+html:root[data-estilo="psone"] .rpg-slot,
+html:root[data-estilo="psone"] .rpg-list-item { background: rgba(0, 0, 0, .35); color: #fff; }
+/* Sobre el amarillo, letra negra; el rojo mantiene la blanca */
+html:root[data-estilo="psone"] .chip:not([style]),
+html:root[data-estilo="psone"] .rpg-badge:not([style]) { background: #f4f251; color: #000; text-shadow: none; }
+html:root[data-estilo="psone"] .rpg-badge--danger:not([style]) { background: #9c2720; border-color: #ff8a80; color: #fff; }
+/* Etiquetas de tipo y escuela: su color propio va en el fondo y el borde, la letra en blanco */
+html:root[data-estilo="psone"] .badge-tag { color: #fff !important; }
+/* En negrita y a tamaño pequeño, la letra pixelada confunde B, C, G y O */
+html:root[data-estilo="psone"] h3,
+html:root[data-estilo="psone"] h4,
+html:root[data-estilo="psone"] .rpg-badge { font-weight: 400; text-shadow: 1px 1px #000; }
+/* la B mayúscula pequeña se lee como G: estos títulos van tal como se escriben */
+html:root[data-estilo="psone"] h3,
+html:root[data-estilo="psone"] h4 { text-transform: none; letter-spacing: .03em; font-size: 1.25rem; }
+html:root[data-estilo="psone"] .rpg-badge { font-size: .85rem; letter-spacing: .06em; text-shadow: none; }
+html:root[data-estilo="psone"] .app-footer { background: linear-gradient(180deg, #070d33, #000); border-top: 2px solid #c6c6c6; }
