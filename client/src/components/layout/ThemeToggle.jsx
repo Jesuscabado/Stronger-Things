@@ -1,32 +1,36 @@
 import { useTheme } from "../../context/ThemeContext.jsx";
 
 // Iconos pixel art: cada "#" es un píxel. Toman el color del botón.
-const SUN = [
-    ".....#.....",
-    ".#...#...#.",
-    "..#.....#..",
-    "....###....",
-    "...#####...",
-    "##.#####.##",
-    "...#####...",
-    "....###....",
-    "..#.....#..",
-    ".#...#...#.",
-    ".....#....."
+const TORCH = [
+    ".....#.......",
+    ".....##......",
+    "....###......",
+    "....####.#...",
+    "...##.###....",
+    "...#...##....",
+    "...##..##....",
+    "....#####....",
+    ".............",
+    "...#######...",
+    "....#####....",
+    ".....###.....",
+    ".....###....."
 ];
 
-const MOON = [
-    "....####...",
-    "..####.....",
-    ".####......",
-    ".###.......",
-    "####.......",
-    "####.......",
-    "####.......",
-    ".####....#.",
-    ".######.##.",
-    "..#######..",
-    "....####..."
+const BAT = [
+    ".............",
+    ".............",
+    "....#...#....",
+    "#...#####...#",
+    "##..#.#.#..##",
+    "###.#####.###",
+    "#############",
+    "#############",
+    "##.#######.##",
+    "#...#.#.#...#",
+    ".....#.#.....",
+    ".............",
+    "............."
 ];
 
 function PixelIcon({ rows }) {
@@ -57,8 +61,8 @@ export default function ThemeToggle() {
             aria-label={isDark ? "Activar Ancient Scroll Mode" : "Activar Dungeon Mode"}
             title={isDark ? "Ancient Scroll Mode" : "Dungeon Mode"}
         >
-            {/* Muestra el modo al que se cambia: sol en oscuro, luna en claro */}
-            <PixelIcon rows={isDark ? SUN : MOON} />
+            {/* Muestra el modo al que se cambia: antorcha en oscuro, murciélago en claro */}
+            <PixelIcon rows={isDark ? TORCH : BAT} />
         </button>
     );
 }
