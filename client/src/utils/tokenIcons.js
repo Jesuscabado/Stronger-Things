@@ -60,7 +60,7 @@ export function tokenLook(token) {
         const type = token.monster?.type;
         return {
             shape: "monster",
-            fill:  MONSTER_TYPE_COLORS[type] ?? token.color,
+            fill:  MONSTER_TYPE_COLORS[type]?.color ?? token.color,
             art:   TYPE_ICON[type] ?? "humanoide",
             image: token.monster?.image?.cloudinaryUrl
         };
