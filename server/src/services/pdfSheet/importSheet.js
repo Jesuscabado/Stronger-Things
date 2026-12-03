@@ -11,6 +11,7 @@ import {
 } from "../../shared/dndLabels.js";
 import { ABILITY_LIST, abilityMod, proficiencyBonus, passivePerception } from "../../shared/dndCalc.js";
 import { FIELD_MAP, INVENTORY_MAP, SPELL_MAP, mappedFieldNames } from "./fieldMap.js";
+import { isOfficialSheet, fromOfficialSheet } from "./officialSheet.js";
 
 export class SheetImportError extends Error {
     constructor(message, status = 400) {
@@ -109,18 +110,20 @@ const readForm = async (buffer) => {
  * @returns {Promise<{data: object, pending: object[], inventory: object[], spells: object[], warnings: string[], ignored: string[]}>}
  */
 export const parseSheet = async (buffer) => {
-    const { text, checks } = await readForm(buffer);
+    const form = await readForm(buffer);
+    const official = isOfficialSheet(form) ? fromOfficialSheet(form) : null;
+    const { text, checks } = official ?? form;
     const known = new Set(mappedFieldNames());
     const present = [...text.keys(), ...checks.keys()];
     const recognized = present.filter(n => known.has(n)).length;
-    if (recognized < known.size * MIN_RECOGNIZED) {
+    if (!official && recognized < known.size * MIN_RECOGNIZED) {
         throw new SheetImportError(
-            "Este PDF no es una hoja de StrongerThings. Descarga la hoja rellenable desde la ficha de un personaje, edítala y vuelve a subirla.",
+            "Este PDF no es una hoja de StrongerThings ni la hoja rellenable oficial de D&D 5e. No se pueden leer hojas escaneadas, fotos ni PDF sin campos rellenables.",
             422
         );
     }
 
-    const warnings = [];
+    const warnings = [...(official?.warnings ?? [])];
     const data = {};
     const pending = [];
     const warn = (msg) => warnings.push(msg);
@@ -214,8 +217,8 @@ export const parseSheet = async (buffer) => {
     }
 
     // Conjuros por nivel
-    const spells = [];
-    for (const group of SPELL_MAP) {
+    const spells = official ? official.spells : [];
+    for (const group of official ? [] : SPELL_MAP) {
         for (const line of group.lines) {
             const name = cleanText(text.get(line.name), 100);
             if (!name) continue;
@@ -228,11 +231,11 @@ export const parseSheet = async (buffer) => {
     }
 
     // Campos desconocidos con contenido (p. ej. añadidos por otro programa)
-    const ignored = [...text.entries()]
+    const ignored = official ? [] : [...text.entries()]
         .filter(([name, value]) => !known.has(name) && String(value).trim())
         .map(([name]) => name.slice(0, 60)).slice(0, 20);
 
-    return { data, pending, inventory, spells, warnings, ignored };
+    return { data, pending, inventory, spells, warnings, ignored, source: official ? "official" : "own" };
 };
 
 /**
