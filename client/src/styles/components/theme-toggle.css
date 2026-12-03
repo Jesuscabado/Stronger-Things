@@ -1,42 +1,53 @@
 /* =========================================================================
-   Botón de alternar tema (Dungeon Mode / Ancient Scroll Mode).
-   Vive en el header: botón cuadrado pixel art con sombra dura.
+   Interruptor de modo (Dungeon Mode / Ancient Scroll Mode). Vive en el
+   header: pixel art a 2×, con los colores propios en cualquier estilo.
    ========================================================================= */
 
 .theme-toggle {
-    background: transparent;
-    border: var(--px, 2px) solid var(--gold, #b38b3d);
-    color: var(--gold-bright, #d4ab5c);
-    width: 38px;
-    height: 38px;
-    border-radius: 0;
-    box-shadow: var(--px, 2px) var(--px, 2px) 0 rgba(0, 0, 0, 0.45);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    --slide: 0.36s steps(9, end);
+    flex-shrink: 0;
+    width: 72px;
+    height: 34px;
     padding: 0;
-    transition: all 0.12s steps(2);
     margin-left: 0.5rem;
+    background: none;
+    border: 0;
+    border-radius: 17px;
+    cursor: pointer;
+    filter: drop-shadow(0 0 4px var(--glow));
+    transition: filter var(--slide);
 }
+.theme-toggle--night { --glow: rgba(63, 111, 224, 0.55); }
+.theme-toggle--day   { --glow: rgba(255, 176, 19, 0.55); }
+.theme-toggle:hover { filter: drop-shadow(0 0 8px var(--glow)) brightness(1.08); }
+.theme-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.theme-toggle svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
-.theme-toggle:hover {
-    background: var(--gold, #b38b3d);
-    transform: translate(calc(var(--px, 2px) * -0.5), calc(var(--px, 2px) * -0.5));
-    box-shadow: calc(var(--px, 2px) * 1.5) calc(var(--px, 2px) * 1.5) 0 rgba(0, 0, 0, 0.45);
-}
+/* Cambio de colores y recorrido de la bola, a saltos de píxel */
+.theme-toggle__night,
+.theme-toggle__day { transition: opacity var(--slide); }
+.theme-toggle--night .theme-toggle__day,
+.theme-toggle--day .theme-toggle__night { opacity: 0; }
 
-.theme-toggle:active {
-    transform: translate(var(--px, 2px), var(--px, 2px));
-    box-shadow: none;
-}
+.theme-toggle__knob { transition: transform var(--slide); }
+.theme-toggle--day .theme-toggle__knob { transform: translateX(19px); }
+/* al pasar el ratón, la bola amaga hacia el otro lado */
+.theme-toggle--night:hover .theme-toggle__knob { transform: translateX(1px); }
+.theme-toggle--day:hover .theme-toggle__knob { transform: translateX(18px); }
+.theme-toggle:active svg { transform: translateY(1px); }
 
-.theme-toggle:hover {
-    color: #1a0f08;
-}
+/* Vida propia: estrellas que titilan, luna que flota y rayos que laten */
+.theme-toggle__stars rect { animation: theme-twinkle 2.4s steps(2, end) infinite; }
+.theme-toggle__stars rect:nth-child(2) { animation-delay: -0.8s; }
+.theme-toggle__stars rect:nth-child(3) { animation-delay: -1.6s; }
+.theme-toggle--night .theme-toggle__moon { animation: theme-float 3.2s steps(1, end) infinite; }
+.theme-toggle--day .theme-toggle__rays { animation: theme-pulse 1.6s steps(1, end) infinite; }
 
-.theme-toggle__icon {
-    width: 22px;
-    height: 22px;
-    display: block;
+@keyframes theme-twinkle { 50% { opacity: 0.15; } }
+@keyframes theme-float { 50% { transform: translateY(-0.5px); } }
+@keyframes theme-pulse { 50% { opacity: 0.45; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-toggle,
+    .theme-toggle * { animation: none !important; transition: none !important; }
 }
