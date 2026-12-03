@@ -239,6 +239,8 @@ const characterSchema = new mongoose.Schema(
         },
 
         combatStats: { type: combatStatsSchema, default: () => ({}) },
+        // Estados activos (cegado, derribado…) que quedan tras un combate
+        conditions: { type: [String], default: [] },
         proficiencies: { type: proficienciesSchema, default: () => ({}) },
         personality: { type: personalitySchema, default: () => ({}) },
         physical: { type: physicalSchema, default: () => ({}) },

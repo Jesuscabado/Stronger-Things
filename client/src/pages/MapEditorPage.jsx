@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { Stage, Layer, Rect, Line, Group, Circle, Text, Image as KonvaImage } from "react-konva";
+import { Stage, Layer, Rect, Line, Group, Text, Image as KonvaImage } from "react-konva";
 import { TILE_CATALOG, TILE_BY_ID, TILE_DEFAULT, TOKEN_IMAGES } from "../utils/tileCatalog.js";
 import { mapsApi } from "../api/maps.js";
 import { sessionsApi } from "../api/sessions.js";
 import { monstersApi } from "../api/monsters.js";
 import { objectsApi } from "../api/objects.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import TokenFigure from "../components/maps/TokenFigure.jsx";
 import { useMapWatch } from "../hooks/useMapSocket.js";
 
 const CELL = 32;
@@ -166,7 +167,8 @@ function Editor() {
                 flash("Mapa guardado");
                 navigate(`/maps/${created._id}/edit`, { replace: true });
             } else {
-                await mapsApi.update(id, mapData);
+                const saved = await mapsApi.update(id, mapData);
+                setMapData(prev => ({ ...prev, tokens: saved.tokens }));
                 flash("Guardado");
             }
         } catch (err) {
@@ -686,7 +688,6 @@ function TileThumbnail({ tile, isSelected, onClick }) {
 // ─── Token shape (Konva) ──────────────────────────────────────────────────────
 
 function TokenShape({ token, tokenImg, onDragEnd, onContextMenu }) {
-    const r = CELL / 2 - 3;
     return (
         <Group
             x={token.x * CELL}
@@ -696,48 +697,10 @@ function TokenShape({ token, tokenImg, onDragEnd, onContextMenu }) {
             onContextMenu={onContextMenu}
             onClick={e => { e.cancelBubble = true; }}
         >
-            {/* Fondo de color */}
-            <Circle
-                x={CELL / 2}
-                y={CELL / 2}
-                radius={r}
-                fill={token.color}
-                shadowColor="black"
-                shadowBlur={4}
-                shadowOpacity={0.5}
-            />
-            {/* Imagen de token recortada en círculo */}
-            {tokenImg && (
-                <Group clipFunc={ctx => ctx.arc(CELL / 2, CELL / 2, r, 0, Math.PI * 2)}>
-                    <KonvaImage
-                        x={CELL / 2 - r}
-                        y={CELL / 2 - r}
-                        width={r * 2}
-                        height={r * 2}
-                        image={tokenImg}
-                    />
-                </Group>
-            )}
-            {/* Borde blanco */}
-            <Circle
-                x={CELL / 2}
-                y={CELL / 2}
-                radius={r}
-                fill="transparent"
-                stroke="#ffffff"
-                strokeWidth={1.5}
-            />
+            <TokenFigure token={token} tokenImg={tokenImg} size={CELL} />
             {token.hp?.current !== undefined && (
-                <Text
-                    x={CELL / 2 - r}
-                    y={CELL / 2 - 6}
-                    width={r * 2}
-                    text={String(token.hp.current)}
-                    fontSize={10}
-                    fontStyle="bold"
-                    fill="#ffffff"
-                    align="center"
-                />
+                <Text x={-4} y={-4} text={String(token.hp.current)} fontSize={10} fontStyle="bold"
+                    fill="#ffffff" shadowColor="black" shadowBlur={2} shadowOpacity={1} />
             )}
             <Text
                 x={-CELL / 2}

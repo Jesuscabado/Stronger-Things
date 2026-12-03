@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { conditionById } from "../utils/conditions.js";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { charactersApi } from "../api/characters.js";
 import { objectsApi } from "../api/objects.js";
@@ -506,6 +507,16 @@ const handleRemoveDiaryEntry = async (entryId) => {
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                         <h1 style={{ fontFamily: "MedievalSharp", margin: 0 }}>{character.name}</h1>
+                        {character.conditions?.length > 0 && (
+                            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem", margin: "0.3rem 0" }}>
+                                {character.conditions.map(cid => (
+                                    <button key={cid} type="button" className="btn btn-small" title="Quitar estado"
+                                        onClick={() => updateField("conditions", character.conditions.filter(x => x !== cid))}>
+                                        {conditionById(cid)?.icon} {conditionById(cid)?.label ?? cid} ×
+                                    </button>
+                                ))}
+                            </div>
+                        )}
                         <div style={{ marginBottom: "0.8rem" }}>
                             <span className="class-badge">{translateClass(character.charClass)}</span>{" "}
                             <span style={{ color: "var(--ink-faded)" }}>

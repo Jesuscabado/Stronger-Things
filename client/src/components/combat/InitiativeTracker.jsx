@@ -1,25 +1,5 @@
 import { useState } from "react";
-
-// ── Condiciones D&D 5e ───────────────────────────────────────────────────────
-
-const CONDITIONS = [
-    { id: "blinded",       label: "Cegado",       icon: "🙈" },
-    { id: "charmed",       label: "Hechizado",    icon: "💕" },
-    { id: "deafened",      label: "Ensordecido",  icon: "🔇" },
-    { id: "exhaustion",    label: "Agotado",      icon: "😓" },
-    { id: "frightened",    label: "Asustado",     icon: "😱" },
-    { id: "grappled",      label: "Agarrado",     icon: "🤜" },
-    { id: "incapacitated", label: "Incapacitado", icon: "💤" },
-    { id: "invisible",     label: "Invisible",    icon: "👻" },
-    { id: "paralyzed",     label: "Paralizado",   icon: "⚡" },
-    { id: "petrified",     label: "Petrificado",  icon: "🪨" },
-    { id: "poisoned",      label: "Envenenado",   icon: "🤢" },
-    { id: "prone",         label: "Derribado",    icon: "⬇️" },
-    { id: "restrained",    label: "Restringido",  icon: "⛓️" },
-    { id: "stunned",       label: "Aturdido",     icon: "😵" },
-    { id: "unconscious",   label: "Inconsciente", icon: "💀" },
-    { id: "concentration", label: "Concentración",icon: "🔮" },
-];
+import { CONDITIONS } from "../../utils/conditions.js";
 
 // ── Colores de tema ──────────────────────────────────────────────────────────
 
@@ -217,7 +197,7 @@ export default function InitiativeTracker({ combat, tokens, isDM, myCharId, sock
                                                 {label}
                                             </button>
                                         ))}
-                                        <span style={{ fontSize: "0.58rem", color: "#887755", marginLeft: "auto" }}>
+                                        <span style={{ fontSize: "0.58rem", color: entry.movement.used > entry.movement.max ? "#ff6666" : "#887755", marginLeft: "auto" }}>
                                             {entry.movement.used}/{entry.movement.max}ft
                                         </span>
                                     </div>
@@ -301,7 +281,7 @@ export default function InitiativeTracker({ combat, tokens, isDM, myCharId, sock
                                             <span style={{ fontSize: "0.72rem", minWidth: 50, textAlign: "center" }}>
                                                 {entry.movement.max - entry.movement.used}/{entry.movement.max} ft
                                             </span>
-                                            <button onClick={() => socketCombat.movement(entry.tokenId, Math.min(entry.movement.max, entry.movement.used + 5))}
+                                            <button onClick={() => socketCombat.movement(entry.tokenId, entry.movement.used + 5)}
                                                 style={btnStyle}>+5</button>
                                         </div>
                                     )}

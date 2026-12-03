@@ -41,6 +41,89 @@ export const tokenStats = (token) => {
 const rollInitiative = (dexterity, random) =>
     Math.floor(random() * 20) + 1 + Math.floor((dexterity - 10) / 2);
 
+const startingSaves = (character, hp) => {
+    const saves = character?.combatStats?.deathSaves;
+    return hp.current > 0 ? { s: 0, f: 0 } : { s: saves?.successes ?? 0, f: saves?.failures ?? 0 };
+};
+
+/**
+ * Al terminar un combate: qué hay que escribir en las fichas de personaje y en
+ * las fichas del mapa (monstruos y PNJ conservan su daño).
+ */
+export const combatResults = (entries) => {
+    const characters = [];
+    const tokens = [];
+    for (const e of entries) {
+        if (e.characterId) {
+            const up = e.hp.current > 0;
+            characters.push({
+                id: e.characterId,
+                set: {
+                    "hitPoints.current":                e.hp.current,
+                    conditions:                         e.conditions,
+                    "combatStats.deathSaves.successes": up ? 0 : e.deathSaves.s,
+                    "combatStats.deathSaves.failures":  up ? 0 : e.deathSaves.f
+                }
+            });
+        } else if (e.hp.max > 0) {
+            tokens.push({ tokenId: e.tokenId, hp: { current: e.hp.current, max: e.hp.max } });
+        }
+    }
+    return { characters, tokens };
+};
+
+/**
+ * Casillas del camino más corto (en cruz) entre dos celdas rodeando muros.
+ * Devuelve null si no hay camino.
+ */
+export const pathSteps = (from, to, walls, cols, rows) => {
+    const edge = (a, b) => [a, b].sort().join("-");
+    const blocked = new Set(walls.map(w => edge(w.from.join(","), w.to.join(","))));
+    // Lado compartido entre dos celdas vecinas
+    const side = (x, y, dx, dy) => dx
+        ? edge(`${x + (dx > 0)},${y}`, `${x + (dx > 0)},${y + 1}`)
+        : edge(`${x},${y + (dy > 0)}`, `${x + 1},${y + (dy > 0)}`);
+
+    const target = `${to.x},${to.y}`;
+    const seen = new Set([`${from.x},${from.y}`]);
+    let frontier = [[from.x, from.y]];
+    for (let steps = 0; frontier.length; steps++) {
+        const next = [];
+        for (const [x, y] of frontier) {
+            if (`${x},${y}` === target) return steps;
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                const nx = x + dx, ny = y + dy;
+                const key = `${nx},${ny}`;
+                if (nx < 0 || ny < 0 || nx >= cols || ny >= rows || seen.has(key)) continue;
+                if (blocked.has(side(x, y, dx, dy))) continue;
+                seen.add(key);
+                next.push([nx, ny]);
+            }
+        }
+        frontier = next;
+    }
+    return null;
+};
+
+/**
+ * Anota el movimiento del combatiente en turno. Nunca lo impide: devuelve el
+ * aviso para el DM, o null si todo está en regla.
+ */
+export const trackMovement = (combat, map, token, to) => {
+    const entry = combat.active ? combat.entries[combat.currentIndex] : null;
+    if (!entry || entry.tokenId !== token.id) return null;
+
+    const walled = pathSteps(token, to, map.walls ?? [], map.grid.cols, map.grid.rows);
+    const steps  = walled ?? Math.abs(to.x - token.x) + Math.abs(to.y - token.y);
+    entry.movement.used += steps * 5;
+
+    if (walled === null) return `${entry.name} ha atravesado un muro`;
+    if (entry.movement.used > entry.movement.max) {
+        return `${entry.name} se ha excedido: ${entry.movement.used} de ${entry.movement.max} ft`;
+    }
+    return null;
+};
+
 /**
  * Construye los combatientes a partir de las fichas guardadas. Del cliente solo
  * se acepta qué fichas participan y su iniciativa.
@@ -67,8 +150,8 @@ export const buildEntries = (tokens, requested, random = Math.random) => {
             initiative,
             ac:          stats.ac,
             hp:          stats.hp,
-            conditions:  [],
-            deathSaves:  { s: 0, f: 0 },
+            conditions:  [...(token.character?.conditions ?? [])],
+            deathSaves:  startingSaves(token.character, stats.hp),
             actions:     { action: false, bonus: false, reaction: false },
             movement:    { used: 0, max: stats.speed }
         });

@@ -2,6 +2,8 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Stage, Layer, Rect, Line, Group, Circle, Text, Image as KonvaImage } from "react-konva";
 import { useSessionSocket } from "../hooks/useMapSocket.js";
+import TokenFigure from "../components/maps/TokenFigure.jsx";
+import { conditionById } from "../utils/conditions.js";
 import InitiativeTracker from '../components/combat/InitiativeTracker.jsx';
 import { TILE_CATALOG, TILE_BY_ID, TILE_DEFAULT, TOKEN_IMAGES } from "../utils/tileCatalog.js";
 import { parseSpeedFeet } from "../utils/speed.js";
@@ -257,11 +259,10 @@ function MovementLayer({ selected }) {
 
 // ── Token visual ────────────────────────────────────────────────────────────
 
-function TokenShape({ token, tokenImg, draggable, onDragEnd, onHover, onHoverEnd, onSelect, isActiveTurn, pulse, conditions = [] }) {
+function TokenShape({ token, tokenImg, hp, draggable, onDragEnd, onHover, onHoverEnd, onSelect, isActiveTurn, pulse, conditions = [] }) {
     const r = CELL / 2 - 3;
-    // Color del borde: turno activo → parpadeo oro/naranja; propio → dorado; resto → blanco
-    const borderColor = isActiveTurn ? (pulse ? "#ffd700" : "#ff8800") : draggable ? "#ffd700" : "#ffffff";
-    const borderWidth = isActiveTurn ? 3 : draggable ? 2.5 : 1.5;
+    // Borde: turno activo → parpadeo oro/naranja; ficha que puedes mover → dorado
+    const stroke = isActiveTurn ? (pulse ? "#ffd700" : "#ff8800") : draggable ? "#ffd700" : undefined;
     return (
         <Group
             x={token.x * CELL}
@@ -275,29 +276,19 @@ function TokenShape({ token, tokenImg, draggable, onDragEnd, onHover, onHoverEnd
             {/* Halo cuando es el turno activo */}
             {isActiveTurn && (
                 <Circle x={CELL/2} y={CELL/2} radius={r+4}
-                    fill="transparent" stroke="#ffd700" strokeWidth={pulse ? 2 : 1} opacity={pulse ? 0.7 : 0.3} />
+                    stroke="#ffd700" strokeWidth={pulse ? 2 : 1} opacity={pulse ? 0.7 : 0.3} />
             )}
-            <Circle x={CELL/2} y={CELL/2} radius={r} fill={token.color}
-                shadowColor="black" shadowBlur={isActiveTurn ? 8 : 4} shadowOpacity={0.5} />
-            {tokenImg && (
-                <Group clipFunc={ctx => ctx.arc(CELL/2, CELL/2, r, 0, Math.PI*2)}>
-                    <KonvaImage x={CELL/2-r} y={CELL/2-r} width={r*2} height={r*2} image={tokenImg} />
-                </Group>
-            )}
-            <Circle x={CELL/2} y={CELL/2} radius={r} fill="transparent"
-                stroke={borderColor} strokeWidth={borderWidth} />
-            {/* Icono de condición (primera condición activa) */}
+            <TokenFigure token={token} tokenImg={tokenImg} size={CELL}
+                stroke={stroke} strokeWidth={isActiveTurn ? 3 : undefined} shadowBlur={isActiveTurn ? 8 : 4} />
             {conditions.length > 0 && (
-                <Text x={CELL-8} y={0} text={conditions[0] === "unconscious" ? "💀" : conditions[0] === "poisoned" ? "🤢" : conditions[0] === "concentration" ? "🔮" : "⚡"}
-                    fontSize={10} align="center" />
+                <Text x={CELL-10} y={-3} text={conditionById(conditions[0])?.icon ?? "⚡"} fontSize={11} />
             )}
-            {token.hp?.current !== undefined && (
-                <Text x={CELL/2-r} y={CELL/2-6} width={r*2}
-                    text={String(token.hp.current)} fontSize={10} fontStyle="bold"
-                    fill="#ffffff" align="center" />
+            {hp !== undefined && (
+                <Text x={-4} y={-4} text={String(hp)} fontSize={10} fontStyle="bold"
+                    fill="#ffffff" shadowColor="black" shadowBlur={2} shadowOpacity={1} />
             )}
-            <Text x={CELL/2-r} y={CELL-12} width={r*2}
-                text={token.name} fontSize={8} fill="#ffffff" align="center" />
+            <Text x={-CELL/2} y={CELL} width={CELL*2} text={token.name} fontSize={8} fill="#ffffff"
+                align="center" shadowColor="black" shadowBlur={3} shadowOpacity={0.9} />
         </Group>
     );
 }
@@ -316,7 +307,8 @@ export default function MapViewPage() {
     const [presence,   setPresence]   = useState([]);
     const [error,      setError]      = useState("");
     const [hovered,    setHovered]    = useState(null); // { token, character, x, y }
-    const [selected,   setSelected]   = useState(null); // token seleccionado para mostrar área de movimiento
+    const [selectedId, setSelected]   = useState(null); // ficha cuya área de movimiento se muestra
+    const [warning,    setWarning]    = useState("");
     const [combat,     setCombat]     = useState(null); // estado de combate
 
     const [pulse,      setPulse]      = useState(false);  // parpadeo del turno activo
@@ -354,13 +346,18 @@ export default function MapViewPage() {
                     tokens: prev.tokens.map(t => t.id === tokenId ? { ...t, x, y } : t)
                 };
             });
-            // Si el token seleccionado fue movido por otro, actualiza su posición
-            setSelected(prev => prev?.id === tokenId ? { ...prev, token: { ...prev.token, x, y } } : prev);
         },
         onPresence:    setPresence,
         onCombatState: setCombat,
+        onWarning:     setWarning,
         onError:       setError
     });
+
+    useEffect(() => {
+        if (!warning) return;
+        const timer = setTimeout(() => setWarning(""), 8000);
+        return () => clearTimeout(timer);
+    }, [warning]);
 
     // El DM puede elegir entre sus mapas; ?map=… abre la sala directamente en uno
     useEffect(() => {
@@ -379,26 +376,6 @@ export default function MapViewPage() {
         const newX = Math.max(0, Math.min(cols - 1, Math.round(e.target.x() / CELL)));
         const newY = Math.max(0, Math.min(rows - 1, Math.round(e.target.y() / CELL)));
 
-        // Si el token tiene área de movimiento activa, restringir al set alcanzable
-        if (selected && selected.id === tokenId && selected.reachable) {
-            if (!selected.reachable.has(`${newX},${newY}`)) {
-                // Snap de vuelta a la posición de origen
-                e.target.x(selected.token.x * CELL);
-                e.target.y(selected.token.y * CELL);
-                return;
-            }
-            // Movimiento válido: recalcular área desde nueva posición
-            const movedToken = mapData.tokens.find(t => t.id === tokenId);
-            const cells      = movedToken ? speedCells(movedToken) : 6;
-            const reachable  = buildReachable(newX, newY, cells, mapData.walls ?? [], cols, rows);
-            const inRange    = buildRange(newX, newY, cells, cols, rows);
-            const wallBlocked = new Set([...inRange].filter(k => !reachable.has(k) && k !== `${newX},${newY}`));
-            setSelected(prev => prev?.id === tokenId
-                ? { ...prev, token: { ...prev.token, x: newX, y: newY }, reachable, wallBlocked }
-                : prev
-            );
-        }
-
         e.target.x(newX * CELL);
         e.target.y(newY * CELL);
         emitTokenMoved(mapData._id, tokenId, newX, newY);
@@ -406,7 +383,7 @@ export default function MapViewPage() {
             ...prev,
             tokens: prev.tokens.map(t => t.id === tokenId ? { ...t, x: newX, y: newY } : t)
         }));
-    }, [mapData, emitTokenMoved, selected]);
+    }, [mapData, emitTokenMoved]);
 
     // Zoom con rueda
     const handleWheel = (e) => {
@@ -459,6 +436,17 @@ export default function MapViewPage() {
     const stageW = cols * CELL;
     const stageH = rows * CELL;
 
+    // Área de movimiento: orientativa, no impide mover. En combate descuenta lo gastado.
+    const area = (() => {
+        const t = tokens.find(x => x.id === selectedId);
+        if (!t) return null;
+        const entry = combat?.active ? combat.entries.find(e => e.tokenId === t.id) : null;
+        const cells = entry ? Math.max(0, Math.floor((entry.movement.max - entry.movement.used) / 5)) : speedCells(t);
+        const reachable = buildReachable(t.x, t.y, cells, walls, cols, rows);
+        const wallBlocked = [...buildRange(t.x, t.y, cells, cols, rows)].filter(k => !reachable.has(k));
+        return { token: t, reachable, wallBlocked };
+    })();
+
     const canDragToken = (token) => {
         if (isDM) return true;
         if (!myCharId || !token.character) return false;
@@ -508,6 +496,12 @@ export default function MapViewPage() {
                 </div>
                 {error && <span style={{ color: "#cc4444", fontSize: "0.8rem" }}>{error}</span>}
             </div>
+
+            {warning && (
+                <div role="alert" style={{ flexShrink: 0, padding: "0.4rem 0.75rem", background: "#5a2d00", color: "#ffd9a0", fontSize: "0.85rem" }}>
+                    ⚠️ {warning}
+                </div>
+            )}
 
             {/* Carta de personaje al hover */}
             {hovered && (
@@ -587,7 +581,7 @@ export default function MapViewPage() {
 
                     {/* Área de movimiento del token seleccionado */}
                     <Layer listening={false}>
-                        <MovementLayer selected={selected} />
+                        <MovementLayer selected={area} />
                     </Layer>
 
                     {/* Tokens */}
@@ -595,17 +589,18 @@ export default function MapViewPage() {
                         {tokens.map(t => {
                             const tokenImg    = t.tokenImg ? tokenImages[t.tokenImg] : null;
                             const draggable   = canDragToken(t);
-                            const isPC        = t.kind === "pc" || t.kind === "npc";
-                            const isMonster   = t.kind === "monster";
                             const character   = t.character && typeof t.character === "object" ? t.character : null;
                             const activeEntry = combat?.active ? combat.entries[combat.currentIndex] : null;
                             const isActiveTurn = activeEntry?.tokenId === t.id;
-                            const conditions  = combat?.entries?.find(e => e.tokenId === t.id)?.conditions ?? [];
+                            const entry       = combat?.active ? combat.entries.find(e => e.tokenId === t.id) : null;
+                            const conditions  = entry?.conditions ?? character?.conditions ?? [];
+                            const hp          = entry?.hp.current ?? character?.hitPoints?.current ?? t.hp?.current;
                             return (
                                 <TokenShape
                                     key={t.id}
                                     token={t}
                                     tokenImg={tokenImg}
+                                    hp={hp}
                                     draggable={draggable}
                                     isActiveTurn={isActiveTurn}
                                     pulse={pulse}
@@ -617,17 +612,7 @@ export default function MapViewPage() {
                                         setHovered({ token: t, character, x: container.left + pos.x, y: container.top + pos.y });
                                     } : undefined}
                                     onHoverEnd={() => setHovered(null)}
-                                    onSelect={(isPC || isMonster) ? () => {
-                                        if (selected?.id === t.id) {
-                                            setSelected(null);
-                                            return;
-                                        }
-                                        const cells      = speedCells(t);
-                                        const reachable  = buildReachable(t.x, t.y, cells, mapData.walls ?? [], cols, rows);
-                                        const inRange    = buildRange(t.x, t.y, cells, cols, rows);
-                                        const wallBlocked = new Set([...inRange].filter(k => !reachable.has(k) && k !== `${t.x},${t.y}`));
-                                        setSelected({ id: t.id, token: t, reachable, wallBlocked });
-                                    } : undefined}
+                                    onSelect={t.kind !== "object" ? () => setSelected(prev => prev === t.id ? null : t.id) : undefined}
                                 />
                             );
                         })}

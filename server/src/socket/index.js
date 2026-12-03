@@ -4,11 +4,13 @@ import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import MapModel from "../models/Map.js";
 import Campaign from "../models/Campaign.js";
-import { buildEntries, canEditHp, canEndTurn, ownsCharacter, resolveAccess } from "./combatRules.js";
+import Character from "../models/Character.js";
+import SessionCombat from "../models/SessionCombat.js";
+import { buildEntries, canEditHp, canEndTurn, combatResults, ownsCharacter, resolveAccess, trackMovement } from "./combatRules.js";
 
 // Datos de cada ficha que necesitan la sala y el combate
 const TOKEN_POPULATE = [
-    { path: "tokens.character", select: "name charClass level avatar abilityScores hitPoints combatStats" },
+    { path: "tokens.character", select: "name charClass level avatar abilityScores hitPoints combatStats conditions" },
     { path: "tokens.monster",   select: "name challengeRating type speed hitPoints armorClass abilityScores image" }
 ];
 
@@ -44,6 +46,33 @@ const emptyCombat = () => ({
 const getCombat = (roomId) => {
     if (!combatRegistry[roomId]) combatRegistry[roomId] = emptyCombat();
     return combatRegistry[roomId];
+};
+
+/** Recupera el combate guardado si el servidor no lo tiene en memoria. */
+const restoreCombat = async (sessionId) => {
+    if (combatRegistry[sessionId]) return;
+    const saved = await SessionCombat.findOne({ session: sessionId }).lean();
+    combatRegistry[sessionId] ??= saved?.state ?? emptyCombat();
+};
+
+// Las escrituras de una sala van en fila para que no se pisen entre sí
+const pendingSaves = Object.create(null);
+const saveCombat = (sessionId) => {
+    const state = structuredClone(getCombat(sessionId));
+    pendingSaves[sessionId] = (pendingSaves[sessionId] ?? Promise.resolve())
+        .then(() => state.active
+            ? SessionCombat.updateOne({ session: sessionId }, { $set: { state } }, { upsert: true })
+            : SessionCombat.deleteOne({ session: sessionId }))
+        .catch(err => console.error("[socket] no se pudo guardar el combate:", err.message));
+};
+
+/** Vuelca HP y estados a las fichas de personaje y al mapa. */
+const applyResults = async (combat) => {
+    const { characters, tokens } = combatResults(combat.entries);
+    await Promise.all([
+        ...characters.map(c => Character.updateOne({ _id: c.id }, { $set: c.set })),
+        ...tokens.map(t => MapModel.updateOne({ _id: combat.mapId, "tokens.id": t.tokenId }, { $set: { "tokens.$.hp": t.hp } }))
+    ]);
 };
 
 const loadMap = (mapId) =>
@@ -120,6 +149,13 @@ export const initSocket = (httpServer) => {
 
         const broadcastCombat = (sessionId) => {
             io.to(sessionId).emit("combat:state", getCombat(sessionId));
+            saveCombat(sessionId);
+        };
+
+        const warnDM = (sessionId, message) => {
+            for (const [socketId, member] of Object.entries(getRoom(sessionId))) {
+                if (member.isDM) io.to(socketId).emit("warning", message);
+            }
         };
 
         const leaveCurrentRoom = () => {
@@ -152,6 +188,7 @@ export const initSocket = (httpServer) => {
 
             const session = campaign.sessions.find(s => s._id.toString() === sessionId);
             const map = await loadMap(session.activeMap);
+            await restoreCombat(sessionId);
 
             leaveCurrentRoom();
             socket.join(sessionId);
@@ -213,6 +250,12 @@ export const initSocket = (httpServer) => {
                 { $set: { "tokens.$.x": x, "tokens.$.y": y } }
             );
             io.to([sessionId, watchRoom(mapId)]).emit("tokenMoved", { tokenId, x, y, movedBy: me.userId });
+
+            const combat = getCombat(sessionId);
+            if (!combat.active) return;
+            const warning = trackMovement(combat, map, token, { x, y });
+            broadcastCombat(sessionId);
+            if (warning) warnDM(sessionId, warning);
         });
 
         // ── Combate ──────────────────────────────────────────────────────────
@@ -233,11 +276,15 @@ export const initSocket = (httpServer) => {
         onCombat("combat:start", dmOnly, async ({ combat, sessionId, entries }) => {
             const map = await loadMap(roomState[sessionId].mapId);
             if (!map) return false;
-            Object.assign(combat, emptyCombat(), { active: true, entries: buildEntries(map.tokens, entries) });
+            Object.assign(combat, emptyCombat(), { active: true, mapId: map._id.toString(), entries: buildEntries(map.tokens, entries) });
         });
 
-        onCombat("combat:end", dmOnly, ({ combat }) => {
-            Object.assign(combat, emptyCombat());
+        onCombat("combat:end", dmOnly, async ({ combat }) => {
+            if (!combat.active) return false;
+            const finished = structuredClone(combat);
+            await applyResults(finished);
+            Object.assign(combat, emptyCombat(), { mapId: null });
+            await notifyMapChanged(finished.mapId);
         });
 
         onCombat("combat:next", canEndTurn, ({ combat: c }) => {

@@ -26,6 +26,7 @@ export function useSessionSocket(campaignId, sessionId, token, handlers) {
         socket.on("presence",     (data) => handlersRef.current.onPresence?.(data));
         socket.on("selfInfo",     (data) => handlersRef.current.onSelfInfo?.(data));
         socket.on("combat:state", (data) => handlersRef.current.onCombatState?.(data));
+        socket.on("warning",      (msg)  => handlersRef.current.onWarning?.(msg));
         socket.on("error",        (msg)  => handlersRef.current.onError?.(msg));
 
         return () => {
