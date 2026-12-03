@@ -663,3 +663,45 @@
         border-bottom-color: rgba(245, 194, 82, 0.2);
     }
 }
+
+/* ─── Cabecera horizontal: compacta para que quepa el menú completo ────────
+   El menú del DM y del administrador tiene hasta once elementos. Si aun así
+   no cabe, baja a una segunda línea en vez de salirse de la pantalla.
+   (Por debajo de estos anchos manda el menú hamburguesa o lateral.)       */
+@media (min-width: 1201px), (min-width: 1101px) and (orientation: portrait) {
+    html:root .app-header { padding-inline: 1.25rem; }
+    html:root .app-header .app-header__inner {
+        max-width: 1600px;
+        flex-wrap: wrap;
+        gap: 0.6rem 1.25rem;
+    }
+    html:root .app-header .app-header__brand,
+    html:root .app-header .app-header__brand a {
+        font-size: clamp(1.1rem, 1.35vw, 1.65rem);
+        letter-spacing: 0.04em;
+    }
+    html:root .app-header nav.app-header__nav {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.5rem clamp(0.55rem, 0.85vw, 1.25rem);
+        margin-left: auto;
+    }
+    html:root .app-header nav.app-header__nav a {
+        font-size: clamp(0.76rem, 0.62vw, 0.9rem);
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+    }
+    html:root .app-header nav.app-header__nav a.nav-user {
+        max-width: 12ch;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    html:root .app-header nav.app-header__nav .theme-toggle { margin-left: 0; }
+    html:root .app-header nav.app-header__nav .btn {
+        font-size: 0.76rem;
+        letter-spacing: 0.06em;
+        padding: 0.4rem 0.9rem;
+    }
+    /* en PSone el menú usa la letra del texto: en la otra la B parece una G */
+    html:root[data-estilo="psone"] .app-header nav.app-header__nav a { font-family: var(--font-body); font-size: clamp(0.88rem, 0.72vw, 1rem); letter-spacing: 0.04em; }
+}

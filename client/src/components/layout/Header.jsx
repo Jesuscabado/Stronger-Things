@@ -72,7 +72,7 @@ export default function Header() {
                             {user.isDM && <Link to="/bestiary">Bestiario</Link>}
                             {(user.role === "admin" || user.features?.includes("maps")) && <Link to="/maps">Mapas</Link>}
                             {user.role === "admin" && <Link to="/admin">Admin</Link>}
-                            <Link to="/account" style={{ opacity: 0.7 }}>{user.username}</Link>
+                            <Link to="/account" className="nav-user" title={user.username} style={{ opacity: 0.7 }}>{user.username}</Link>
                             <ThemeToggle />
                             <button className="btn btn-small nav-logout" onClick={handleLogout}>Salir</button>
                         </>
