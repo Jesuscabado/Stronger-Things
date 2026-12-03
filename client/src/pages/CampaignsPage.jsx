@@ -8,6 +8,7 @@ import { mapsApi } from "../api/maps.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { campaignColor, monsterTypeColor } from "../utils/dndColors.js";
 import { RPGBadge } from "../components/rpg/index.js";
+import { blockedCells } from "../../../server/src/shared/mapProps.js";
 
 // ─── Iconos SVG ──────────────────────────────────────────────────────────────
 
@@ -721,14 +722,24 @@ function RoomModal({ campaign, onClose }) {
                     .map(t => (t.character._id || t.character).toString())
             );
 
+            // Primera fila libre: sin fichas ni troncos
+            const busy = blockedCells(map.props);
+            map.tokens.forEach(t => busy.add(`${t.x},${t.y}`));
+            const free = [];
+            for (let y = 0; y < map.grid.rows && free.length < campaign.participants.length; y++) {
+                for (let x = 0; x < map.grid.cols; x++) {
+                    if (!busy.has(`${x},${y}`)) free.push({ x, y });
+                }
+            }
+
             const newTokens = campaign.participants
                 .filter(p => p.character && !existingCharIds.has((p.character._id || p.character).toString()))
                 .map((p, i) => ({
                     id:        crypto.randomUUID(),
                     kind:      "pc",
                     name:      p.characterName || "PC",
-                    x:         i,
-                    y:         0,
+                    x:         free[i]?.x ?? i,
+                    y:         free[i]?.y ?? 0,
                     color:     "#1a6e2e",
                     character: p.character._id || p.character,
                     hp:        {},

@@ -7,6 +7,10 @@ import { sessionsApi } from "../api/sessions.js";
 import { monstersApi } from "../api/monsters.js";
 import { objectsApi } from "../api/objects.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import PropsLayer from "../components/maps/PropsLayer.jsx";
+import DecorPanel from "../components/maps/DecorPanel.jsx";
+import { useAssetPack } from "../hooks/useAssetPack.js";
+import { useDecorEditor } from "../hooks/useDecorEditor.js";
 import TokenFigure from "../components/maps/TokenFigure.jsx";
 import { useMapWatch } from "../hooks/useMapSocket.js";
 
@@ -64,7 +68,8 @@ function buildEmptyMap(cols = 20, rows = 15) {
         grid: { cols, rows, cellSize: CELL },
         terrain: buildEmptyTerrain(cols, rows),
         walls: [],
-        tokens: []
+        tokens: [],
+        props: []
     };
 }
 
@@ -116,6 +121,9 @@ function Editor() {
     const stageRef   = useRef(null);
 
     const [ctxMenu, setCtxMenu] = useState(null); // { tokenId, x, y }
+    const [propMenu, setPropMenu] = useState(null); // { propId, x, y }
+
+    const assetPack = useAssetPack();
 
     // Si se llega desde una sala en vivo, hay botón para volver a ella
     const returnParams = new URLSearchParams(window.location.search);
@@ -134,6 +142,15 @@ function Editor() {
         setSuccess(msg);
         setTimeout(() => setSuccess(""), 2500);
     };
+
+    const decor = useDecorEditor(mapData, setMapData, assetPack, flash);
+
+    useEffect(() => {
+        if (!propMenu) return;
+        const close = () => setPropMenu(null);
+        document.addEventListener("pointerdown", close);
+        return () => document.removeEventListener("pointerdown", close);
+    }, [Boolean(propMenu)]);
 
     // Close context menu on any external click
     useEffect(() => {
@@ -202,12 +219,21 @@ function Editor() {
         if (activeTab === "tokens") return;
         const stage = e.target.getStage();
         if (!stage) return;
+        if (activeTab === "decor") {
+            if (e.evt.button === 0) decor.down(cellFromStage(stage), e.evt.shiftKey);
+            return;
+        }
         isPainting.current = true;
         const { col, row } = cellFromStage(stage);
         paintCell(col, row, e.evt.shiftKey);
     };
 
     const handleStageMouseMove = (e) => {
+        if (activeTab === "decor") {
+            const stage = e.target.getStage();
+            if (stage) decor.move(cellFromStage(stage));
+            return;
+        }
         if (!isPainting.current || activeTab === "tokens") return;
         const stage = e.target.getStage();
         if (!stage) return;
@@ -215,8 +241,15 @@ function Editor() {
         paintCell(col, row, e.evt.shiftKey);
     };
 
-    const handleStageMouseUp  = () => { isPainting.current = false; };
-    const handleStageMouseLeave = () => { isPainting.current = false; };
+    const handleStageMouseUp  = () => { isPainting.current = false; decor.up(); };
+    const handleStageMouseLeave = handleStageMouseUp;
+
+    const handleStageContextMenu = (e) => {
+        if (activeTab !== "decor") return;
+        e.evt.preventDefault();
+        const prop = decor.propAt(cellFromStage(e.target.getStage()));
+        if (prop) setPropMenu({ propId: prop.id, x: e.evt.clientX, y: e.evt.clientY });
+    };
 
     const handleStageClick = (e) => {
         setCtxMenu(null);
@@ -284,6 +317,7 @@ function Editor() {
             terrain:     generated.terrain     || prev.terrain,
             walls:       generated.walls       ?? prev.walls,
             tokens:      generated.tokens      ?? prev.tokens,
+            props:       [], // la decoración era del mapa anterior
             aiMeta:      meta ?? prev.aiMeta
         }));
         setShowAI(false);
@@ -326,7 +360,7 @@ function Editor() {
         );
     }
 
-    const { grid, terrain, walls, tokens } = mapData;
+    const { grid, terrain, walls, tokens, props = [] } = mapData;
     const cols    = grid?.cols ?? 20;
     const rows    = grid?.rows ?? 15;
     const stageW  = cols * CELL;
@@ -430,6 +464,21 @@ function Editor() {
                         setActiveTab={setActiveTab}
                         selectedTile={selectedTile}
                         setSelectedTile={setSelectedTile}
+                        decorPanel={
+                            <DecorPanel
+                                assetPack={assetPack}
+                                selected={decor.selected}
+                                onSelect={decor.select}
+                                zone={decor.zone}
+                                marking={decor.marking}
+                                onMarkZone={decor.markZone}
+                                onClearZone={decor.clearZone}
+                                onGenerate={decor.generate}
+                                onUndo={decor.undo}
+                                canUndo={decor.canUndo}
+                                onClear={decor.clear}
+                            />
+                        }
                     />
 
                     {/* Canvas area */}
@@ -445,6 +494,7 @@ function Editor() {
                             onMouseUp={handleStageMouseUp}
                             onMouseLeave={handleStageMouseLeave}
                             onClick={handleStageClick}
+                            onContextMenu={handleStageContextMenu}
                             style={{ cursor: activeTab === "tokens" ? "crosshair" : "cell", display: "block" }}
                         >
                             {/* Terrain */}
@@ -474,10 +524,8 @@ function Editor() {
                                         );
                                     })
                                 )}
-                            </Layer>
 
-                            {/* Grid lines */}
-                            <Layer listening={false}>
+                                {/* Rejilla */}
                                 {Array.from({ length: rows + 1 }, (_, r) => (
                                     <Line key={`h${r}`}
                                         points={[0, r * CELL, stageW, r * CELL]}
@@ -496,6 +544,9 @@ function Editor() {
                                 ))}
                             </Layer>
 
+                            {/* Decoración */}
+                            <PropsLayer props={props} assetPack={assetPack} showCells={activeTab === "decor"} />
+
                             {/* Walls */}
                             <Layer listening={false}>
                                 {walls.map((w, i) => (
@@ -512,8 +563,17 @@ function Editor() {
                                 ))}
                             </Layer>
 
-                            {/* Tokens */}
-                            <Layer>
+                            {/* Zona marcada para generar */}
+                            {activeTab === "decor" && decor.zone && (
+                                <Layer listening={false}>
+                                    <Rect x={decor.zone.x * CELL} y={decor.zone.y * CELL}
+                                        width={decor.zone.w * CELL} height={decor.zone.h * CELL}
+                                        stroke="#ffd700" strokeWidth={2} dash={[8, 4]} fill="rgba(255,215,0,0.08)" />
+                                </Layer>
+                            )}
+
+                            {/* Tokens — en la pestaña Deco no capturan el ratón */}
+                            <Layer listening={activeTab !== "decor"}>
                                 {tokens.map(t => (
                                     <TokenShape
                                         key={t.id}
@@ -528,6 +588,22 @@ function Editor() {
                     </div>
                 </div>
             </div>
+
+            {propMenu && props.find(p => p.id === propMenu.propId) && (() => {
+                const prop = props.find(p => p.id === propMenu.propId);
+                const item = { display: "block", width: "100%", textAlign: "left", background: "none", border: "none", borderRadius: 0, padding: "0.45rem 0.8rem", fontSize: "0.82rem", color: "var(--ink)", cursor: "pointer" };
+                const pick = (action) => () => { action(); setPropMenu(null); };
+                return (
+                    <div role="menu" onPointerDown={e => e.stopPropagation()}
+                        style={{ position: "fixed", left: propMenu.x, top: propMenu.y, zIndex: 400, background: "var(--parchment)", border: "1px solid var(--parchment-shadow)", borderRadius: 6, boxShadow: "0 4px 16px rgba(0,0,0,0.6)", minWidth: 180 }}>
+                        <button style={item} onClick={pick(() => decor.update(prop.id, { flip: !prop.flip }))}>Voltear</button>
+                        <button style={item} onClick={pick(() => decor.update(prop.id, { blocks: !prop.blocks }))}>
+                            {prop.blocks ? "Dejar pasar" : "Bloquear el paso"}
+                        </button>
+                        <button style={{ ...item, color: "var(--blood)" }} onClick={pick(() => decor.remove(prop.id))}>Eliminar</button>
+                    </div>
+                );
+            })()}
 
             {/* Context menu — z-index mayor que el editor (300) para no quedar tapado */}
             {ctxMenu && ctxToken && (
@@ -580,7 +656,7 @@ function Editor() {
 
 // ─── Palette ──────────────────────────────────────────────────────────────────
 
-function Palette({ activeTab, setActiveTab, selectedTile, setSelectedTile }) {
+function Palette({ activeTab, setActiveTab, selectedTile, setSelectedTile, decorPanel }) {
     const tiles =
         activeTab === "terrain"   ? TERRAIN_TILES :
         activeTab === "furniture" ? [...WALL_TILES, ...FURNITURE_TILES] :
@@ -598,15 +674,15 @@ function Palette({ activeTab, setActiveTab, selectedTile, setSelectedTile }) {
         }}>
             {/* Tabs */}
             <div style={{ display: "flex", borderBottom: "1px solid #3a2e1a" }}>
-                {[["terrain", "Suelo"], ["furniture", "Muros"], ["tokens", "Tokens"]].map(([tab, label]) => (
+                {[["terrain", "Suelo"], ["furniture", "Muros"], ["decor", "Deco"], ["tokens", "Tokens"]].map(([tab, label]) => (
                     <button
                         key={tab}
                         onClick={() => setActiveTab(tab)}
                         style={{
                             flex: 1,
                             padding: "0.4rem 0",
-                            fontSize: "0.65rem",
-                            letterSpacing: "0.03em",
+                            fontSize: "0.6rem",
+                            letterSpacing: 0,
                             background: activeTab === tab ? "var(--gold)" : "transparent",
                             color: activeTab === tab ? "#1a1008" : "#887755",
                             border: "none",
@@ -623,7 +699,7 @@ function Palette({ activeTab, setActiveTab, selectedTile, setSelectedTile }) {
 
             {/* Tile grid */}
             <div style={{ flex: 1, overflowY: "auto", padding: "8px" }}>
-                {activeTab !== "tokens" ? (
+                {activeTab === "decor" ? decorPanel : activeTab !== "tokens" ? (
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "5px" }}>
                         {tiles.map(tile => (
                             <TileThumbnail
@@ -643,7 +719,12 @@ function Palette({ activeTab, setActiveTab, selectedTile, setSelectedTile }) {
             </div>
 
             {/* Hint */}
-            {activeTab !== "tokens" && (
+            {activeTab === "decor" && (
+                <div style={{ padding: "6px 8px", fontSize: "0.62rem", color: "#665544", borderTop: "1px solid #3a2e1a", lineHeight: 1.4 }}>
+                    Clic: colocar · Arrastrar: mover<br />Shift+clic: borrar · Clic derecho: opciones<br />Casilla roja: bloquea el paso
+                </div>
+            )}
+            {(activeTab === "terrain" || activeTab === "furniture") && (
                 <div style={{
                     padding: "6px 8px",
                     fontSize: "0.62rem",

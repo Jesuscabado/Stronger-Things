@@ -65,15 +65,15 @@ export const getById = async (id, dmId) => {
 };
 
 export const create = async (data, dmId) => {
-    const { name, description, session, grid, terrain, walls, tokens, aiMeta } = data;
-    return Map.create({ dm: dmId, name, description, session, grid, terrain, walls, tokens, aiMeta });
+    const { name, description, session, grid, terrain, walls, tokens, props, aiMeta } = data;
+    return Map.create({ dm: dmId, name, description, session, grid, terrain, walls, tokens, props, aiMeta });
 };
 
 export const update = async (id, data, dmId) => {
     const map = await Map.findById(id);
     checkOwner(map, dmId);
 
-    const { name, description, session, grid, terrain, walls, tokens, aiMeta } = data;
+    const { name, description, session, grid, terrain, walls, tokens, props, aiMeta } = data;
     if (name        !== undefined) map.name        = name;
     if (description !== undefined) map.description = description;
     if (session     !== undefined) map.session     = session || null;
@@ -81,6 +81,7 @@ export const update = async (id, data, dmId) => {
     if (terrain     !== undefined) map.terrain     = terrain;
     if (walls       !== undefined) map.walls       = walls;
     if (tokens      !== undefined) map.tokens      = tokens;
+    if (props       !== undefined) map.props       = props;
     if (aiMeta      !== undefined) map.aiMeta      = aiMeta;
 
     await map.save();

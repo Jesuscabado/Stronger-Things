@@ -47,6 +47,19 @@ const tokenSchema = new mongoose.Schema(
     { _id: false }
 );
 
+// Decoración sobre el suelo (árboles, tocones…). x/y: casilla del tronco
+const propSchema = new mongoose.Schema(
+    {
+        id:     { type: String, required: true },
+        asset:  { type: String, required: true },           // id en el catálogo de assets
+        x:      { type: Number, required: true },
+        y:      { type: Number, required: true },
+        flip:   { type: Boolean, default: false },
+        blocks: { type: Boolean, default: true }
+    },
+    { _id: false }
+);
+
 const aiMetaSchema = new mongoose.Schema(
     {
         prompt: { type: String, default: "" },
@@ -77,6 +90,7 @@ const mapSchema = new mongoose.Schema(
         terrain:     { type: Array, default: [] },
         walls:       [wallSchema],
         tokens:      [tokenSchema],
+        props:       [propSchema],
         aiMeta:      { type: aiMetaSchema, default: () => ({}) }
     },
     { timestamps: true }

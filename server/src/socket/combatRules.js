@@ -3,6 +3,8 @@
  * Sin base de datos ni sockets, para poder probarlas aisladas.
  */
 
+import { blockedCells } from "../shared/mapProps.js";
+
 const DEFAULT_SPEED = 30;
 
 const idOf = (ref) => (ref?._id ?? ref)?.toString() ?? null;
@@ -73,10 +75,11 @@ export const combatResults = (entries) => {
 };
 
 /**
- * Casillas del camino más corto (en cruz) entre dos celdas rodeando muros.
+ * Casillas del camino más corto (en cruz) entre dos celdas rodeando muros y
+ * obstáculos (Set "x,y"). El destino cuenta aunque esté ocupado por uno.
  * Devuelve null si no hay camino.
  */
-export const pathSteps = (from, to, walls, cols, rows) => {
+export const pathSteps = (from, to, walls, cols, rows, obstacles = new Set()) => {
     const edge = (a, b) => [a, b].sort().join("-");
     const blocked = new Set(walls.map(w => edge(w.from.join(","), w.to.join(","))));
     // Lado compartido entre dos celdas vecinas
@@ -96,6 +99,7 @@ export const pathSteps = (from, to, walls, cols, rows) => {
                 const key = `${nx},${ny}`;
                 if (nx < 0 || ny < 0 || nx >= cols || ny >= rows || seen.has(key)) continue;
                 if (blocked.has(side(x, y, dx, dy))) continue;
+                if (obstacles.has(key) && key !== target) continue;
                 seen.add(key);
                 next.push([nx, ny]);
             }
@@ -113,11 +117,11 @@ export const trackMovement = (combat, map, token, to) => {
     const entry = combat.active ? combat.entries[combat.currentIndex] : null;
     if (!entry || entry.tokenId !== token.id) return null;
 
-    const walled = pathSteps(token, to, map.walls ?? [], map.grid.cols, map.grid.rows);
+    const walled = pathSteps(token, to, map.walls ?? [], map.grid.cols, map.grid.rows, blockedCells(map.props));
     const steps  = walled ?? Math.abs(to.x - token.x) + Math.abs(to.y - token.y);
     entry.movement.used += steps * 5;
 
-    if (walled === null) return `${entry.name} ha atravesado un muro`;
+    if (walled === null) return `${entry.name} ha atravesado un muro o un obstáculo`;
     if (entry.movement.used > entry.movement.max) {
         return `${entry.name} se ha excedido: ${entry.movement.used} de ${entry.movement.max} ft`;
     }

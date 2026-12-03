@@ -4,6 +4,7 @@ import { isValidObjectId } from "mongoose";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import MapModel from "../models/Map.js";
+import { blockedCells } from "../shared/mapProps.js";
 import Campaign from "../models/Campaign.js";
 import Character from "../models/Character.js";
 import SessionCombat from "../models/SessionCombat.js";
@@ -261,6 +262,11 @@ export const initSocket = (httpServer) => {
             if (!token) return;
             if (!me.isDM && !ownsCharacter(me, token.character)) {
                 return socket.emit("error", "No puedes mover ese token");
+            }
+            // Solo el DM puede dejar una ficha sobre un tronco; al resto se le devuelve
+            if (!me.isDM && blockedCells(map.props).has(`${x},${y}`)) {
+                socket.emit("tokenMoved", { tokenId, x: token.x, y: token.y });
+                return socket.emit("warning", "No puedes moverte a esa casilla: hay un obstáculo");
             }
 
             await MapModel.updateOne(

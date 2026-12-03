@@ -2,6 +2,9 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Stage, Layer, Rect, Line, Group, Circle, Text, Image as KonvaImage } from "react-konva";
 import { useSessionSocket } from "../hooks/useMapSocket.js";
+import PropsLayer from "../components/maps/PropsLayer.jsx";
+import { useAssetPack } from "../hooks/useAssetPack.js";
+import { blockedCells } from "../../../server/src/shared/mapProps.js";
 import TokenFigure from "../components/maps/TokenFigure.jsx";
 import { conditionById } from "../utils/conditions.js";
 import InitiativeTracker from '../components/combat/InitiativeTracker.jsx';
@@ -43,7 +46,7 @@ function buildRange(sx, sy, maxCells, cols, rows) {
  * walls: Array<{from:[c,r], to:[c,r]}>
  * Devuelve Set<"c,r"> de celdas alcanzables (incluye la de origen).
  */
-function buildReachable(sx, sy, maxCells, walls, cols, rows) {
+function buildReachable(sx, sy, maxCells, walls, cols, rows, obstacles) {
     // Construye un Set de segmentos de muro para lookup O(1)
     // Clave normalizada: "c1,r1-c2,r2" con c1<c2 o (c1==c2 y r1<r2)
     const wallSet = new Set();
@@ -85,6 +88,7 @@ function buildReachable(sx, sy, maxCells, walls, cols, rows) {
             const nx = x + dx, ny = y + dy;
             if (nx < 0 || nx >= cols || ny < 0 || ny >= rows) continue;
             if (wallBlocks(x, y, nx, ny)) continue;
+            if (obstacles.has(`${nx},${ny}`)) continue;
             const k = `${nx},${ny}`;
             const nd = d + 1;
             if (!dist.has(k) || dist.get(k) > nd) {
@@ -315,6 +319,7 @@ export default function MapViewPage() {
     const [pulse,      setPulse]      = useState(false);  // parpadeo del turno activo
     const tileImages  = useTileImages();
     const tokenImages = useTokenImages();
+    const assetPack   = useAssetPack();
 
     const isDM     = Boolean(self?.isDM);
     const myCharId = self?.characterId ?? null;
@@ -432,7 +437,7 @@ export default function MapViewPage() {
         </div>
     );
 
-    const { grid, terrain = [], walls = [], tokens = [] } = mapData ?? {};
+    const { grid, terrain = [], walls = [], tokens = [], props = [] } = mapData ?? {};
     const cols   = grid?.cols ?? 20;
     const rows   = grid?.rows ?? 15;
     const stageW = cols * CELL;
@@ -444,7 +449,7 @@ export default function MapViewPage() {
         if (!t) return null;
         const entry = combat?.active ? combat.entries.find(e => e.tokenId === t.id) : null;
         const cells = entry ? Math.max(0, Math.floor((entry.movement.max - entry.movement.used) / 5)) : speedCells(t);
-        const reachable = buildReachable(t.x, t.y, cells, walls, cols, rows);
+        const reachable = buildReachable(t.x, t.y, cells, walls, cols, rows, blockedCells(props));
         const wallBlocked = [...buildRange(t.x, t.y, cells, cols, rows)].filter(k => !reachable.has(k));
         return { token: t, reachable, wallBlocked };
     })();
@@ -563,10 +568,8 @@ export default function MapViewPage() {
                                 );
                             })
                         )}
-                    </Layer>
 
-                    {/* Grid */}
-                    <Layer listening={false}>
+                        {/* Rejilla */}
                         {Array.from({ length: rows + 1 }, (_, r) => (
                             <Line key={`h${r}`} points={[0, r*CELL, stageW, r*CELL]} stroke="#ffffff" strokeWidth={0.4} opacity={0.12} />
                         ))}
@@ -574,6 +577,9 @@ export default function MapViewPage() {
                             <Line key={`v${c}`} points={[c*CELL, 0, c*CELL, stageH]} stroke="#ffffff" strokeWidth={0.4} opacity={0.12} />
                         ))}
                     </Layer>
+
+                    {/* Decoración */}
+                    <PropsLayer props={props} assetPack={assetPack} />
 
                     {/* Walls */}
                     <Layer listening={false}>

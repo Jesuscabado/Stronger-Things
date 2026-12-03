@@ -165,3 +165,7 @@ server/docker-compose.override.yml
 # Colocar el PDF en blanco en server/assets/sheets/ y generar la plantilla
 # con "node scripts/build-sheet-template.js" desde server/
 server/assets/sheets/*.pdf
+
+# Packs de assets con licencia (no se redistribuyen). Se importan con
+# "node scripts/import-assets.js" desde client/
+client/public/assets-privados/
