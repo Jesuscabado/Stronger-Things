@@ -7,8 +7,7 @@ import { sessionsApi } from "../api/sessions.js";
 import { monstersApi } from "../api/monsters.js";
 import { objectsApi } from "../api/objects.js";
 import { useAuth } from "../context/AuthContext.jsx";
-import { useMapSocket } from "../hooks/useMapSocket.js";
-import InitiativeTracker from "../components/combat/InitiativeTracker.jsx";
+import { useMapWatch } from "../hooks/useMapSocket.js";
 
 const CELL = 32;
 
@@ -116,29 +115,19 @@ function Editor() {
     const stageRef   = useRef(null);
 
     const [ctxMenu, setCtxMenu] = useState(null); // { tokenId, x, y }
-    const [presence, setPresence] = useState([]);  // usuarios conectados a la sala
-    const [combat,   setCombat]   = useState(null);   // estado de combate
-    const [roomLink, setRoomLink] = useState("");  // URL de invitación
 
-    const jwtToken = localStorage.getItem("token");
+    // Si se llega desde una sala en vivo, hay botón para volver a ella
+    const returnParams = new URLSearchParams(window.location.search);
+    const roomPath = returnParams.get("sala")
+        ? `/campaigns/${returnParams.get("campaign")}/sessions/${returnParams.get("sala")}/play`
+        : null;
 
-    const { emitTokenMoved, emitDmUpdate, combat: socketCombat } = useMapSocket(
-        !isNew ? id : null,   // solo conecta si el mapa ya existe
-        jwtToken,
-        null,                  // el DM no vincula un characterId
-        null,                  // el DM no necesita campaignId
-        {
-            onTokenMoved: ({ tokenId, x, y }) => {
-                setMapData(prev => ({
-                    ...prev,
-                    tokens: prev.tokens.map(t => t.id === tokenId ? { ...t, x, y } : t)
-                }));
-            },
-            onPresence:    setPresence,
-            onCombatState: setCombat,
-            onError:    (msg) => setError(msg)
-        }
-    );
+    useMapWatch(!isNew ? id : null, localStorage.getItem("token"), ({ tokenId, x, y }) => {
+        setMapData(prev => ({
+            ...prev,
+            tokens: prev.tokens.map(t => t.id === tokenId ? { ...t, x, y } : t)
+        }));
+    });
 
     const flash = (msg) => {
         setSuccess(msg);
@@ -265,9 +254,7 @@ function Editor() {
             ...prev,
             tokens: prev.tokens.map(t => t.id === tokenId ? { ...t, x: newX, y: newY } : t)
         }));
-        // Sincroniza con los jugadores conectados
-        emitTokenMoved(tokenId, newX, newY);
-    }, [mapData.grid, emitTokenMoved]);
+    }, [mapData.grid]);
 
     const handleTokenContextMenu = useCallback((tokenId, e) => {
         e.evt.preventDefault();
@@ -411,31 +398,9 @@ function Editor() {
                             <span style={{ color: "var(--gold)", fontSize: "0.75rem", flex: 1 }}>{success}</span>
                         )}
                         {!sessionFromQuery && !success && !error && <span style={{ flex: 1 }} />}
-                        {/* Indicador de jugadores conectados */}
-                        {presence.length > 0 && (
-                            <div style={{ display: "flex", alignItems: "center", gap: "0.25rem", flexShrink: 0 }}>
-                                {presence.map(p => (
-                                    <span key={p.userId} title={p.username}
-                                        style={{ width: 22, height: 22, borderRadius: "50%", background: "#3a2e1a", border: "1px solid #887755", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.6rem", color: "#e8d5b7" }}>
-                                        {p.username.slice(0,2).toUpperCase()}
-                                    </span>
-                                ))}
-                            </div>
-                        )}
-                        {/* Botón compartir sala (solo si el mapa ya está guardado) */}
-                        {!isNew && (
-                            <button
-                                className="btn btn-small"
-                                onClick={() => {
-                                    const url = `${window.location.origin}/maps/${id}/play`;
-                                    navigator.clipboard?.writeText(url);
-                                    setRoomLink(url);
-                                    flash("Enlace copiado al portapapeles");
-                                }}
-                                style={{ background: "#1a3a1a", color: "#88cc88", borderColor: "#2a6a2a", flexShrink: 0 }}
-                                title="Copiar enlace para jugadores"
-                            >
-                                🔗 Sala
+                        {roomPath && (
+                            <button className="btn btn-small" onClick={() => navigate(roomPath)} style={{ flexShrink: 0 }}>
+                                ← Sala
                             </button>
                         )}
                         <button
@@ -559,14 +524,6 @@ function Editor() {
                             </Layer>
                         </Stage>
                     </div>
-                    {/* ── Rastreador de iniciativa (DM) ── */}
-                    <InitiativeTracker
-                        combat={combat}
-                        tokens={mapData?.tokens ?? []}
-                        isDM={true}
-                        myCharId={null}
-                        socketCombat={socketCombat}
-                    />
                 </div>
             </div>
 

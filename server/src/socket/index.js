@@ -12,11 +12,17 @@ const TOKEN_POPULATE = [
     { path: "tokens.monster",   select: "name challengeRating type speed hitPoints armorClass abilityScores image" }
 ];
 
-// mapId → { [socketId]: { userId, username, characterId, isDM } }
+// La sala es una sesión de campaña. El mapa que se ve puede cambiar sin salir de ella.
+// sessionId → { [socketId]: { userId, username, characterId, isDM } }
 const roomRegistry = Object.create(null);
-
-// mapId → combatState
+// sessionId → { campaignId, mapId }
+const roomState = Object.create(null);
+// sessionId → combatState
 const combatRegistry = Object.create(null);
+
+let io = null;
+
+const watchRoom = (mapId) => `watch:${mapId}`;
 
 const getRoom = (roomId) => {
     if (!roomRegistry[roomId]) roomRegistry[roomId] = Object.create(null);
@@ -35,9 +41,21 @@ const emptyCombat = () => ({
     entries:      []   // ver buildEntries en combatRules.js
 });
 
-const getCombat = (mapId) => {
-    if (!combatRegistry[mapId]) combatRegistry[mapId] = emptyCombat();
-    return combatRegistry[mapId];
+const getCombat = (roomId) => {
+    if (!combatRegistry[roomId]) combatRegistry[roomId] = emptyCombat();
+    return combatRegistry[roomId];
+};
+
+const loadMap = (mapId) =>
+    mapId ? MapModel.findById(mapId).populate(TOKEN_POPULATE).lean() : null;
+
+/** Reenvía un mapa recién guardado a las salas que lo están mostrando. */
+export const notifyMapChanged = async (mapId) => {
+    if (!io) return;
+    const rooms = Object.keys(roomState).filter(id => roomState[id].mapId === String(mapId));
+    if (!rooms.length) return;
+    const map = await loadMap(mapId);
+    if (map) rooms.forEach(id => io.to(id).emit("mapSync", map));
 };
 
 export const initSocket = (httpServer) => {
@@ -45,7 +63,7 @@ export const initSocket = (httpServer) => {
         .split(",")
         .map(o => o.trim());
 
-    const io = new Server(httpServer, {
+    io = new Server(httpServer, {
         cors: {
             origin: (origin, cb) => {
                 if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
@@ -98,60 +116,90 @@ export const initSocket = (httpServer) => {
         };
 
         // Miembro de la sala; undefined si este socket no ha entrado en ella.
-        const memberOf = (mapId) => roomRegistry[mapId]?.[socket.id];
+        const memberOf = (sessionId) => roomRegistry[sessionId]?.[socket.id];
 
-        const broadcastCombat = (mapId) => {
-            io.to(mapId).emit("combat:state", getCombat(mapId));
+        const broadcastCombat = (sessionId) => {
+            io.to(sessionId).emit("combat:state", getCombat(sessionId));
         };
 
         const leaveCurrentRoom = () => {
-            const mapId = socket.data.mapId;
-            if (!mapId) return;
-            socket.leave(mapId);
-            socket.data.mapId = null;
-            const room = getRoom(mapId);
+            const sessionId = socket.data.sessionId;
+            if (!sessionId) return;
+            socket.leave(sessionId);
+            socket.data.sessionId = null;
+            const room = getRoom(sessionId);
             delete room[socket.id];
             if (Object.keys(room).length === 0) {
-                delete roomRegistry[mapId];
+                delete roomRegistry[sessionId];
+                delete roomState[sessionId];
             } else {
-                io.to(mapId).emit("presence", roomPresence(mapId));
+                io.to(sessionId).emit("presence", roomPresence(sessionId));
             }
         };
 
         // ── joinRoom ─────────────────────────────────────────────────────────
-        on("joinRoom", async ({ mapId, campaignId, characterId }) => {
-            if (!isValidObjectId(mapId)) return socket.emit("error", "Mapa no encontrado");
-            const map = await MapModel.findById(mapId).populate(TOKEN_POPULATE).lean();
-            if (!map) return socket.emit("error", "Mapa no encontrado");
-
-            const filter = { dm: map.dm };
-            if (isValidObjectId(campaignId)) filter._id = campaignId;
-            const campaigns = await Campaign.find(filter, "participants")
+        on("joinRoom", async ({ campaignId, sessionId, characterId }) => {
+            if (!isValidObjectId(campaignId) || !isValidObjectId(sessionId)) {
+                return socket.emit("error", "Sala no encontrada");
+            }
+            const campaign = await Campaign.findOne({ _id: campaignId, "sessions._id": sessionId }, "dm participants sessions")
                 .populate({ path: "participants.character", select: "user" })
                 .lean();
+            if (!campaign) return socket.emit("error", "Sala no encontrada");
 
-            const access = resolveAccess({ user, mapDmId: map.dm, campaigns, requestedCharacterId: characterId });
-            if (!access) return socket.emit("error", "No participas en la campaña de este mapa");
+            const access = resolveAccess({ user, campaign, requestedCharacterId: characterId });
+            if (!access) return socket.emit("error", "No participas en esta campaña");
+
+            const session = campaign.sessions.find(s => s._id.toString() === sessionId);
+            const map = await loadMap(session.activeMap);
 
             leaveCurrentRoom();
-            socket.join(mapId);
-            socket.data.mapId = mapId;
-            getRoom(mapId)[socket.id] = {
+            socket.join(sessionId);
+            socket.data.sessionId = sessionId;
+            getRoom(sessionId)[socket.id] = {
                 userId:   user._id.toString(),
                 username: user.username,
                 ...access
             };
+            roomState[sessionId] = { campaignId, mapId: map?._id.toString() ?? null };
 
-            socket.emit("mapSync", map);
             socket.emit("selfInfo", access);
-            socket.emit("combat:state", getCombat(mapId));
-            io.to(mapId).emit("presence", roomPresence(mapId));
+            socket.emit("mapSync", map);
+            socket.emit("combat:state", getCombat(sessionId));
+            io.to(sessionId).emit("presence", roomPresence(sessionId));
+        });
+
+        // ── setMap: el DM cambia el mapa y todos saltan con él ───────────────
+        on("setMap", async ({ sessionId, mapId }) => {
+            if (!memberOf(sessionId)?.isDM || !isValidObjectId(mapId)) return;
+            if (getCombat(sessionId).active) {
+                return socket.emit("error", "Termina el combate antes de cambiar de mapa");
+            }
+            const map = await loadMap(mapId);
+            if (!map || map.dm.toString() !== user._id.toString()) {
+                return socket.emit("error", "Mapa no encontrado");
+            }
+            const { campaignId } = roomState[sessionId];
+            await Campaign.updateOne(
+                { _id: campaignId, "sessions._id": sessionId },
+                { $set: { "sessions.$.activeMap": map._id } }
+            );
+            roomState[sessionId].mapId = map._id.toString();
+            io.to(sessionId).emit("mapSync", map);
+        });
+
+        // ── watchMap: el editor sigue los movimientos de su propio mapa ──────
+        on("watchMap", async ({ mapId }) => {
+            if (!isValidObjectId(mapId)) return;
+            if (await MapModel.exists({ _id: mapId, dm: user._id })) socket.join(watchRoom(mapId));
         });
 
         // ── tokenMoved ───────────────────────────────────────────────────────
-        on("tokenMoved", async ({ mapId, tokenId, x, y }) => {
-            const me = memberOf(mapId);
+        on("tokenMoved", async ({ sessionId, mapId, tokenId, x, y }) => {
+            const me = memberOf(sessionId);
             if (!me || !Number.isFinite(x) || !Number.isFinite(y)) return;
+            // Un movimiento que llega tarde, tras cambiar de mapa, se descarta
+            if (roomState[sessionId].mapId !== mapId) return;
 
             const map = await MapModel.findById(mapId);
             const token = map?.tokens.find(t => t.id === tokenId);
@@ -164,38 +212,26 @@ export const initSocket = (httpServer) => {
                 { _id: mapId, "tokens.id": tokenId },
                 { $set: { "tokens.$.x": x, "tokens.$.y": y } }
             );
-            io.to(mapId).emit("tokenMoved", { tokenId, x, y, movedBy: me.userId });
-        });
-
-        // ── dmUpdate ─────────────────────────────────────────────────────────
-        on("dmUpdate", async ({ mapId, patch }) => {
-            if (!memberOf(mapId)?.isDM) return;
-            const update = {};
-            for (const key of ["terrain", "tokens", "walls"]) {
-                if (Array.isArray(patch?.[key])) update[key] = patch[key];
-            }
-            if (!Object.keys(update).length) return;
-            await MapModel.updateOne({ _id: mapId }, { $set: update }, { runValidators: true });
-            socket.to(mapId).emit("dmUpdate", update);
+            io.to([sessionId, watchRoom(mapId)]).emit("tokenMoved", { tokenId, x, y, movedBy: me.userId });
         });
 
         // ── Combate ──────────────────────────────────────────────────────────
         // `allow` recibe (miembro, combate, combatiente) y decide el permiso.
         const onCombat = (event, allow, apply) => {
             on(event, async (payload) => {
-                const me = memberOf(payload.mapId);
+                const me = memberOf(payload.sessionId);
                 if (!me) return;
-                const combat = getCombat(payload.mapId);
+                const combat = getCombat(payload.sessionId);
                 const entry = combat.entries.find(x => x.tokenId === payload.tokenId);
                 if (!allow(me, combat, entry)) return socket.emit("error", "No tienes permiso para eso");
-                if (await apply({ combat, entry, me, ...payload }) !== false) broadcastCombat(payload.mapId);
+                if (await apply({ combat, entry, me, ...payload }) !== false) broadcastCombat(payload.sessionId);
             });
         };
         const dmOnly = (me) => me.isDM;
 
-        // payload: { mapId, entries: [{ tokenId, initiative? }] }
-        onCombat("combat:start", dmOnly, async ({ combat, mapId, entries }) => {
-            const map = await MapModel.findById(mapId).populate(TOKEN_POPULATE).lean();
+        // payload: { sessionId, entries: [{ tokenId, initiative? }] }
+        onCombat("combat:start", dmOnly, async ({ combat, sessionId, entries }) => {
+            const map = await loadMap(roomState[sessionId].mapId);
             if (!map) return false;
             Object.assign(combat, emptyCombat(), { active: true, entries: buildEntries(map.tokens, entries) });
         });

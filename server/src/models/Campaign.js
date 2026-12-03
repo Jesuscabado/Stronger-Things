@@ -38,7 +38,9 @@ const sessionSchema = new mongoose.Schema(
         // Duración real de la sesión en minutos (para el resumen de horas jugadas)
         duration:  { type: Number, min: 0 },
         attendees: [{ type: mongoose.Schema.Types.ObjectId, ref: "Character" }],
-        log:       [logEntrySchema]
+        log:       [logEntrySchema],
+        // Mapa que se muestra ahora mismo en la sala en vivo de esta sesión
+        activeMap: { type: mongoose.Schema.Types.ObjectId, ref: "Map" }
     },
     { timestamps: true }
 );

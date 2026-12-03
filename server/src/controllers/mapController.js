@@ -1,4 +1,5 @@
 import * as mapService from "../services/mapService.js";
+import { notifyMapChanged } from "../socket/index.js";
 
 const handleStatusError = (error, res, next) => {
     if (error.status) return res.status(error.status).json({ message: error.message });
@@ -29,6 +30,7 @@ export const createMap = async (req, res, next) => {
 export const updateMap = async (req, res, next) => {
     try {
         const map = await mapService.update(req.params.id, req.body, req.user._id);
+        await notifyMapChanged(req.params.id).catch(err => console.error("[socket] aviso de mapa:", err.message));
         res.json(map);
     } catch (err) { handleStatusError(err, res, next); }
 };
@@ -37,17 +39,6 @@ export const deleteMap = async (req, res, next) => {
     try {
         const result = await mapService.remove(req.params.id, req.user._id);
         res.json(result);
-    } catch (err) { handleStatusError(err, res, next); }
-};
-
-export const getRoomInfo = async (req, res, next) => {
-    try {
-        const map = await mapService.getById(req.params.id, req.user._id);
-        res.json({
-            mapId:    map._id,
-            mapName:  map.name,
-            playUrl:  `/maps/${map._id}/play`
-        });
     } catch (err) { handleStatusError(err, res, next); }
 };
 

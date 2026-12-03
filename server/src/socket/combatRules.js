@@ -89,19 +89,18 @@ export const canEndTurn = (member, combat) =>
     (combat.active && ownsCharacter(member, combat.entries[combat.currentIndex]?.characterId));
 
 /**
- * Decide quién puede entrar en la sala de un mapa.
- * `campaigns`: campañas del DM del mapa, con participants.character.user populado.
+ * Decide quién puede entrar en la sala de una sesión.
+ * `campaign`: con participants.character.user populado.
  * Devuelve null si no tiene acceso.
  */
-export const resolveAccess = ({ user, mapDmId, campaigns, requestedCharacterId }) => {
+export const resolveAccess = ({ user, campaign, requestedCharacterId }) => {
     const userId = user._id.toString();
-    if (mapDmId.toString() === userId) return { isDM: true, characterId: null };
+    if (campaign.dm.toString() === userId) return { isDM: true, characterId: null };
 
     const allowed = user.role === "admin" || (user.features ?? []).includes("campaigns");
     if (!allowed) return null;
 
-    const mine = campaigns
-        .flatMap(c => c.participants ?? [])
+    const mine = (campaign.participants ?? [])
         .filter(p => p.character?.user?.toString() === userId)
         .map(p => idOf(p.character));
     if (!mine.length) return null;

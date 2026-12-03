@@ -45,16 +45,15 @@ describe("permisos", () => {
 });
 
 describe("resolveAccess", () => {
-    const campaigns = [{ participants: [{ character: { _id: "c1", user: "u1" } }] }];
-    const base = { mapDmId: "dm", campaigns };
+    const campaign = { dm: "dm", participants: [{ character: { _id: "c1", user: "u1" } }] };
 
     it("deja entrar al DM y a participantes con permiso", () => {
-        expect(resolveAccess({ ...base, user: { _id: "dm" } })).toEqual({ isDM: true, characterId: null });
-        expect(resolveAccess({ ...base, user: { _id: "u1", features: ["campaigns"] }, requestedCharacterId: "ajeno" })).toEqual({ isDM: false, characterId: "c1" });
+        expect(resolveAccess({ campaign, user: { _id: "dm" } })).toEqual({ isDM: true, characterId: null });
+        expect(resolveAccess({ campaign, user: { _id: "u1", features: ["campaigns"] }, requestedCharacterId: "ajeno" })).toEqual({ isDM: false, characterId: "c1" });
     });
 
     it("rechaza a quien no participa o no tiene permiso", () => {
-        expect(resolveAccess({ ...base, user: { _id: "u2", features: ["campaigns"] } })).toBeNull();
-        expect(resolveAccess({ ...base, user: { _id: "u1", features: [] } })).toBeNull();
+        expect(resolveAccess({ campaign, user: { _id: "u2", features: ["campaigns"] } })).toBeNull();
+        expect(resolveAccess({ campaign, user: { _id: "u1", features: [] } })).toBeNull();
     });
 });

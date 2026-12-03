@@ -110,7 +110,7 @@ export default function App() {
                 <Route path="/maps/:id/edit" element={
                     <ProtectedRoute><MapEditorPage /></ProtectedRoute>
                 } />
-                <Route path="/maps/:id/play" element={
+                <Route path="/campaigns/:campaignId/sessions/:sessionId/play" element={
                     <ProtectedRoute><MapViewPage /></ProtectedRoute>
                 } />
                 <Route path="/rpg-demo" element={<ComponentShowcase />} />

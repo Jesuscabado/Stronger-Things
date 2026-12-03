@@ -250,6 +250,7 @@ function PlayerCampaignDetail({ campaign, colorIndex, onClose, onChanged, onErro
 }
 
 function PlayerSessionView({ campaign, colorIndex, session, onBack }) {
+    const navigate = useNavigate();
     const [monsterPopup, setMonsterPopup] = useState(null);
     const { color: sessionColor } = campaignColor(colorIndex);
 
@@ -265,6 +266,10 @@ function PlayerSessionView({ campaign, colorIndex, session, onBack }) {
                 <h2 style={{ margin: 0, fontSize: "1.1rem", color: sessionColor }}>Sesión {sessionIndex + 1}: {session.title}</h2>
                 {session.date && <p style={{ margin: "0.15rem 0 0", fontSize: "0.8rem", color: "var(--ink-faded)" }}>{new Date(session.date).toLocaleDateString("es-ES")}</p>}
                 {session.summary && <p style={{ margin: "0.4rem 0 0", fontSize: "0.85rem", color: "var(--ink-faded)" }}>{session.summary}</p>}
+                <button className="btn btn-primary" style={{ marginTop: "0.6rem" }}
+                    onClick={() => navigate(`/campaigns/${campaign._id}/sessions/${session._id}/play`)}>
+                    ⚔️ Entrar a la sala
+                </button>
             </div>
 
             {log.length === 0 ? (
@@ -682,6 +687,7 @@ function RoomModal({ campaign, onClose }) {
     const navigate = useNavigate();
     const [maps,           setMaps]           = useState([]);
     const [selectedMapId,  setSelectedMapId]  = useState("");
+    const [sessionId,      setSessionId]      = useState(campaign.sessions?.at(-1)?._id ?? "");
     const [roomUrl,        setRoomUrl]        = useState("");
     const [loading,        setLoading]        = useState(true);
     const [placing,        setPlacing]        = useState(false);
@@ -694,9 +700,10 @@ function RoomModal({ campaign, onClose }) {
             .finally(() => setLoading(false));
     }, []);
 
+    const roomPath = `/campaigns/${campaign._id}/sessions/${sessionId}/play`;
+
     const generateLink = () => {
-        if (!selectedMapId) return;
-        const url = `${window.location.origin}/maps/${selectedMapId}/play?campaign=${campaign._id}`;
+        const url = window.location.origin + roomPath;
         navigator.clipboard?.writeText(url);
         setRoomUrl(url);
     };
@@ -752,9 +759,20 @@ function RoomModal({ campaign, onClose }) {
                 </div>
 
                 <p style={{ color: "var(--ink-faded)", fontSize: "0.85rem", marginBottom: "1rem" }}>
-                    Elige el mapa que se mostrará en la sala. Los jugadores de la campaña
-                    se unirán con su personaje asignado automáticamente.
+                    Cada sesión tiene su sala. Los jugadores de la campaña entran con su
+                    personaje asignado y ven el mapa que tú elijas.
                 </p>
+
+                {campaign.sessions?.length ? (
+                    <div className="field" style={{ marginBottom: "1rem" }}>
+                        <label htmlFor="sala-sesion" style={{ display: "block", marginBottom: "0.3rem", fontWeight: 600 }}>Sesión</label>
+                        <select id="sala-sesion" value={sessionId} onChange={e => { setSessionId(e.target.value); setRoomUrl(""); }} style={{ width: "100%" }}>
+                            {campaign.sessions.map(s => <option key={s._id} value={s._id}>{s.title}</option>)}
+                        </select>
+                    </div>
+                ) : (
+                    <p style={{ color: "var(--blood)", fontSize: "0.85rem", marginBottom: "1rem" }}>Crea una sesión en la campaña para abrir su sala.</p>
+                )}
 
                 {loading ? (
                     <p style={{ color: "var(--ink-faded)" }}>Cargando mapas…</p>
@@ -808,7 +826,7 @@ function RoomModal({ campaign, onClose }) {
                 <div style={{ display: "flex", gap: "0.5rem", marginBottom: "0.75rem" }}>
                     <button
                         className="btn btn-primary"
-                        disabled={!selectedMapId}
+                        disabled={!sessionId}
                         onClick={generateLink}
                         style={{ flex: 1 }}
                     >
@@ -816,12 +834,12 @@ function RoomModal({ campaign, onClose }) {
                     </button>
                     <button
                         className="btn"
-                        disabled={!selectedMapId}
-                        onClick={() => navigate(`/maps/${selectedMapId}/edit`)}
+                        disabled={!sessionId}
+                        onClick={() => navigate(selectedMapId ? `${roomPath}?map=${selectedMapId}` : roomPath)}
                         style={{ flex: 1 }}
-                        title="Abre el editor del mapa donde los jugadores se conectarán"
+                        title="Entra en la sala con el mapa elegido"
                     >
-                        🗺️ Ir al mapa
+                        ⚔️ Entrar a la sala
                     </button>
                 </div>
 
@@ -2097,6 +2115,7 @@ function SharedNoteCard({ note, campaignId, onDeleted, onError, onFlash }) {
 // ─── Vista de sesión con log ──────────────────────────────────────────────────
 
 function SessionView({ campaign, colorIndex, session, onBack, onChanged, onError, onFlash }) {
+    const navigate = useNavigate();
     const [logKind, setLogKind]         = useState("note");
     const [logContent, setLogContent]   = useState("");
     const [logMonsters, setLogMonsters] = useState([]);
@@ -2178,6 +2197,10 @@ function SessionView({ campaign, colorIndex, session, onBack, onChanged, onError
                     </h2>
                     {session.date && <p style={{ margin: "0.15rem 0 0", fontSize: "0.8rem", color: "var(--ink-faded)" }}>{new Date(session.date).toLocaleDateString("es-ES")}</p>}
                     {session.summary && <p style={{ margin: "0.4rem 0 0", fontSize: "0.85rem", color: "var(--ink-faded)" }}>{session.summary}</p>}
+                    <button className="btn btn-primary" style={{ marginTop: "0.6rem" }}
+                        onClick={() => navigate(`/campaigns/${campaign._id}/sessions/${session._id}/play`)}>
+                        ⚔️ Abrir sala
+                    </button>
                 </div>
             </div>
 

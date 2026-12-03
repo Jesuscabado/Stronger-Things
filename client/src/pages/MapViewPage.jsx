@@ -1,12 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Stage, Layer, Rect, Line, Group, Circle, Text, Image as KonvaImage } from "react-konva";
-import { useAuth } from "../context/AuthContext.jsx";
-import { useMapSocket } from "../hooks/useMapSocket.js";
+import { useSessionSocket } from "../hooks/useMapSocket.js";
 import InitiativeTracker from '../components/combat/InitiativeTracker.jsx';
 import { TILE_CATALOG, TILE_BY_ID, TILE_DEFAULT, TOKEN_IMAGES } from "../utils/tileCatalog.js";
 import { parseSpeedFeet } from "../utils/speed.js";
-import { charactersApi } from "../api/characters.js";
+import { mapsApi } from "../api/maps.js";
 
 const CELL = 32;
 
@@ -306,20 +305,16 @@ function TokenShape({ token, tokenImg, draggable, onDragEnd, onHover, onHoverEnd
 // ── Vista principal ─────────────────────────────────────────────────────────
 
 export default function MapViewPage() {
-    const { id: mapId }       = useParams();
-    const [searchParams]      = useSearchParams();
-    const campaignId          = searchParams.get("campaign");
+    const { campaignId, sessionId } = useParams();
+    const [searchParams, setSearchParams] = useSearchParams();
     const navigate            = useNavigate();
-    const { user }            = useAuth();
     const token               = localStorage.getItem("token");
 
     const [mapData,    setMapData]    = useState(null);
+    const [self,       setSelf]       = useState(null); // { isDM, characterId } que asigna el servidor
+    const [myMaps,     setMyMaps]     = useState([]);
     const [presence,   setPresence]   = useState([]);
     const [error,      setError]      = useState("");
-    const [connected,  setConnected]  = useState(false);
-    const [myCharId,   setMyCharId]   = useState(null);
-    const [myChars,    setMyChars]    = useState([]);
-    const [showCharPicker, setShowCharPicker] = useState(false);
     const [hovered,    setHovered]    = useState(null); // { token, character, x, y }
     const [selected,   setSelected]   = useState(null); // token seleccionado para mostrar área de movimiento
     const [combat,     setCombat]     = useState(null); // estado de combate
@@ -328,22 +323,14 @@ export default function MapViewPage() {
     const tileImages  = useTileImages();
     const tokenImages = useTokenImages();
 
+    const isDM     = Boolean(self?.isDM);
+    const myCharId = self?.characterId ?? null;
+
     const stageRef = useRef(null);
     const [scale,  setScale]  = useState(1);
     const [offset, setOffset] = useState({ x: 0, y: 0 });
     const isPanning = useRef(false);
     const lastPos   = useRef(null);
-
-    // Si viene con contexto de campaña, el servidor resuelve el personaje automáticamente.
-    // Sin campaña, el jugador elige su personaje manualmente.
-    useEffect(() => {
-        if (campaignId) return; // el socket lo resuelve solo
-        charactersApi.list().then(chars => {
-            setMyChars(chars);
-            if (chars.length === 1) setMyCharId(chars[0]._id);
-            else if (chars.length > 1) setShowCharPicker(true);
-        }).catch(() => {});
-    }, [campaignId]);
 
     // Parpadeo del turno activo
     useEffect(() => {
@@ -351,13 +338,13 @@ export default function MapViewPage() {
         const interval = setInterval(() => setPulse(p => !p), 600);
         return () => clearInterval(interval);
     }, [combat?.active]);
-    const { emitTokenMoved, combat: socketCombat } = useMapSocket(mapId, token, myCharId, campaignId, {
+    const { emitTokenMoved, emitSetMap, combat: socketCombat } = useSessionSocket(campaignId, sessionId, token, {
+        onSelfInfo: setSelf,
         onMapSync: (data) => {
             setMapData(data);
-            setConnected(true);
-        },
-        onSelfInfo: ({ characterId, isDM: serverIsDM }) => {
-            if (characterId) setMyCharId(characterId);
+            setSelected(null);
+            setHovered(null);
+            setError("");
         },
         onTokenMoved: ({ tokenId, x, y }) => {
             setMapData(prev => {
@@ -368,23 +355,23 @@ export default function MapViewPage() {
                 };
             });
             // Si el token seleccionado fue movido por otro, actualiza su posición
-            setSelected(prev => {
-                if (!prev || prev.id !== tokenId) return prev;
-                const newToken  = { ...prev.token, x, y };
-                const cells     = speedCells(newToken);
-                return { ...prev, token: newToken };
-            });
-        },
-        onDmUpdate: (patch) => {
-            setMapData(prev => {
-                if (!prev) return prev;
-                return { ...prev, ...patch };
-            });
+            setSelected(prev => prev?.id === tokenId ? { ...prev, token: { ...prev.token, x, y } } : prev);
         },
         onPresence:    setPresence,
         onCombatState: setCombat,
         onError:       setError
     });
+
+    // El DM puede elegir entre sus mapas; ?map=… abre la sala directamente en uno
+    useEffect(() => {
+        if (!isDM) return;
+        mapsApi.list().then(setMyMaps).catch(() => {});
+        const wanted = searchParams.get("map");
+        if (wanted) {
+            emitSetMap(wanted);
+            setSearchParams({}, { replace: true });
+        }
+    }, [isDM]);
 
     const handleTokenDragEnd = useCallback((tokenId, e) => {
         if (!mapData) return;
@@ -414,7 +401,7 @@ export default function MapViewPage() {
 
         e.target.x(newX * CELL);
         e.target.y(newY * CELL);
-        emitTokenMoved(tokenId, newX, newY);
+        emitTokenMoved(mapData._id, tokenId, newX, newY);
         setMapData(prev => ({
             ...prev,
             tokens: prev.tokens.map(t => t.id === tokenId ? { ...t, x: newX, y: newY } : t)
@@ -455,45 +442,22 @@ export default function MapViewPage() {
     };
     const handleMouseUp = () => { isPanning.current = false; };
 
-    // Selector de personaje si el jugador tiene más de uno
-    if (showCharPicker) return (
-        <div style={{ position: "fixed", inset: 0, background: "#1a1208", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: "#e8d5b7", gap: "1.25rem", padding: "2rem" }}>
-            <div style={{ fontSize: "2rem" }}>🧙</div>
-            <p style={{ fontFamily: "Cinzel, serif", fontSize: "1.1rem" }}>¿Con qué personaje te unes?</p>
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem", width: "100%", maxWidth: 320 }}>
-                {myChars.map(c => (
-                    <button key={c._id} onClick={() => { setMyCharId(c._id); setShowCharPicker(false); }}
-                        style={{ padding: "0.75rem 1.25rem", background: "#2e1a0e", border: "1px solid #887755", borderRadius: 6, color: "#e8d5b7", cursor: "pointer", fontFamily: "Cinzel, serif", textAlign: "left", fontSize: "0.95rem" }}>
-                        {c.name}
-                        <span style={{ color: "#887755", fontSize: "0.78rem", marginLeft: "0.5rem" }}>{c.charClass} Nv.{c.level}</span>
-                    </button>
-                ))}
-                <button onClick={() => { setMyCharId(null); setShowCharPicker(false); }}
-                    style={{ padding: "0.5rem", background: "transparent", border: "none", color: "#887755", cursor: "pointer", fontSize: "0.85rem" }}>
-                    Entrar solo como espectador
-                </button>
-            </div>
-        </div>
-    );
-
-    if (!connected) return (
-        <div style={{ position: "fixed", inset: 0, background: "#1a1208", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: "#e8d5b7", gap: "1rem" }}>
+    if (!self) return (
+        <div style={{ position: "fixed", inset: 0, zIndex: 300, background: "#1a1208", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: "#e8d5b7", gap: "1rem" }}>
             <div style={{ fontSize: "2rem" }}>⚔️</div>
             <p style={{ fontFamily: "Cinzel, serif" }}>Conectando a la sala…</p>
             {error && <p style={{ color: "#cc4444", fontSize: "0.9rem" }}>{error}</p>}
-            <button onClick={() => navigate("/")} style={{ marginTop: "1rem", padding: "0.5rem 1rem", background: "transparent", border: "1px solid #887755", color: "#887755", borderRadius: 4, cursor: "pointer" }}>
+            <button onClick={() => navigate("/campaigns")} style={{ marginTop: "1rem", padding: "0.5rem 1rem", background: "transparent", border: "1px solid #887755", color: "#887755", borderRadius: 4, cursor: "pointer" }}>
                 Volver
             </button>
         </div>
     );
 
-    const { grid, terrain = [], walls = [], tokens = [] } = mapData;
+    const { grid, terrain = [], walls = [], tokens = [] } = mapData ?? {};
     const cols   = grid?.cols ?? 20;
     const rows   = grid?.rows ?? 15;
     const stageW = cols * CELL;
     const stageH = rows * CELL;
-
-    const isDM = mapData.dm === user?._id || mapData.dm?._id === user?._id || mapData.dm?.toString?.() === user?._id?.toString?.();
 
     const canDragToken = (token) => {
         if (isDM) return true;
@@ -507,10 +471,32 @@ export default function MapViewPage() {
         <div style={{ position: "fixed", inset: 0, zIndex: 300, display: "flex", flexDirection: "column", background: "#1a1208" }}>
             {/* Barra superior */}
             <div style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: "0.5rem", padding: "0.45rem 0.75rem", background: "#221a0e", borderBottom: "1px solid #3a2e1a" }}>
-                <button className="btn btn-small" onClick={() => navigate(isDM ? "/maps" : "/")} >← Salir</button>
+                <button className="btn btn-small" onClick={() => navigate("/campaigns")}>← Salir</button>
                 <span style={{ color: "#e8d5b7", fontFamily: "Cinzel, serif", fontSize: "0.95rem", flex: 1 }}>
-                    {mapData.name}
+                    {mapData?.name ?? "Sala sin mapa"}
                 </span>
+                {isDM && (
+                    <>
+                        <select aria-label="Mapa de la sala" value={mapData?._id ?? ""}
+                            disabled={combat?.active}
+                            title={combat?.active ? "Termina el combate para cambiar de mapa" : "Cambiar el mapa para todos"}
+                            onChange={e => e.target.value && emitSetMap(e.target.value)}
+                            style={{ maxWidth: 220, fontSize: "0.8rem" }}>
+                            <option value="">Elegir mapa…</option>
+                            {myMaps.map(m => <option key={m._id} value={m._id}>{m.name}</option>)}
+                        </select>
+                        {mapData && (
+                            <button className="btn btn-small"
+                                onClick={() => navigate(`/maps/${mapData._id}/edit?campaign=${campaignId}&sala=${sessionId}`)}>
+                                Editar mapa
+                            </button>
+                        )}
+                        <button className="btn btn-small"
+                            onClick={() => navigator.clipboard?.writeText(window.location.origin + window.location.pathname)}>
+                            Copiar enlace
+                        </button>
+                    </>
+                )}
                 {/* Presencia */}
                 <div style={{ display: "flex", gap: "0.3rem", alignItems: "center" }}>
                     {presence.map(p => (
@@ -535,12 +521,12 @@ export default function MapViewPage() {
 
             {/* Fila: tracker + canvas */}
             <div style={{ flex: 1, display: "flex", flexDirection: "row", minHeight: 0 }}>
-            {/* Combat tracker (jugador) — solo visible si hay combate activo */}
-            {combat?.active && (
+            {/* Rastreador: el DM lo tiene siempre; los jugadores, durante el combate */}
+            {mapData && (isDM || combat?.active) && (
                 <InitiativeTracker
                     combat={combat}
-                    tokens={mapData?.tokens ?? []}
-                    isDM={false}
+                    tokens={tokens}
+                    isDM={isDM}
                     myCharId={myCharId}
                     socketCombat={socketCombat}
                 />
@@ -549,7 +535,12 @@ export default function MapViewPage() {
             {/* Canvas */}
             <div style={{ flex: 1, overflow: "hidden", background: "#0e0e0e" }}
                 onContextMenu={e => e.preventDefault()}>
-                <Stage
+                {!mapData && (
+                    <p style={{ color: "#887755", textAlign: "center", marginTop: "3rem", fontFamily: "Cinzel, serif" }}>
+                        {isDM ? "Elige un mapa arriba para empezar." : "Esperando a que el DM elija un mapa…"}
+                    </p>
+                )}
+                {mapData && <Stage
                     ref={stageRef}
                     width={window.innerWidth}
                     height={window.innerHeight - 44}
@@ -641,7 +632,7 @@ export default function MapViewPage() {
                             );
                         })}
                     </Layer>
-                </Stage>
+                </Stage>}
             </div>
             </div>{/* fin fila tracker+canvas */}
         </div>
