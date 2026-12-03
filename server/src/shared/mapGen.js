@@ -13,7 +13,8 @@ export const SCENES = [
     { id: "ruinas",     name: "Ruinas",            needs: (a) => byGroup(a, "ruinas").length },
     { id: "cementerio", name: "Cementerio",        needs: (a) => byGroup(a, "tumbas").length && byGroup(a, "arboles-muertos").length },
     { id: "mazmorra",   name: "Mazmorra",          needs: (a) => byTag(a, "cofre").length },
-    { id: "capilla",    name: "Capilla",           needs: (a) => byTag(a, "banco").length && byTag(a, "altar").length }
+    { id: "capilla",    name: "Capilla",           needs: (a) => byTag(a, "banco").length && byTag(a, "altar").length },
+    { id: "templo",     name: "Templo en ruinas",  needs: (a) => byTag(a, "templo-fachada").length && byTag(a, "columna").length }
 ];
 
 export const availableScenes = (assets) => SCENES.filter(s => s.needs(assets));
@@ -262,7 +263,36 @@ const chapel = (assets, options) => {
     return c;
 };
 
-const BUILDERS = { bosque: forest, ruinas: ruinsScene, cementerio: graveyard, mazmorra: dungeon, capilla: chapel };
+const temple = (assets, options) => {
+    const c = createCanvas({ ...options, fill: "floor-grass" });
+    c.fillRect(0, 0, c.cols, c.rows, meadow(c.random));
+    const midX = Math.floor(c.cols / 2);
+    const plazaTop = 3;
+    const plazaW = Math.min(c.cols - 4, 14);
+    const plazaX = midX - Math.floor(plazaW / 2);
+    const plazaH = Math.max(3, c.rows - plazaTop - 3);
+    for (let i = 0; i < area(c) / 90; i++) c.fillRect(c.int(0, c.cols - 4), c.int(0, c.rows - 3), c.int(2, 4), c.int(2, 3), "floor-terrain");
+    c.fillRect(plazaX, plazaTop, plazaW, plazaH, "floor-stone-details");
+    c.fillRect(midX - 1, plazaTop, 2, c.rows - plazaTop, "floor-dirt"); // camino de entrada
+    // la fachada (cinco casillas de ancho) preside la plaza
+    c.place(c.pick(byTag(assets, "templo-fachada")), midX, plazaTop);
+    for (let y = plazaTop + 1; y < c.rows; y++) for (const x of [midX - 1, midX]) c.reserve(x, y);
+    // dos hileras de columnas flanquean el camino y las gárgolas vigilan la entrada
+    const columns = byTag(assets, "columna");
+    for (let y = plazaTop + 2; y < plazaTop + plazaH; y += 2) {
+        for (const x of [midX - 3, midX + 2]) if (c.random() < 0.85) c.place(c.pick(columns), x, y);
+    }
+    const gargoyles = byTag(assets, "gargola");
+    for (const [x, flip] of [[midX - 3, false], [midX + 2, true]]) c.place(c.pick(gargoyles), x, c.rows - 2, { flip });
+    const inPlaza = (x, y) => x >= plazaX && x < plazaX + plazaW && y >= plazaTop && y < plazaTop + plazaH;
+    c.sprinkle(byTag(assets, "columnata", "muro-derruido"), 2, inPlaza, 5);
+    c.sprinkle(byTag(assets, "vasija", "sarcofago", "estandarte"), Math.round(area(c) / 60), inPlaza, 2);
+    c.sprinkle(byTag(assets, "escombros", "huesos"), Math.round(area(c) / 60));
+    c.sprinkle(byGroup(assets, "verde"), Math.round(area(c) / 30), (x, y) => !inPlaza(x, y), 2.5);
+    return c;
+};
+
+const BUILDERS = { bosque: forest, ruinas: ruinsScene, cementerio: graveyard, mazmorra: dungeon, capilla: chapel, templo: temple };
 
 /** → { terrain, props }, o null si el escenario no existe o faltan sus assets. */
 export const generateScene = (id, { assets, cols, rows, random = Math.random, newId = () => crypto.randomUUID() }) => {

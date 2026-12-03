@@ -167,9 +167,9 @@ export const TILE_CATALOG = [
     { id: "floor-dirt",                    name: "Tierra",                   category: "terrain",   color: "#8b7355", svg: TILE_FLOOR_DIRT  },
     { id: "floor-terrain",                 name: "Terreno natural",          category: "terrain",   color: "#7a6040", svg: TILE_FLOOR_DIRT  },
     { id: "water",                         name: "Agua",                     category: "terrain",   color: "#1e6b9e", svg: TILE_WATER       },
-    { id: "floor-water-tierra-arriba",     name: "Agua (costa N)",           category: "terrain",   color: "#1e6b9e", img: "/tiles/terrain/floor-water-tierra-arriba.png",     svg: TILE_WATER       },
-    { id: "floor-water-tierra-arriba-dcha",name: "Agua (costa NE)",          category: "terrain",   color: "#1e6b9e", img: "/tiles/terrain/floor-water-tierra-arriba-dcha.png",svg: TILE_WATER       },
-    { id: "floor-water-tierra-arriba-izq", name: "Agua (costa NO)",          category: "terrain",   color: "#1e6b9e", img: "/tiles/terrain/floor-water-tierra-arriba-izq.png", svg: TILE_WATER       },
+    { id: "floor-water-tierra-arriba",     name: "Agua (costa N)",           category: "terrain",   color: "#1e6b9e", svg: TILE_WATER       },
+    { id: "floor-water-tierra-arriba-dcha",name: "Agua (costa NE)",          category: "terrain",   color: "#1e6b9e", svg: TILE_WATER       },
+    { id: "floor-water-tierra-arriba-izq", name: "Agua (costa NO)",          category: "terrain",   color: "#1e6b9e", svg: TILE_WATER       },
     { id: "lava",                          name: "Lava",                     category: "terrain",   color: "#cc4400", svg: TILE_LAVA        },
     // ── Walls ──
     { id: "wall-stone",      name: "Muro de piedra",        category: "wall",      color: "#2d2d2d", svg: TILE_WALL_STONE },
@@ -192,7 +192,6 @@ export const TILE_CATALOG = [
 export const TOKEN_IMAGES = [
     { id: "araña",       name: "Araña",    img: "/tiles/tokens/araña.png"       },
     { id: "ciclope",     name: "Cíclope",  img: "/tiles/tokens/ciclope.png"     },
-    { id: "fantasma",    name: "Fantasma", img: "/tiles/tokens/fantasma.png"    },
 ];
 
 /** Mapa id → tile para búsquedas O(1) */

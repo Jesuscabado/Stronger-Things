@@ -2,7 +2,7 @@
 
 Este directorio contiene las imágenes PNG usadas en el editor de mapas tácticos.
 
-La mayoría de los dibujos vienen ahora de los **packs importados** (ver al final): sin ellos, esos tiles se ven como el color o dibujo sencillo de `tileCatalog.js`. Aquí solo quedan los que aún no tienen sustituto: las tres costas de agua, la mesa, la cueva y las fichas de araña, cíclope y fantasma.
+La mayoría de los dibujos vienen ahora de los **packs importados** (ver al final): sin ellos, esos tiles se ven como el color o dibujo sencillo de `tileCatalog.js`. Aquí solo quedan los que aún no tienen sustituto: la mesa, la cueva y las fichas de araña y cíclope.
 
 ## Estructura
 
@@ -79,7 +79,7 @@ No añadas assets con licencia CC BY-NC o similares restrictivas si el proyecto 
 
 La pestaña **Deco** del editor usa packs importados, que **no se guardan en git** porque muchas licencias no permiten redistribuir los archivos.
 
-Packs gratuitos de Craftpix conocidos (árboles, ruinas, cementerio, mazmorra y capilla), directamente desde los zip descargados (necesita `unzip`):
+Packs gratuitos de Craftpix conocidos (árboles, ruinas, cementerio, mazmorra, capilla, templo en ruinas, caminos, orcos, vampiros y limos), directamente desde los zip descargados (necesita `unzip`):
 
 ```bash
 cd client

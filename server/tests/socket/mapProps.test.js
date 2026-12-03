@@ -55,7 +55,9 @@ describe("escenarios", () => {
         make("tumbas", "tumba"), make("arboles-muertos", "arbol-muerto"), make("huesos", "huesos"), make("espinos", "espino", { blocks: false }),
         make("no-muertos", "garra"), make("no-muertos", "altar-oscuro", { blockW: 2 }),
         make("tesoro", "cofre"), make("tesoro", "oro", { blocks: false }), make("mazmorra", "almacen"), make("mazmorra", "escalera"),
-        make("capilla", "banco", { blockW: 2 }), make("capilla", "altar"), make("capilla", "estatua"), make("capilla", "jarron"), make("capilla", "candelabro")
+        make("capilla", "banco", { blockW: 2 }), make("capilla", "altar"), make("capilla", "estatua"), make("capilla", "jarron"), make("capilla", "candelabro"),
+        make("templo", "templo-fachada", { id: "p/templo", blockW: 5, blockH: 3 }), make("templo", "columna"), make("templo", "gargola"),
+        make("templo", "columnata", { blockW: 3 }), make("templo", "vasija"), make("templo", "escombros", { blocks: false })
     ];
 
     // Casillas libres alcanzables desde la primera

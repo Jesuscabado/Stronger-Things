@@ -21,6 +21,9 @@ const read = (dir, file) => decodePng(readFileSync(join(dir, file)));
 const pngs = (dir, folder) => readdirSync(join(dir, folder)).filter(f => f.endsWith(".png") && !f.startsWith("."))
     .sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
 
+/** Piezas que un pack deja para los siguientes. */
+const shared = {};
+
 /** Colección de un pack: escribe cada imagen y anota su ficha. */
 const collector = (pack) => {
     const target = join(ROOT, pack);
@@ -178,7 +181,8 @@ const dungeon = (dir, add) => {
 
     // tira de agua de 16 px de alto: se repite para llenar la casilla
     const strip = crop(read(dir, "PNG/Water_coasts_animation.png"), 128, 432, 32, 16);
-    add.skin("water", { w: 32, h: 32, data: Buffer.concat([strip.data, strip.data]) });
+    shared.water = { w: 32, h: 32, data: Buffer.concat([strip.data, strip.data]) };
+    add.skin("water", shared.water);
 
     add.token("cofre", "Cofre", crop(sheet, 135, 4, 19, 18), ["/tiles/tokens/chest-close.png"]);
     add.token("tesoro", "Tesoro", crop(sheet, 163, 36, 29, 22), ["/tiles/tokens/cofre.png"]);
@@ -218,15 +222,7 @@ const chapel = (dir, add) => {
 
     const street = read(dir, "PNG/Walls_street.png");
     add.skin("floor-stone-details", crop(street, 224, 128, 32, 32));
-    add.skin("floor-dirt", crop(street, 32, 192, 32, 32));
-    add.skin("floor-terrain", crop(street, 192, 240, 32, 32));
     add.skin("wall-brick", crop(street, 56, 24, 16, 16));
-    // la hoja no trae césped en casilla: color liso con hojas suyas. Tampoco
-    // piedras sobre hierba, así que esa variante es solo más frondosa
-    const green = resize(crop(street, 56, 152, 1, 1), 32, 32);
-    const leafy = (...pieces) => pieces.reduce((tile, [box, x, y]) => blit(tile, crop(street, ...box), x, y), { ...green, data: Buffer.from(green.data) });
-    add.skin("floor-grass", leafy([[224, 180, 16, 12], 7, 9]));
-    add.skin("floor-grass-stones", leafy([[272, 192, 16, 16], 2, 1], [[304, 208, 16, 16], 15, 15]));
 
     const interior = read(dir, "PNG/Interior_objects.png");
     const chapelFloor = crop(walls, 32, 496, 32, 32);
@@ -241,13 +237,110 @@ const chapel = (dir, add) => {
     add.token("dragon", "Dragón azul", crop(read(dir, "PNG/Animation/Dragon/Dragon_full-Sheet.png"), 64, 0, 192, 124));
 };
 
+// ─── Templo en ruinas ────────────────────────────────────────────────────────
+const TEMPLE_OUTSIDE = [
+    ["templo", "Templo",         { blockW: 5, blockH: 3 }, "templo-fachada", [[5, 226, 104, 121]]],
+    ["templo", "Templo derruido",{ blockW: 5, blockH: 3 }, "templo-fachada", [[3, 1, 157, 143], [179, 1, 154, 129]]],
+    ["templo", "Muro derruido",  { blockW: 5, blockH: 1 }, "muro-derruido",  [[3, 157, 157, 66], [179, 158, 154, 52]]],
+    ["templo", "Columnata",      { blockW: 3, blockH: 1 }, "columnata",      [[116, 225, 107, 63], [117, 289, 104, 61]]],
+    ["templo", "Columna",        { blocks: true, ...one }, "columna",        [[232, 224, 16, 31], [264, 232, 16, 23], [296, 238, 16, 17], [329, 237, 16, 18], [235, 278, 16, 31], [259, 286, 16, 23], [230, 336, 19, 33], [263, 344, 19, 25], [233, 390, 19, 33], [258, 398, 19, 25]]],
+    ["templo", "Gárgola",        { blocks: true, ...one }, "gargola",        [[12, 360, 43, 93], [76, 360, 43, 93], [140, 368, 43, 85], [9, 472, 46, 95], [73, 472, 46, 95], [137, 480, 46, 88]]]
+];
+const TEMPLE_TREES = [[195, 439, 58, 70], [257, 433, 63, 79], [322, 439, 28, 35], [193, 513, 62, 79], [320, 518, 31, 36], [321, 562, 29, 29], [0, 578, 48, 59], [56, 580, 52, 56], [120, 583, 39, 49], [168, 598, 36, 51], [213, 599, 36, 38], [323, 596, 27, 23]];
+const TEMPLE_INSIDE = [
+    ["templo", "Estatua de dragón", { blockW: 3, blockH: 1 }, "dragon",     [[9, 8, 111, 82], [137, 8, 111, 82]]],
+    ["templo", "Vasija de barro",   { blocks: true, ...one }, "vasija",     [[262, 1, 25, 29], [293, 6, 17, 22], [327, 36, 19, 25], [359, 6, 20, 22], [327, 68, 19, 25]]],
+    ["templo", "Estandarte",        { blocks: true, ...one }, "estandarte", [[6, 108, 21, 43], [108, 108, 21, 43]]],
+    ["templo", "Sarcófago",         { blockW: 1, blockH: 1 }, "sarcofago",  [[146, 109, 29, 46], [186, 109, 45, 46], [250, 109, 45, 46]]],
+    ["tesoro", "Montón de oro",     loose,                    "oro",        [[311, 102, 29, 17], [356, 139, 22, 19], [15, 211, 38, 22]]],
+    ["tesoro", "Cofre rojo",        one,                      "cofre-rojo", [[314, 197, 26, 24]]],
+    ["templo", "Escombros",         loose,                    "escombros",  [[26, 167, 35, 35], [77, 169, 40, 30], [177, 198, 31, 21]]],
+    ["huesos", "Restos",            loose,                    "huesos",     [[134, 199, 31, 21], [165, 232, 18, 14], [212, 202, 23, 16], [245, 207, 23, 14]]]
+];
+const temple = (dir, add) => {
+    for (const [file, list] of [["PNG/Exterior_objects.png", TEMPLE_OUTSIDE], ["PNG/Objects_interior.png", TEMPLE_INSIDE]]) {
+        const sheet = read(dir, file);
+        for (const [group, label, shape, tag, boxes] of list) {
+            for (const box of boxes) add.asset(group, label, crop(sheet, ...box), shape, { tag });
+        }
+    }
+    const outside = read(dir, "PNG/Exterior_objects.png");
+    for (const box of TEMPLE_TREES) add.asset("verde", "Árbol del templo", crop(outside, ...box), "tree");
+
+    const ground = read(dir, "PNG/Tiles_exterior.png");
+    const coasts = read(dir, "PNG/Water_coasts.png");
+    const interior = read(dir, "PNG/Objects_interior.png");
+    const copy = (image) => ({ ...image, data: Buffer.from(image.data) });
+    // casilla de 32 px formada repitiendo una de 16
+    const double = (image) => [[0, 0], [16, 0], [0, 16], [16, 16]].reduce((tile, [x, y]) => blit(tile, image, x, y), { w: 32, h: 32, data: Buffer.alloc(32 * 32 * 4) });
+
+    const green = double(crop(ground, 176, 224, 16, 16));
+    const dirt = double(crop(coasts, 16, 32, 16, 16));
+    const sprig = crop(ground, 112, 128, 16, 16);
+    const pebble = crop(interior, 13, 191, 10, 10);
+    add.skin("floor-grass", blit(copy(green), sprig, 7, 9));
+    add.skin("floor-grass-stones", blit(blit(copy(green), sprig, 14, 0), pebble, 6, 18));
+    add.skin("floor-dirt", dirt);
+    // césped con calvas: la hierba del pack tiene huecos que dejan ver la tierra
+    add.skin("floor-terrain", blit(copy(dirt), crop(ground, 176, 144, 32, 32), 0, 0));
+
+    // costas: piezas de orilla (tierra con hierba) sobre el agua
+    const water = shared.water ?? { w: 32, h: 32, data: Buffer.alloc(32 * 32 * 4, Buffer.from("4072a8ff", "hex")) };
+    const north = [crop(coasts, 192, 88, 32, 32), 0, 0];
+    const south = [crop(coasts, 192, 70, 32, 32), 0, 0];
+    const side = (x) => crop(coasts, x, 96, 16, 16);
+    const west = [[side(144), 0, 0], [side(144), 0, 16]];
+    const east = [[side(160), 16, 0], [side(160), 16, 16]];
+    const shore = (...pieces) => pieces.reduce((tile, [image, x, y]) => blit(tile, image, x, y), copy(water));
+    add.skin("floor-water-tierra-arriba", shore(north));
+    add.skin("floor-water-tierra-arriba-dcha", shore(north, ...east));
+    add.skin("floor-water-tierra-arriba-izq", shore(north, ...west));
+    for (const [key, name, pieces] of [
+        ["costa-s", "Agua (costa S)", [south]],
+        ["costa-e", "Agua (costa E)", east],
+        ["costa-o", "Agua (costa O)", west],
+        ["costa-se", "Agua (costa SE)", [south, ...east]],
+        ["costa-so", "Agua (costa SO)", [south, ...west]]
+    ]) add.tile(key, name, "terrain", shore(...pieces));
+
+    const walls = read(dir, "PNG/Walls_floor.png");
+    add.tile("arena", "Tierra apisonada", "terrain", double(crop(walls, 48, 224, 16, 16)));
+
+    add.token("fantasma", "Fantasma", crop(read(dir, "PNG/Ghost.png"), 0, 256, 96, 128), ["/tiles/tokens/fantasma.png"]);
+    add.token("lider", "Líder sectario", crop(read(dir, "PNG/Leader_Idle.png"), 0, 0, 32, 32));
+    for (let i = 1; i <= 6; i++) add.token(`sectario${i}`, `Sectario ${i}`, crop(read(dir, `PNG/Cultist${i}_Idle.png`), 0, 0, 32, 32));
+    add.token("erudita", "Estudiosa", crop(read(dir, "PNG/Discoverer1_idle.png"), 0, 0, 48, 48));
+    add.token("explorador", "Explorador", crop(read(dir, "PNG/Discoverer2_Idle.png"), 0, 0, 32, 32));
+};
+
+// ─── Caminos ─────────────────────────────────────────────────────────────────
+const ROADS = ["Camino de adoquín", "Camino de ladrillo", "Camino de losas grises", "Camino de baldosa rojiza", "Camino de piedra clara"];
+const roads = (dir, add) => {
+    ROADS.forEach((name, i) => add.tile(`camino${i + 1}`, name, "terrain", crop(read(dir, `PNG_Tiled/Road${i + 1}.png`), 24, 24, 32, 32)));
+};
+
+// ─── Criaturas ───────────────────────────────────────────────────────────────
+// primer fotograma en reposo, mirando al frente
+const creatures = (names, file) => (dir, add) => names.forEach((name, i) =>
+    add.token(`n${i + 1}`, name, crop(read(dir, file(i + 1)), 0, 0, 64, 64)));
+
+const orcs = creatures(["Orco", "Orco guerrero", "Orco caudillo"], n => `PNG/Orc${n}/With_shadow/orc${n}_idle_with_shadow.png`);
+const vampires = creatures(["Vampiro", "Vampiro alado", "Señor vampiro"], n => `PNG/Vampires${n}/With_shadow/Vampires${n}_Idle_with_shadow.png`);
+const slimes = creatures(["Limo", "Limo óseo", "Limo ígneo"], n => `PNG/Slime${n}/With_shadow/Slime${n}_Idle_with_shadow.png`);
+
 // ─── Importación ─────────────────────────────────────────────────────────────
 const PACKS = [
     { pack: "arboles",    id: "385863", build: trees },
     { pack: "ruinas",     id: "934618", build: ruins },
     { pack: "cementerio", id: "695666", build: undead },
     { pack: "mazmorra",   id: "169442", build: dungeon },
-    { pack: "capilla",    id: "477438", build: chapel }
+    { pack: "capilla",    id: "477438", build: chapel },
+    // después de la mazmorra: las costas usan su agua
+    { pack: "templo",     id: "160005", build: temple },
+    { pack: "caminos",    id: "574220", build: roads },
+    { pack: "orcos",      id: "363992", build: orcs },
+    { pack: "vampiros",   id: "208004", build: vampires },
+    { pack: "limos",      id: "788364", build: slimes }
 ];
 
 const files = readdirSync(downloads);

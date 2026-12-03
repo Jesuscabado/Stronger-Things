@@ -1026,7 +1026,7 @@ function TokenContextMenu({ token, onUpdate, onDelete, onClose, onViewLinked, pa
             {/* Token image picker */}
             <div style={{ borderTop: "1px solid var(--parchment-shadow)", paddingTop: "0.45rem", marginBottom: "0.45rem" }}>
                 <label style={lbl}>Imagen del token</label>
-                <div style={{ display: "flex", gap: "4px", flexWrap: "wrap", alignItems: "center" }}>
+                <div style={{ display: "flex", gap: "4px", flexWrap: "wrap", alignItems: "center", maxHeight: 148, overflowY: "auto" }}>
                     {/* Sin imagen */}
                     <div
                         title="Sin imagen"
