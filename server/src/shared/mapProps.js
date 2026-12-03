@@ -1,11 +1,40 @@
 /**
- * Decoración de los mapas (árboles, tocones…): qué casillas bloquea y cómo se
- * reparte un bosque. Sin dependencias, lo usan el servidor y el cliente.
- * Cada objeto: { id, asset, x, y, flip, blocks }, con x/y en la casilla del tronco.
+ * Decoración de los mapas (árboles, tocones, muebles…): qué casillas bloquea y
+ * cómo se reparte un bosque. Sin dependencias, lo usan el servidor y el cliente.
+ * Cada objeto: { id, asset, x, y, flip, blocks, bw, bh }. Ocupa bw × bh casillas
+ * centradas en x que crecen hacia arriba desde y; en los árboles es la del tronco.
  */
 
-export const blockedCells = (props = []) =>
-    new Set(props.filter(p => p.blocks).map(p => `${p.x},${p.y}`));
+/** Casillas "x,y" que ocupa un objeto. */
+export const footprint = ({ x, y, bw = 1, bh = 1 }) => {
+    const left = x - Math.floor((bw - 1) / 2);
+    const cells = [];
+    for (let dy = 0; dy < bh; dy++) {
+        for (let dx = 0; dx < bw; dx++) cells.push(`${left + dx},${y - dy}`);
+    }
+    return cells;
+};
+
+export const blockedCells = (props = []) => new Set(props.filter(p => p.blocks).flatMap(footprint));
+
+// Tiles de terrain[fila][columna] por los que no se pasa
+export const WALL_TILE_IDS = new Set([
+    "wall-stone", "wall-brick", "muro-piedra",
+    "mazmorra/muro", "mazmorra/techo", "capilla/muro", "capilla/techo"
+]);
+
+/** Todo lo que corta el paso en un mapa: decoración sólida y muros pintados. */
+export const obstacleCells = ({ props = [], terrain = [] } = {}) => {
+    const cells = blockedCells(props);
+    terrain.forEach((row, y) => row?.forEach((tile, x) => WALL_TILE_IDS.has(tile) && cells.add(`${x},${y}`)));
+    return cells;
+};
+
+/** Objeto nuevo a partir de un asset del catálogo. */
+export const makeProp = (asset, x, y, id, flip = false) => ({
+    id, asset: asset.id, x, y, flip,
+    blocks: asset.blocks, bw: asset.blockW ?? 1, bh: asset.blockH ?? 1
+});
 
 export const FOREST_TYPES = [
     { id: "mixto",    name: "Mixto",    groups: ["verde", "pino", "pantano", "frutales", "flores", "otoño"] },
@@ -26,7 +55,7 @@ const DEBRIS_CHANCE = 0.12;
 const EDGE_DEPTH    = 3;
 
 // Tierra y terreno natural se dejan libres: son los caminos
-const PLANTABLE = new Set(["floor-grass", "floor-grass-stones", "floor-stone", "floor-stone-basic", "floor-stone-details"]);
+const PLANTABLE = new Set(["floor-grass", "floor-grass-stones", "floor-stone", "floor-stone-basic", "floor-stone-details", "cementerio/suelo", "cementerio/suelo-grietas"]);
 const REPLACED_BY_GRASS = new Set(["floor-stone", "floor-stone-basic", "floor-stone-details", "wall-stone"]);
 
 const wholeMap = (cols, rows) => ({ x: 0, y: 0, w: cols, h: rows });
@@ -78,13 +107,14 @@ export const scatterForest = ({
 
     const gap = DENSITIES[density] ?? DENSITIES.media;
     const taken = props.map(p => ({ x: p.x, y: p.y }));
+    const occupied = new Set(props.flatMap(footprint));
     const added = [];
     for (const cell of cells) {
-        if (taken.some(p => Math.hypot(p.x - cell.x, p.y - cell.y) < gap)) continue;
+        if (occupied.has(`${cell.x},${cell.y}`) || taken.some(p => Math.hypot(p.x - cell.x, p.y - cell.y) < gap)) continue;
         const pool = litter.length && random() < DEBRIS_CHANCE ? litter : trees;
         const asset = pool[Math.floor(random() * pool.length)];
         taken.push(cell);
-        added.push({ id: newId(), asset: asset.id, x: cell.x, y: cell.y, flip: random() < 0.5, blocks: asset.blocks });
+        added.push(makeProp(asset, cell.x, cell.y, newId(), random() < 0.5));
     }
     return added;
 };

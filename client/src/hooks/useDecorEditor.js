@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { fullTerrain, grassTerrain, scatterForest } from "../../../server/src/shared/mapProps.js";
+import { footprint, fullTerrain, grassTerrain, makeProp, obstacleCells, scatterForest } from "../../../server/src/shared/mapProps.js";
+import { generateScene, settleTokens } from "../../../server/src/shared/mapGen.js";
 
 const rectBetween = (a, b) => ({
     x: Math.min(a.col, b.col), y: Math.min(a.row, b.row),
@@ -8,19 +9,22 @@ const rectBetween = (a, b) => ({
 
 /**
  * Edición de la decoración: colocar, arrastrar, borrar, marcar zona y generar.
- * Trabaja por casillas (la del tronco), no por la silueta de la imagen.
+ * Trabaja por las casillas que ocupa cada objeto, no por la silueta de la imagen.
  */
 export function useDecorEditor(mapData, setMapData, assetPack, notify) {
     const [selected, setSelected] = useState(null);
     const [zone,     setZone]     = useState(null);
     const [marking,  setMarking]  = useState(false);
-    const [undo,     setUndo]     = useState(null); // decoración y suelo antes del último cambio en bloque
+    const [undo,     setUndo]     = useState(null); // el mapa antes del último cambio en bloque
     const drag = useRef(null);
 
     const inBounds = ({ col, row }) =>
         col >= 0 && row >= 0 && col < mapData.grid.cols && row < mapData.grid.rows;
 
-    const propAt = ({ col, row }) => (mapData.props ?? []).find(p => p.x === col && p.y === row);
+    // El de más abajo es el que se ve encima
+    const propAt = ({ col, row }) => (mapData.props ?? [])
+        .filter(p => footprint(p).includes(`${col},${row}`))
+        .sort((a, b) => b.y - a.y)[0];
 
     const setProps = (change) => setMapData(prev => ({ ...prev, props: change(prev.props ?? []) }));
 
@@ -37,19 +41,21 @@ export function useDecorEditor(mapData, setMapData, assetPack, notify) {
         const existing = propAt(cell);
         if (existing) {
             if (erase) remove(existing.id);
-            else drag.current = { id: existing.id };
+            else drag.current = { id: existing.id, dx: existing.x - cell.col, dy: existing.y - cell.row };
             return;
         }
         const asset = assetPack.byId[selected];
         if (erase) return;
         if (!asset) return notify("Elige un objeto en la paleta o genera un bosque");
-        setProps(list => [...list, { id: crypto.randomUUID(), asset: asset.id, x: cell.col, y: cell.row, flip: false, blocks: asset.blocks }]);
+        setProps(list => [...list, makeProp(asset, cell.col, cell.row, crypto.randomUUID())]);
     };
 
     const move = (cell) => {
         if (!drag.current || !inBounds(cell)) return;
         if (drag.current.from) return setZone(rectBetween(drag.current.from, cell));
-        if (!propAt(cell)) update(drag.current.id, { x: cell.col, y: cell.row });
+        const { id, dx, dy } = drag.current;
+        const other = propAt(cell);
+        if (!other || other.id === id) update(id, { x: cell.col + dx, y: cell.row + dy });
     };
 
     const up = () => {
@@ -57,7 +63,18 @@ export function useDecorEditor(mapData, setMapData, assetPack, notify) {
         drag.current = null;
     };
 
-    const snapshot = () => setUndo({ props: mapData.props ?? [], terrain: mapData.terrain });
+    const snapshot = () => setUndo({ props: mapData.props ?? [], terrain: mapData.terrain, walls: mapData.walls, tokens: mapData.tokens });
+
+    /** Sustituye suelo, muros y decoración; las fichas se conservan. */
+    const scene = (id) => {
+        const { cols, rows } = mapData.grid;
+        const result = generateScene(id, { assets: assetPack.assets, cols, rows });
+        if (!result) return notify("Ese escenario necesita un mapa de al menos 10×8");
+        snapshot();
+        setZone(null);
+        setMapData(prev => ({ ...prev, ...result, walls: [], tokens: settleTokens(prev.tokens, obstacleCells(result), cols, rows) }));
+        notify("Escenario creado — usa Deshacer si prefieres el anterior");
+    };
 
     const generate = ({ grass, ...options }) => {
         const painted = fullTerrain(mapData.terrain, mapData.grid.cols, mapData.grid.rows);
@@ -90,6 +107,6 @@ export function useDecorEditor(mapData, setMapData, assetPack, notify) {
         select: (id) => { setSelected(id); setMarking(false); },
         markZone: () => setMarking(true),
         clearZone: () => { setZone(null); setMarking(false); },
-        propAt, update, remove, down, move, up, generate, clear, undo: undoLast
+        propAt, update, remove, down, move, up, scene, generate, clear, undo: undoLast
     };
 }

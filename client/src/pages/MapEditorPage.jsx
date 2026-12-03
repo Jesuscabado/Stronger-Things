@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Stage, Layer, Rect, Line, Group, Text, Image as KonvaImage } from "react-konva";
-import { TILE_CATALOG, TILE_BY_ID, TILE_DEFAULT, TOKEN_IMAGES } from "../utils/tileCatalog.js";
+import { TILE_CATALOG, TILE_DEFAULT, TOKEN_IMAGES } from "../utils/tileCatalog.js";
 import { mapsApi } from "../api/maps.js";
 import { sessionsApi } from "../api/sessions.js";
 import { monstersApi } from "../api/monsters.js";
@@ -464,6 +464,7 @@ function Editor() {
                         setActiveTab={setActiveTab}
                         selectedTile={selectedTile}
                         setSelectedTile={setSelectedTile}
+                        packTiles={assetPack.tiles}
                         decorPanel={
                             <DecorPanel
                                 assetPack={assetPack}
@@ -473,6 +474,7 @@ function Editor() {
                                 marking={decor.marking}
                                 onMarkZone={decor.markZone}
                                 onClearZone={decor.clearZone}
+                                onScene={decor.scene}
                                 onGenerate={decor.generate}
                                 onUndo={decor.undo}
                                 canUndo={decor.canUndo}
@@ -501,8 +503,8 @@ function Editor() {
                             <Layer listening={false}>
                                 {terrain.map((row, r) =>
                                     row.map((tileId, c) => {
-                                        const tile = TILE_BY_ID[tileId] || TILE_DEFAULT;
-                                        const img  = tileImages[tileId];
+                                        const tile = assetPack.tileById[tileId] || TILE_DEFAULT;
+                                        const img  = tileImages[tileId] || assetPack.images[tileId];
                                         return img ? (
                                             <KonvaImage
                                                 key={`${r}-${c}`}
@@ -578,7 +580,7 @@ function Editor() {
                                     <TokenShape
                                         key={t.id}
                                         token={t}
-                                        tokenImg={t.tokenImg ? tokenImages[t.tokenImg] : null}
+                                        tokenImg={t.tokenImg ? tokenImages[t.tokenImg] || assetPack.images[t.tokenImg] : null}
                                         onDragEnd={(e) => handleTokenDragEnd(t.id, e)}
                                         onContextMenu={(e) => handleTokenContextMenu(t.id, e)}
                                     />
@@ -610,8 +612,11 @@ function Editor() {
                 <div
                     style={{
                         position: "fixed",
-                        left: ctxMenu.x,
-                        top: ctxMenu.y,
+                        // sin salirse por abajo ni por la derecha, aunque haya muchas imágenes
+                        left: Math.min(ctxMenu.x, window.innerWidth - 240),
+                        top: Math.max(8, Math.min(ctxMenu.y, window.innerHeight - 620)),
+                        maxHeight: "calc(100vh - 16px)",
+                        overflowY: "auto",
                         zIndex: 400,
                         background: "var(--parchment)",
                         border: "1px solid var(--parchment-shadow)",
@@ -622,6 +627,7 @@ function Editor() {
                     onPointerDown={e => e.stopPropagation()}
                 >
                     <TokenContextMenu
+                        packTokens={assetPack.tokens}
                         token={ctxToken}
                         onUpdate={updateToken}
                         onDelete={() => deleteToken(ctxMenu.tokenId)}
@@ -656,10 +662,11 @@ function Editor() {
 
 // ─── Palette ──────────────────────────────────────────────────────────────────
 
-function Palette({ activeTab, setActiveTab, selectedTile, setSelectedTile, decorPanel }) {
+function Palette({ activeTab, setActiveTab, selectedTile, setSelectedTile, decorPanel, packTiles = [] }) {
+    const imported = (category) => packTiles.filter(t => t.category === category);
     const tiles =
-        activeTab === "terrain"   ? TERRAIN_TILES :
-        activeTab === "furniture" ? [...WALL_TILES, ...FURNITURE_TILES] :
+        activeTab === "terrain"   ? [...TERRAIN_TILES, ...imported("terrain")] :
+        activeTab === "furniture" ? [...WALL_TILES, ...imported("wall"), ...FURNITURE_TILES] :
         [];
 
     return (
@@ -801,7 +808,7 @@ function TokenShape({ token, tokenImg, onDragEnd, onContextMenu }) {
 
 // ─── Token context menu ───────────────────────────────────────────────────────
 
-function TokenContextMenu({ token, onUpdate, onDelete, onClose, onViewLinked }) {
+function TokenContextMenu({ token, onUpdate, onDelete, onClose, onViewLinked, packTokens = [] }) {
     const [name,    setName]    = useState(token.name  ?? "");
     const [kind,    setKind]    = useState(token.kind  ?? "npc");
     const [color,   setColor]   = useState(token.color ?? "#6b4226");
@@ -1029,7 +1036,7 @@ function TokenContextMenu({ token, onUpdate, onDelete, onClose, onViewLinked }) 
                             fontSize: 14, color: "#fff", fontWeight: 700
                         }}
                     >×</div>
-                    {TOKEN_IMAGES.map(ti => (
+                    {[...TOKEN_IMAGES, ...packTokens].map(ti => (
                         <img
                             key={ti.id}
                             src={ti.img}

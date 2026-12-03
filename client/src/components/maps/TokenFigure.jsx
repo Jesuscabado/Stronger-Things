@@ -57,7 +57,8 @@ export default function TokenFigure({ token, tokenImg, size, stroke, strokeWidth
             <Outline shape={look.shape} size={size} fill={look.fill} shadowColor="black" shadowBlur={shadowBlur} shadowOpacity={0.5} />
             {image ? (
                 <Group clipFunc={clip} listening={false}>
-                    <KonvaImage width={size} height={size} image={image} />
+                    <KonvaImage width={size} height={size} image={image}
+                        imageSmoothingEnabled={!image.src?.includes("/assets-privados/")} />
                 </Group>
             ) : (
                 <Shape listening={false} sceneFunc={(ctx) => {

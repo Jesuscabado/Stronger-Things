@@ -73,13 +73,21 @@ Todos los assets de este directorio son **CC0 (dominio público)** — uso libre
 
 No añadas assets con licencia CC BY-NC o similares restrictivas si el proyecto tiene uso comercial.
 
-## Decoración (árboles, tocones…)
+## Packs importados (decoración, escenarios y fichas)
 
-La pestaña **Deco** del editor usa packs importados, que **no se guardan en git** porque muchas licencias no permiten redistribuir los archivos:
+La pestaña **Deco** del editor usa packs importados, que **no se guardan en git** porque muchas licencias no permiten redistribuir los archivos.
+
+Packs gratuitos de Craftpix conocidos (árboles, ruinas, cementerio, mazmorra y capilla), directamente desde los zip descargados (necesita `unzip`):
 
 ```bash
 cd client
+node scripts/import-craftpix.js [carpeta-de-descargas]
+```
+
+Cualquier otra carpeta de PNG sueltos, como decoración:
+
+```bash
 node scripts/import-assets.js <carpeta-con-png> <nombre-del-pack>
 ```
 
-Copia las imágenes a `public/assets-privados/` y genera su `manifest.json`. La escala es 32 px = 1 casilla y el tronco se detecta solo. Los packs llegan al servidor dentro de `dist/`, así que hay que compilar en un equipo que los tenga importados.
+Las imágenes quedan en `public/assets-privados/` junto a su `manifest.json`. La escala es 32 px = 1 casilla. Los packs llegan al servidor dentro de `dist/`, así que hay que compilar en un equipo que los tenga importados.

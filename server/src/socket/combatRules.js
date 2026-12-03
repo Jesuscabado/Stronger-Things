@@ -3,7 +3,7 @@
  * Sin base de datos ni sockets, para poder probarlas aisladas.
  */
 
-import { blockedCells } from "../shared/mapProps.js";
+import { obstacleCells } from "../shared/mapProps.js";
 
 const DEFAULT_SPEED = 30;
 
@@ -117,7 +117,7 @@ export const trackMovement = (combat, map, token, to) => {
     const entry = combat.active ? combat.entries[combat.currentIndex] : null;
     if (!entry || entry.tokenId !== token.id) return null;
 
-    const walled = pathSteps(token, to, map.walls ?? [], map.grid.cols, map.grid.rows, blockedCells(map.props));
+    const walled = pathSteps(token, to, map.walls ?? [], map.grid.cols, map.grid.rows, obstacleCells(map));
     const steps  = walled ?? Math.abs(to.x - token.x) + Math.abs(to.y - token.y);
     entry.movement.used += steps * 5;
 

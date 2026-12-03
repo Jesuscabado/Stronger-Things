@@ -1,10 +1,16 @@
 import { Layer, Rect, Image as KonvaImage } from "react-konva";
+import { footprint } from "../../../../server/src/shared/mapProps.js";
 
 const CELL = 32;
 
+const cellRect = (key, inset) => {
+    const [x, y] = key.split(",").map(Number);
+    return { x: x * CELL + inset, y: y * CELL + inset, width: CELL - inset * 2, height: CELL - inset * 2 };
+};
+
 /**
- * Árboles y demás decoración. Un píxel de la imagen es un píxel del mapa, y el
- * punto de anclaje (el tronco) cae en el centro de su casilla.
+ * Árboles, muebles y demás decoración. Un píxel de la imagen es un píxel del
+ * mapa, y su punto de anclaje cae en el centro de la casilla (x, y).
  */
 export default function PropsLayer({ props = [], assetPack, showCells = false }) {
     // Los de más abajo tapan a los de más arriba
@@ -16,20 +22,21 @@ export default function PropsLayer({ props = [], assetPack, showCells = false })
                 const image = assetPack.images[p.asset];
                 if (!asset || !image) {
                     // Pack sin importar: se marca la casilla para que el obstáculo se vea
-                    return <Rect key={p.id} x={p.x * CELL + 6} y={p.y * CELL + 6} width={CELL - 12} height={CELL - 12}
-                        cornerRadius={10} fill="#2f5a2a" />;
+                    return <Rect key={p.id} {...cellRect(`${p.x},${p.y}`, 6)} cornerRadius={10} fill="#2f5a2a" />;
                 }
+                // al voltear, el eje es el centro del objeto, no el de la casilla
+                const offsetX = p.flip ? 2 * (asset.center ?? asset.anchorX) - asset.anchorX : asset.anchorX;
                 return <KonvaImage key={p.id} image={image}
                     x={p.x * CELL + CELL / 2} y={p.y * CELL + CELL / 2}
                     width={asset.w} height={asset.h}
-                    offsetX={asset.anchorX} offsetY={asset.anchorY}
+                    offsetX={offsetX} offsetY={asset.anchorY}
                     scaleX={p.flip ? -1 : 1}
                     imageSmoothingEnabled={false} />;
             })}
-            {showCells && sorted.map(p => (
-                <Rect key={`c-${p.id}`} x={p.x * CELL + 1} y={p.y * CELL + 1} width={CELL - 2} height={CELL - 2}
+            {showCells && sorted.flatMap(p => footprint(p).map(key => (
+                <Rect key={`${p.id}-${key}`} {...cellRect(key, 1)}
                     stroke={p.blocks ? "#ff6644" : "#ffffff"} strokeWidth={1} dash={[4, 3]} opacity={0.8} />
-            ))}
+            )))}
         </Layer>
     );
 }

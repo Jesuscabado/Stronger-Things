@@ -4,11 +4,11 @@ import { Stage, Layer, Rect, Line, Group, Circle, Text, Image as KonvaImage } fr
 import { useSessionSocket } from "../hooks/useMapSocket.js";
 import PropsLayer from "../components/maps/PropsLayer.jsx";
 import { useAssetPack } from "../hooks/useAssetPack.js";
-import { blockedCells } from "../../../server/src/shared/mapProps.js";
+import { obstacleCells } from "../../../server/src/shared/mapProps.js";
 import TokenFigure from "../components/maps/TokenFigure.jsx";
 import { conditionById } from "../utils/conditions.js";
 import InitiativeTracker from '../components/combat/InitiativeTracker.jsx';
-import { TILE_CATALOG, TILE_BY_ID, TILE_DEFAULT, TOKEN_IMAGES } from "../utils/tileCatalog.js";
+import { TILE_CATALOG, TILE_DEFAULT, TOKEN_IMAGES } from "../utils/tileCatalog.js";
 import { parseSpeedFeet } from "../utils/speed.js";
 import { mapsApi } from "../api/maps.js";
 
@@ -449,7 +449,7 @@ export default function MapViewPage() {
         if (!t) return null;
         const entry = combat?.active ? combat.entries.find(e => e.tokenId === t.id) : null;
         const cells = entry ? Math.max(0, Math.floor((entry.movement.max - entry.movement.used) / 5)) : speedCells(t);
-        const reachable = buildReachable(t.x, t.y, cells, walls, cols, rows, blockedCells(props));
+        const reachable = buildReachable(t.x, t.y, cells, walls, cols, rows, obstacleCells({ props, terrain }));
         const wallBlocked = [...buildRange(t.x, t.y, cells, cols, rows)].filter(k => !reachable.has(k));
         return { token: t, reachable, wallBlocked };
     })();
@@ -559,8 +559,8 @@ export default function MapViewPage() {
                     <Layer listening={false}>
                         {terrain.map((row, r) =>
                             row.map((tileId, c) => {
-                                const tile = TILE_BY_ID[tileId] || TILE_DEFAULT;
-                                const img  = tileImages[tileId];
+                                const tile = assetPack.tileById[tileId] || TILE_DEFAULT;
+                                const img  = tileImages[tileId] || assetPack.images[tileId];
                                 return img ? (
                                     <KonvaImage key={`${r}-${c}`} x={c*CELL} y={r*CELL} width={CELL} height={CELL} image={img} />
                                 ) : (
@@ -597,7 +597,7 @@ export default function MapViewPage() {
                     {/* Tokens */}
                     <Layer>
                         {tokens.map(t => {
-                            const tokenImg    = t.tokenImg ? tokenImages[t.tokenImg] : null;
+                            const tokenImg    = t.tokenImg ? tokenImages[t.tokenImg] || assetPack.images[t.tokenImg] : null;
                             const draggable   = canDragToken(t);
                             const character   = t.character && typeof t.character === "object" ? t.character : null;
                             const activeEntry = combat?.active ? combat.entries[combat.currentIndex] : null;

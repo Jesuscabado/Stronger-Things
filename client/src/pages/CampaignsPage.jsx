@@ -8,7 +8,7 @@ import { mapsApi } from "../api/maps.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { campaignColor, monsterTypeColor } from "../utils/dndColors.js";
 import { RPGBadge } from "../components/rpg/index.js";
-import { blockedCells } from "../../../server/src/shared/mapProps.js";
+import { obstacleCells } from "../../../server/src/shared/mapProps.js";
 
 // ─── Iconos SVG ──────────────────────────────────────────────────────────────
 
@@ -722,8 +722,8 @@ function RoomModal({ campaign, onClose }) {
                     .map(t => (t.character._id || t.character).toString())
             );
 
-            // Primera fila libre: sin fichas ni troncos
-            const busy = blockedCells(map.props);
+            // Primeras casillas libres: sin fichas ni obstáculos
+            const busy = obstacleCells(map);
             map.tokens.forEach(t => busy.add(`${t.x},${t.y}`));
             const free = [];
             for (let y = 0; y < map.grid.rows && free.length < campaign.participants.length; y++) {

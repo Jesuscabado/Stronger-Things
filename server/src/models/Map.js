@@ -47,7 +47,7 @@ const tokenSchema = new mongoose.Schema(
     { _id: false }
 );
 
-// Decoración sobre el suelo (árboles, tocones…). x/y: casilla del tronco
+// Decoración sobre el suelo (árboles, muebles…). x/y: casilla de la base
 const propSchema = new mongoose.Schema(
     {
         id:     { type: String, required: true },
@@ -55,7 +55,9 @@ const propSchema = new mongoose.Schema(
         x:      { type: Number, required: true },
         y:      { type: Number, required: true },
         flip:   { type: Boolean, default: false },
-        blocks: { type: Boolean, default: true }
+        blocks: { type: Boolean, default: true },
+        bw:     { type: Number, default: 1 },               // casillas que ocupa
+        bh:     { type: Number, default: 1 }
     },
     { _id: false }
 );

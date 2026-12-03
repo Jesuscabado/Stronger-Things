@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { blockedCells, fullTerrain, grassTerrain, scatterForest } from "../../src/shared/mapProps.js";
+import { blockedCells, footprint, fullTerrain, grassTerrain, obstacleCells, scatterForest, WALL_TILE_IDS } from "../../src/shared/mapProps.js";
+import { SCENES, generateScene, settleTokens } from "../../src/shared/mapGen.js";
 import { pathSteps, trackMovement } from "../../src/socket/combatRules.js";
 
 const grass = (cols, rows) => Array.from({ length: rows }, () => Array(cols).fill("floor-grass"));
@@ -31,6 +32,76 @@ describe("obstáculos", () => {
         const combat = { active: true, currentIndex: 0, entries: [{ tokenId: "a", name: "Lyra", movement: { used: 0, max: 30 } }] };
         trackMovement(combat, { walls: [], props: [tree], grid: { cols: 3, rows: 2 } }, { id: "a", x: 0, y: 0 }, { x: 2, y: 0 });
         expect(combat.entries[0].movement.used).toBe(20);
+    });
+});
+
+describe("objetos grandes y muros", () => {
+    it("ocupan un rectángulo centrado que crece hacia arriba", () => {
+        expect(footprint({ x: 5, y: 5, bw: 3, bh: 2 })).toEqual(["4,5", "5,5", "6,5", "4,4", "5,4", "6,4"]);
+        expect(footprint({ x: 5, y: 5, bw: 2 })).toEqual(["5,5", "6,5"]);
+    });
+
+    it("los muros pintados también cortan el paso", () => {
+        const cells = obstacleCells({ terrain: [["wall-stone", "floor-wood", "mazmorra/muro"]], props: [{ x: 1, y: 1, blocks: true }] });
+        expect(cells).toEqual(new Set(["1,1", "0,0", "2,0"]));
+    });
+});
+
+describe("escenarios", () => {
+    const make = (group, tag, extra = {}) => ({ id: `p/${tag ?? group}`, group, tag, blocks: true, blockW: 1, blockH: 1, ...extra });
+    const catalog = [
+        make("verde"), make("pantano"), make("restos"), make("plantas", "planta", { blocks: false }),
+        make("ruinas", "ruina:a", { id: "p/ruina-grande", blockW: 3, blockH: 2 }), make("ruinas", "ruina:a"),
+        make("tumbas", "tumba"), make("arboles-muertos", "arbol-muerto"), make("huesos", "huesos"), make("espinos", "espino", { blocks: false }),
+        make("no-muertos", "garra"), make("no-muertos", "altar-oscuro", { blockW: 2 }),
+        make("tesoro", "cofre"), make("tesoro", "oro", { blocks: false }), make("mazmorra", "almacen"), make("mazmorra", "escalera"),
+        make("capilla", "banco", { blockW: 2 }), make("capilla", "altar"), make("capilla", "estatua"), make("capilla", "jarron"), make("capilla", "candelabro")
+    ];
+
+    // Casillas libres alcanzables desde la primera
+    const regions = (terrain, props) => {
+        const blocked = blockedCells(props);
+        const free = new Set();
+        terrain.forEach((row, y) => row.forEach((t, x) => !WALL_TILE_IDS.has(t) && !blocked.has(`${x},${y}`) && free.add(`${x},${y}`)));
+        let count = 0;
+        while (free.size) {
+            const queue = [free.values().next().value];
+            free.delete(queue[0]);
+            while (queue.length) {
+                const [x, y] = queue.pop().split(",").map(Number);
+                for (const k of [`${x + 1},${y}`, `${x - 1},${y}`, `${x},${y + 1}`, `${x},${y - 1}`]) if (free.delete(k)) queue.push(k);
+            }
+            count++;
+        }
+        return count;
+    };
+
+    for (const { id } of SCENES) {
+        it(`${id}: tamaño correcto, sin solapes y, si es interior, sin zonas aisladas`, () => {
+            for (let seed = 1; seed <= 25; seed++) {
+                const [cols, rows] = [[20, 15], [30, 20], [40, 30], [10, 8]][seed % 4];
+                const { terrain, props } = generateScene(id, { assets: catalog, cols, rows, random: seeded(seed * 7919), newId });
+                expect(terrain.length).toBe(rows);
+                expect(terrain.every(r => r.length === cols)).toBe(true);
+                const cells = props.flatMap(footprint);
+                expect(new Set(cells).size).toBe(cells.length);
+                for (const key of cells) {
+                    const [x, y] = key.split(",").map(Number);
+                    expect(x >= 0 && x < cols && y >= 0 && y < rows).toBe(true);
+                }
+                if (id !== "bosque") expect(regions(terrain, props)).toBe(1);
+            }
+        });
+    }
+
+    it("no genera sin assets ni en mapas diminutos", () => {
+        expect(generateScene("mazmorra", { assets: [], cols: 20, rows: 15 })).toBeNull();
+        expect(generateScene("bosque", { assets: catalog, cols: 6, rows: 6 })).toBeNull();
+    });
+
+    it("saca las fichas de los obstáculos sin amontonarlas", () => {
+        const out = settleTokens([{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 2, y: 1 }], new Set(["0,0"]), 3, 2);
+        expect(out).toEqual([{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: 2, y: 1 }]);
     });
 });
 
