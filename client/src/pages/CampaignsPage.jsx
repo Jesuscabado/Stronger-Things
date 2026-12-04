@@ -9,6 +9,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { campaignColor, monsterTypeColor } from "../utils/dndColors.js";
 import { RPGBadge } from "../components/rpg/index.js";
 import { obstacleCells } from "../../../server/src/shared/mapProps.js";
+import { useTheme } from "../context/ThemeContext.jsx";
 
 // ─── Iconos SVG ──────────────────────────────────────────────────────────────
 
@@ -35,6 +36,7 @@ const LOG_KIND_ICON  = { diary: "📖", note: "📝", encounter: "⚔️" };
 const canUseCampaigns = (u) => u?.role === "admin" || (u?.features ?? []).includes("campaigns");
 
 export default function CampaignsPage() {
+    useTheme(); // repinta al cambiar de modo: los colores de campaña dependen de él
     const { user } = useAuth();
     if (!canUseCampaigns(user)) return <CampaignsLocked />;
     if (!user?.isDM) return <PlayerCampaigns />;

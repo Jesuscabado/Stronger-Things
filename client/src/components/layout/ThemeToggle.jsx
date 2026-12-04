@@ -4,7 +4,7 @@ import { TOGGLE } from "./themeToggleArt.js";
 function Pixels({ runs, className }) {
     return (
         <g className={className}>
-            {runs.map((r, i) => <rect key={i} x={r.x} y={r.y} width={r.w} height="1" fill={r.fill} />)}
+            {runs.map((r, i) => <rect key={i} x={r.x} y={r.y} width={r.w} height="1" style={{ fill: r.fill }} />)}
         </g>
     );
 }

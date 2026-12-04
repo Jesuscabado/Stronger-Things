@@ -6,6 +6,7 @@ import { campaignsApi } from "../api/campaigns.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { translateClass } from "../utils/dndLabels.js";
 import { campaignColor } from "../utils/dndColors.js";
+import { useTheme } from "../context/ThemeContext.jsx";
 
 // ─── Iconos ───────────────────────────────────────────────────────────────────
 
@@ -27,6 +28,7 @@ function formatDate(value) {
 // ─── Página principal ─────────────────────────────────────────────────────────
 
 export default function DiaryPage() {
+    useTheme(); // repinta al cambiar de modo: los colores de campaña dependen de él
     const { user } = useAuth();
     const isDM = user?.isDM === true;
 

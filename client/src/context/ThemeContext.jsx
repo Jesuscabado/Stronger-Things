@@ -20,8 +20,10 @@ const getInitialTheme = () => {
 export function ThemeProvider({ children }) {
     const [theme, setTheme] = useState(getInitialTheme);
 
+    // Durante el render, no en un efecto: campaignColor() lo lee al pintar
+    document.documentElement.setAttribute("data-theme", theme);
+
     useEffect(() => {
-        document.documentElement.setAttribute("data-theme", theme);
         localStorage.setItem(STORAGE_KEY, theme);
     }, [theme]);
 

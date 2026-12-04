@@ -1,6 +1,8 @@
 /**
  * Dibujo del interruptor de modo, píxel a píxel. Cada capa es una lista de
  * tramos horizontales { x, y, w, fill } sobre una rejilla de 36 × 17.
+ * Cada color es una variable CSS (--tt-n-* de noche, --tt-d-* de día) para que
+ * cada estilo visual ponga su paleta; el valor por defecto es el original.
  */
 const WIDTH = 36;
 const HEIGHT = 17;
@@ -89,24 +91,24 @@ export const TOGGLE = {
     height: HEIGHT,
     night: {
         track: [
-            ...track({ outline: "#050b24", ring: "#3f6fe0", edge: "#1b2a58", inner: "#1b2a58" }),
+            ...track({ outline: "var(--tt-n-outline, #050b24)", ring: "var(--tt-n-ring, #3f6fe0)", edge: "var(--tt-n-inner, #1b2a58)", inner: "var(--tt-n-inner, #1b2a58)" }),
             // sol apagado, al otro lado
-            ...stamp(SUN, { R: "#7f9be8", C: "#7f9be8" }, 22, 3)
+            ...stamp(SUN, { R: "var(--tt-n-off, #7f9be8)", C: "var(--tt-n-off, #7f9be8)" }, 22, 3)
         ],
-        stars: points([[19, 4], [18, 11], [20, 13]], "#e8f0ff"),
-        knob: knob({ outline: "#050b24", face: "#4766bd", shade: "#35509c", shine: "#cfe0ff" }),
+        stars: points([[19, 4], [18, 11], [20, 13]], "var(--tt-n-star, #e8f0ff)"),
+        knob: knob({ outline: "var(--tt-n-outline, #050b24)", face: "var(--tt-n-knob, #4766bd)", shade: "var(--tt-n-knob-shade, #35509c)", shine: "var(--tt-n-knob-shine, #cfe0ff)" }),
         // la luna pesa hacia la izquierda: 1 px más centrada
-        icon: stamp(MOON, { o: "#050b24", C: "#fff7e0" }, ICON.x + 1, ICON.y)
+        icon: stamp(MOON, { o: "var(--tt-n-outline, #050b24)", C: "var(--tt-n-icon, #fff7e0)" }, ICON.x + 1, ICON.y)
     },
     day: {
         track: [
-            ...track({ outline: "#23060a", ring: "#ffd34a", edge: "#f79e0c", inner: "#fdf0cd" }),
+            ...track({ outline: "var(--tt-d-outline, #23060a)", ring: "var(--tt-d-ring, #ffd34a)", edge: "var(--tt-d-edge, #f79e0c)", inner: "var(--tt-d-inner, #fdf0cd)" }),
             // luna apagada, al otro lado
-            ...stamp(MOON, { o: "#e9b949", C: "#ffe9a0" }, 3, 3)
+            ...stamp(MOON, { o: "var(--tt-d-off-line, #e9b949)", C: "var(--tt-d-off, #ffe9a0)" }, 3, 3)
         ],
-        stars: points([[17, 4], [16, 12]], "#f79e0c"),
-        knob: knob({ outline: "#23060a", face: "#fdb013", shade: "#e07d06", shine: "#ffe45c" }),
-        rays: stamp(SUN, { R: "#fff6dc" }, ICON.x, ICON.y),
-        icon: stamp(SUN, { C: "#fff6dc", d: "#ef9404" }, ICON.x, ICON.y)
+        stars: points([[17, 4], [16, 12]], "var(--tt-d-star, #f79e0c)"),
+        knob: knob({ outline: "var(--tt-d-outline, #23060a)", face: "var(--tt-d-knob, #fdb013)", shade: "var(--tt-d-knob-shade, #e07d06)", shine: "var(--tt-d-knob-shine, #ffe45c)" }),
+        rays: stamp(SUN, { R: "var(--tt-d-ray, #fff6dc)" }, ICON.x, ICON.y),
+        icon: stamp(SUN, { C: "var(--tt-d-icon, #fff6dc)", d: "var(--tt-d-core, #ef9404)" }, ICON.x, ICON.y)
     }
 };
