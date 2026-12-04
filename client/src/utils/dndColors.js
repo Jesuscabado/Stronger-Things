@@ -12,10 +12,10 @@ export const CAMPAIGN_PALETTE = [
     { color: "#8b5a2b", bg: "rgba(139,90,43,0.10)"   },
 ];
 
-// Los mismos tonos aclarados (sobre el azul oscuro de PSone) u oscurecidos (sobre su gris claro)
+// Los mismos tonos aclarados, para leerlos sobre PSone: azul oscuro, o gris en modo claro (más pálidos)
 const PSONE_COLORS = {
     dark:  ["#ff8a80", "#9db8ff", "#5fe3e3", "#e0a0f5", "#ffb04d", "#7ee08f", "#c0b3ff", "#e0b080"],
-    light: ["#9c1f18", "#1d3fb0", "#0b6666", "#6f2590", "#854a00", "#1d6129", "#453784", "#6b421c"]
+    light: ["#ffd9d5", "#dbe6ff", "#bdfcfc", "#f4d9ff", "#ffe0b0", "#cdf9d5", "#e5deff", "#f6e0c6"]
 };
 
 export function campaignColor(index) {

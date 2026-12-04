@@ -166,7 +166,7 @@ html[data-estilo="taberna"] {
     --tt-d-glow: rgba(208,154,53,.5);
 }
 
-/* PSone: ventana azul de menú / consola gris */
+/* PSone: ventana azul de menú / ventana gris */
 html:root[data-estilo="psone"] {
     --tt-n-outline: #000000;
     --tt-n-ring: #c6c6c6;
@@ -178,18 +178,18 @@ html:root[data-estilo="psone"] {
     --tt-n-knob-shine: #9db8ff;
     --tt-n-icon: #ffffff;
     --tt-n-glow: rgba(73,167,198,.6);
-    --tt-d-outline: #0b1040;
-    --tt-d-ring: #ffffff;
-    --tt-d-edge: #8a8fa8;
-    --tt-d-inner: #c9cad6;
-    --tt-d-off-line: #8a8fa8;
-    --tt-d-off: #b0b3c6;
-    --tt-d-star: #0d2289;
-    --tt-d-knob: #2c56b8;
-    --tt-d-knob-shade: #0d2289;
-    --tt-d-knob-shine: #9db8ff;
-    --tt-d-ray: #f4f251;
-    --tt-d-icon: #f4f251;
+    --tt-d-outline: #25262b;
+    --tt-d-ring: #f2f2f4;
+    --tt-d-edge: #898b90;
+    --tt-d-inner: #75777e;
+    --tt-d-off-line: #a4a6ad;
+    --tt-d-off: #c9cbd1;
+    --tt-d-star: #8dfbfd;
+    --tt-d-knob: #55575e;
+    --tt-d-knob-shade: #404147;
+    --tt-d-knob-shine: #d8dae0;
+    --tt-d-ray: #fff09a;
+    --tt-d-icon: #fff09a;
     --tt-d-core: #e07d06;
-    --tt-d-glow: rgba(13,34,137,.4);
+    --tt-d-glow: rgba(242,242,244,.45);
 }
