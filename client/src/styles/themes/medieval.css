@@ -354,22 +354,26 @@ html:root[data-estilo="psone"] .scroll-card::before {
 }
 html:root[data-estilo="psone"] .scroll-card::after { display: none; }
 
-/* Botones: degradado horizontal que se desvanece en los bordes */
+/* Botones: ventanita con marco blanco y esquinas redondeadas (como el modo claro) */
 html:root[data-estilo="psone"] .btn {
-    color: #fff; background: linear-gradient(90deg, transparent, #565a70 18%, #565a70 82%, transparent);
-    box-shadow: none;
-    border: 0; border-top: 3px solid; border-bottom: 3px solid;
-    border-image: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent) 1;
-    text-shadow: 1px 1px #000; text-transform: uppercase; letter-spacing: .1em; font-size: 1rem;
-    padding-inline: 2rem;
+    color: #fff; background: linear-gradient(#4c5277, #2b2f4f);
+    border: 2px solid #f2f2f4; border-image: none; border-radius: 5px;
+    box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #1a1d36, 0 3px 0 1px rgba(0, 0, 0, .5);
+    text-shadow: 2px 2px #000; text-transform: uppercase; letter-spacing: .1em; font-size: 1rem;
+    padding-inline: 1.2rem;
 }
-html:root[data-estilo="psone"] .btn:hover { filter: none; box-shadow: none; background: linear-gradient(90deg, transparent, #6d728f 18%, #6d728f 82%, transparent); }
-html:root[data-estilo="psone"] .btn-primary { background: linear-gradient(90deg, transparent, #22657c 18%, #22657c 82%, transparent); color: #fff; }
-html:root[data-estilo="psone"] .btn-primary:hover { background: linear-gradient(90deg, transparent, #2c7f9b 18%, #2c7f9b 82%, transparent); }
-html:root[data-estilo="psone"] .btn-gold:hover { background: linear-gradient(90deg, transparent, #b86a14 18%, #b86a14 82%, transparent); }
-html:root[data-estilo="psone"] .btn-gold { background: linear-gradient(90deg, transparent, #99540c 18%, #99540c 82%, transparent); color: #fff; }
-html:root[data-estilo="psone"] .btn-danger { background: linear-gradient(90deg, transparent, #9c2720 18%, #9c2720 82%, transparent); }
-html:root[data-estilo="psone"] .app-header .btn { border-color: transparent; }
+html:root[data-estilo="psone"] .btn:hover { filter: none; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #1a1d36, 0 3px 0 1px rgba(0, 0, 0, .5); background: linear-gradient(#5d6490, #363b62); }
+html:root[data-estilo="psone"] .btn-primary { background: linear-gradient(#2c7f9b, #1a5266); color: #fff; }
+html:root[data-estilo="psone"] .btn-primary:hover { background: linear-gradient(#3893b2, #216378); }
+html:root[data-estilo="psone"] .btn-gold { background: linear-gradient(#b86a14, #7d4308); color: #fff; }
+html:root[data-estilo="psone"] .btn-gold:hover { background: linear-gradient(#cc7b1f, #8f4f0d); }
+html:root[data-estilo="psone"] .btn-danger { background: linear-gradient(#b8352c, #7a1f1a); }
+html:root[data-estilo="psone"] .btn-danger:hover { background: linear-gradient(#cc4238, #8c2620); }
+/* "Salir" igual que el resto: el tema oscuro general lo dejaba transparente */
+html:root[data-estilo="psone"] .app-header .btn,
+html:root[data-estilo="psone"] .app-header .btn:hover { color: #fff; border-color: #f2f2f4; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #1a1d36, 0 3px 0 1px rgba(0, 0, 0, .5); }
+html:root[data-estilo="psone"] .app-header .btn { background: linear-gradient(#4c5277, #2b2f4f); }
+html:root[data-estilo="psone"] .app-header .btn:hover { background: linear-gradient(#5d6490, #363b62); }
 
 /* Campos: sin caja, subrayado punteado */
 html:root[data-estilo="psone"] input,
@@ -485,8 +489,9 @@ html:root[data-estilo="psone"][data-theme="light"] .tab-btn--active::before {
 }
 html:root[data-estilo="psone"][data-theme="light"] .scroll-card { background-image: linear-gradient(#898b90, #6c6e75); border: 1px solid #55565c; box-shadow: 0 3px 0 1px rgba(0, 0, 0, .35); }
 html:root[data-estilo="psone"][data-theme="light"] .scroll-card::before { border-color: #f2f2f4; }
-html:root[data-estilo="psone"][data-theme="light"] .btn { background: linear-gradient(#7e8087, #5a5c63); border: 2px solid #f2f2f4; box-shadow: 0 0 0 1px #55565c, inset 0 0 0 1px #5e6067, 0 3px 0 1px rgba(0, 0, 0, .35); border-image: none; border-radius: 5px; padding-inline: 1.2rem; text-shadow: 2px 2px #25262b; }
-html:root[data-estilo="psone"][data-theme="light"] .btn:hover { background: linear-gradient(#92949b, #6a6c73); }
+/* Mismos marcos que el modo oscuro, con los grises de FF7 */
+html:root[data-estilo="psone"][data-theme="light"] .btn { background: linear-gradient(#7e8087, #5a5c63); box-shadow: 0 0 0 1px #55565c, inset 0 0 0 1px #5e6067, 0 3px 0 1px rgba(0, 0, 0, .35); text-shadow: 2px 2px #25262b; }
+html:root[data-estilo="psone"][data-theme="light"] .btn:hover { background: linear-gradient(#92949b, #6a6c73); box-shadow: 0 0 0 1px #55565c, inset 0 0 0 1px #5e6067, 0 3px 0 1px rgba(0, 0, 0, .35); }
 html:root[data-estilo="psone"][data-theme="light"] .btn-primary { background: linear-gradient(#5b7fa6, #3d587a); }
 html:root[data-estilo="psone"][data-theme="light"] .btn-primary:hover { background: linear-gradient(#6d93bc, #486891); }
 html:root[data-estilo="psone"][data-theme="light"] .btn-gold { background: linear-gradient(#a98348, #7d5c28); }
