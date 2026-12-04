@@ -20,7 +20,7 @@
 .coin-purse__coin label {
     display: block;
     margin-bottom: 0.4rem;
-    font-family: "Cinzel", serif;
+    font-family: var(--font-label);
     font-weight: 700;
 }
 

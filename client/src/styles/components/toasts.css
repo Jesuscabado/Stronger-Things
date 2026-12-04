@@ -86,8 +86,8 @@
 }
 
 .toast__title {
-    font-family: "Cinzel", serif;
-    font-size: 0.85rem;
+    font-family: var(--font-label);
+    font-size: max(0.85rem, var(--fs-min));
     font-weight: bold;
     color: var(--ink, #3d2817);
     margin-bottom: 0.2rem;

@@ -96,7 +96,7 @@ export default function SpellsSection({ character, onUpdate, onAddSpell, onUpdat
                         />
                     </div>
                 </div>
-                <p style={{ fontSize: "0.8rem", color: "var(--ink-faded)", marginTop: "1rem", marginBottom: 0 }}>
+                <p style={{ fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)", marginTop: "1rem", marginBottom: 0 }}>
                     💡 Fórmulas estándar D&D 5e: <strong>CD = 8 + bonus competencia + mod aptitud</strong>;
                     <strong> Ataque = bonus competencia + mod aptitud</strong>.
                 </p>
@@ -392,10 +392,10 @@ function SpellSelectorModal({ character, existingSpellIds, onClose, onAdd }) {
                                 >
                                     <div style={{ flex: 1 }}>
                                         <strong>{s.name}</strong>{" "}
-                                        <span style={{ fontSize: "0.85rem", color: "var(--ink-faded)" }}>
+                                        <span style={{ fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                                             (Nv {s.level} • {s.school})
                                         </span>
-                                        <div style={{ fontSize: "0.8rem", color: "var(--ink-faded)", marginTop: "0.2rem" }}>
+                                        <div style={{ fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)", marginTop: "0.2rem" }}>
                                             {s.castingTime} • {s.range} • {s.duration}
                                         </div>
                                     </div>
@@ -411,7 +411,7 @@ function SpellSelectorModal({ character, existingSpellIds, onClose, onAdd }) {
                     )}
                 </div>
 
-                <div style={{ marginTop: "0.8rem", fontSize: "0.8rem", color: "var(--ink-faded)", textAlign: "right" }}>
+                <div style={{ marginTop: "0.8rem", fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)", textAlign: "right" }}>
                     Mostrando {spells.length} conjuros
                 </div>
             </div>

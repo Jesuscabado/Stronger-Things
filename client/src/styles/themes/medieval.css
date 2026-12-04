@@ -37,6 +37,7 @@ html[data-estilo] h1 { text-wrap: balance; }
 html[data-estilo="manuscrito"] {
     --font-display: "UnifrakturCook", "Cinzel", serif;
     --font-body: "IM Fell English", "EB Garamond", serif;
+    --fs-min: 0.85rem; /* IM Fell English es pequeña para su cuerpo */
     --parchment: #f2e8cf;
     --parchment-dark: #ebdfc0;
     --parchment-shadow: #c8b27d;
@@ -310,6 +311,10 @@ html:root[data-estilo="psone"][data-theme="dark"] {
     --shadow-dark: rgba(0, 0, 0, .85);
     --tab-active: #22657c;
     --font-pixel: "VT323 PSone", "Courier New", monospace;
+    /* Cinzel en versalitas y pequeña se lee mal sobre el azul: etiquetas en VT323,
+       que además necesita más cuerpo para leerse igual que las demás */
+    --font-label: "VT323 PSone", "Courier New", monospace;
+    --fs-min: 0.9rem;
 }
 html:root[data-estilo="psone"] body {
     background: #000;

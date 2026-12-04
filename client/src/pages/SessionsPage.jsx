@@ -225,21 +225,21 @@ function SessionCard({ session, isSelected, onClick, onEdit, onDelete }) {
                 <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
                         <strong style={{ fontSize: "1rem" }}>{session.name}</strong>
-                        <span style={{ fontSize: "0.75rem", color: STATUS_COLOR[session.status] }}>
+                        <span style={{ fontSize: "max(0.75rem, var(--fs-min))", color: STATUS_COLOR[session.status] }}>
                             ● {STATUS_LABEL[session.status]}
                         </span>
                     </div>
                     {session.date && (
-                        <p style={{ margin: "0.15rem 0 0", fontSize: "0.8rem", color: "var(--ink-faded)" }}>
+                        <p style={{ margin: "0.15rem 0 0", fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                             {new Date(session.date).toLocaleDateString("es-ES")}
                         </p>
                     )}
                     {session.description && (
-                        <p style={{ margin: "0.4rem 0 0", fontSize: "0.85rem", color: "var(--ink-faded)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        <p style={{ margin: "0.4rem 0 0", fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                             {session.description}
                         </p>
                     )}
-                    <p style={{ margin: "0.3rem 0 0", fontSize: "0.8rem", color: "var(--ink-faded)" }}>
+                    <p style={{ margin: "0.3rem 0 0", fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                         {session.participants?.length || 0} participante{session.participants?.length !== 1 ? "s" : ""}
                     </p>
                 </div>
@@ -378,11 +378,11 @@ function SessionDetail({ session, onClose, onParticipantChange, onError }) {
             </div>
 
             <div style={{ display: "flex", gap: "0.75rem", marginBottom: "1rem", flexWrap: "wrap" }}>
-                <span style={{ fontSize: "0.8rem", color: STATUS_COLOR[session.status] }}>
+                <span style={{ fontSize: "max(0.8rem, var(--fs-min))", color: STATUS_COLOR[session.status] }}>
                     ● {STATUS_LABEL[session.status]}
                 </span>
                 {session.date && (
-                    <span style={{ fontSize: "0.8rem", color: "var(--ink-faded)" }}>
+                    <span style={{ fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                         {new Date(session.date).toLocaleDateString("es-ES")}
                     </span>
                 )}
@@ -396,7 +396,7 @@ function SessionDetail({ session, onClose, onParticipantChange, onError }) {
 
             {session.notes && (
                 <div style={{ background: "rgba(0,0,0,0.05)", borderLeft: "3px solid var(--gold)", padding: "0.75rem 1rem", marginBottom: "1.25rem", borderRadius: "0 4px 4px 0" }}>
-                    <strong style={{ fontSize: "0.8rem", color: "var(--ink-faded)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Notas del DM</strong>
+                    <strong style={{ fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Notas del DM</strong>
                     <p style={{ margin: "0.3rem 0 0", fontSize: "0.9rem", whiteSpace: "pre-wrap" }}>{session.notes}</p>
                 </div>
             )}
@@ -417,12 +417,12 @@ function SessionDetail({ session, onClose, onParticipantChange, onError }) {
                                         {char?.name || p.characterName}
                                     </strong>
                                     {char && (
-                                        <span style={{ fontSize: "0.8rem", color: "var(--ink-faded)", marginLeft: "0.5rem" }}>
+                                        <span style={{ fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)", marginLeft: "0.5rem" }}>
                                             {char.charClass} nv.{char.level}
                                         </span>
                                     )}
                                     {char?.user?.username && (
-                                        <span style={{ fontSize: "0.75rem", color: "var(--ink-faded)", marginLeft: "0.4rem" }}>
+                                        <span style={{ fontSize: "max(0.75rem, var(--fs-min))", color: "var(--ink-faded)", marginLeft: "0.4rem" }}>
                                             — {char.user.username}
                                         </span>
                                     )}
@@ -452,7 +452,7 @@ function SessionDetail({ session, onClose, onParticipantChange, onError }) {
                     style={{ width: "100%" }}
                 />
 
-                {searching && <p style={{ fontSize: "0.8rem", color: "var(--ink-faded)", marginTop: "0.4rem" }}>Buscando…</p>}
+                {searching && <p style={{ fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)", marginTop: "0.4rem" }}>Buscando…</p>}
 
                 {searchResults.length > 0 && (
                     <ul style={{ listStyle: "none", padding: 0, margin: "0.5rem 0 0", border: "1px solid var(--parchment-shadow)", borderRadius: "4px", overflow: "hidden" }}>
@@ -472,11 +472,11 @@ function SessionDetail({ session, onClose, onParticipantChange, onError }) {
                                 >
                                     <div>
                                         <strong style={{ fontSize: "0.9rem" }}>{char.name}</strong>
-                                        <span style={{ fontSize: "0.8rem", color: "var(--ink-faded)", marginLeft: "0.5rem" }}>
+                                        <span style={{ fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)", marginLeft: "0.5rem" }}>
                                             {char.charClass} nv.{char.level}
                                         </span>
                                         {char.user?.username && (
-                                            <span style={{ fontSize: "0.75rem", color: "var(--ink-faded)", marginLeft: "0.4rem" }}>
+                                            <span style={{ fontSize: "max(0.75rem, var(--fs-min))", color: "var(--ink-faded)", marginLeft: "0.4rem" }}>
                                                 — {char.user.username}
                                             </span>
                                         )}
@@ -495,7 +495,7 @@ function SessionDetail({ session, onClose, onParticipantChange, onError }) {
                 )}
 
                 {searchQuery.trim().length >= 2 && !searching && searchResults.length === 0 && (
-                    <p style={{ fontSize: "0.8rem", color: "var(--ink-faded)", marginTop: "0.4rem" }}>
+                    <p style={{ fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)", marginTop: "0.4rem" }}>
                         No se encontraron personajes con ese nombre.
                     </p>
                 )}
@@ -582,7 +582,7 @@ function MapSection({ session, onMapChange, onError, navigate }) {
                     <p style={{ margin: "0.3rem 0 0.6rem", fontWeight: 600, fontSize: "0.9rem" }}>
                         {assignedMap?.name ?? "Mapa vinculado"}
                         {assignedMap?.grid && (
-                            <span style={{ fontWeight: 400, color: "var(--ink-faded)", fontSize: "0.8rem", marginLeft: "0.5rem" }}>
+                            <span style={{ fontWeight: 400, color: "var(--ink-faded)", fontSize: "max(0.8rem, var(--fs-min))", marginLeft: "0.5rem" }}>
                                 {assignedMap.grid.cols}×{assignedMap.grid.rows}
                             </span>
                         )}
@@ -608,7 +608,7 @@ function MapSection({ session, onMapChange, onError, navigate }) {
                 /* ── No map ── */
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
                     {loadingMaps ? (
-                        <p style={{ fontSize: "0.85rem", color: "var(--ink-faded)", margin: 0 }}>
+                        <p style={{ fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)", margin: 0 }}>
                             Cargando mapas…
                         </p>
                     ) : maps && maps.length > 0 ? (
@@ -634,7 +634,7 @@ function MapSection({ session, onMapChange, onError, navigate }) {
                             </button>
                         </div>
                     ) : maps !== null ? (
-                        <p style={{ fontSize: "0.85rem", color: "var(--ink-faded)", margin: 0 }}>
+                        <p style={{ fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)", margin: 0 }}>
                             No tienes mapas creados aún.
                         </p>
                     ) : null}

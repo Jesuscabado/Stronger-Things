@@ -114,7 +114,7 @@ export default function StatsSection({ character, onUpdate }) {
             {/* Salvaciones */}
             <div className="scroll-card">
                 <h2>Tiradas de salvación</h2>
-                <p style={{ fontSize: "0.85rem", color: "var(--ink-faded)", marginTop: "-0.5rem", marginBottom: "1rem" }}>
+                <p style={{ fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)", marginTop: "-0.5rem", marginBottom: "1rem" }}>
                     Marca las que tu clase te otorga competencia.
                 </p>
                 <div className="dnd-list">
@@ -139,7 +139,7 @@ export default function StatsSection({ character, onUpdate }) {
             {/* Habilidades */}
             <div className="scroll-card">
                 <h2>Habilidades</h2>
-                <p style={{ fontSize: "0.85rem", color: "var(--ink-faded)", marginTop: "-0.5rem", marginBottom: "1rem" }}>
+                <p style={{ fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)", marginTop: "-0.5rem", marginBottom: "1rem" }}>
                     Las marcadas reciben tu bonificador por competencia (+{pb}).
                 </p>
                 <div className="dnd-list dnd-list--two-col">
@@ -166,7 +166,7 @@ export default function StatsSection({ character, onUpdate }) {
             {/* Idiomas */}
             <div className="scroll-card">
                 <h2>🗣 Idiomas</h2>
-                <p style={{ fontSize: "0.85rem", color: "var(--ink-faded)", marginTop: "-0.5rem", marginBottom: "1rem" }}>
+                <p style={{ fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)", marginTop: "-0.5rem", marginBottom: "1rem" }}>
                     Idiomas que tu personaje puede hablar y leer. Escribe y pulsa Enter, o selecciona del autocompletado.
                 </p>
                 <ChipList
@@ -181,7 +181,7 @@ export default function StatsSection({ character, onUpdate }) {
             {/* Otras competencias */}
             <div className="scroll-card">
                 <h2>🛡 Otras competencias</h2>
-                <p style={{ fontSize: "0.85rem", color: "var(--ink-faded)", marginTop: "-0.5rem", marginBottom: "1rem" }}>
+                <p style={{ fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)", marginTop: "-0.5rem", marginBottom: "1rem" }}>
                     Competencia con armaduras, tipos de armas, herramientas, vehículos o instrumentos.
                 </p>
                 <ChipList
@@ -222,22 +222,22 @@ function ProficiencyBonusBox({ value, overridden, characterLevel, onSetOverride 
         <div style={{ textAlign: "center", position: "relative", minWidth: "180px" }}>
             <div style={{
                 fontSize: "2rem",
-                fontFamily: "Cinzel",
+                fontFamily: "var(--font-label)",
                 color: overridden ? "var(--blood, #8b1a1a)" : "var(--gold)"
             }}>
                 +{value}
             </div>
             <div style={{
-                fontSize: "0.75rem",
+                fontSize: "max(0.75rem, var(--fs-min))",
                 color: "var(--ink-faded)",
                 textTransform: "uppercase",
-                fontFamily: "Cinzel"
+                fontFamily: "var(--font-label)"
             }}>
                 Bonificador<br />por competencia
             </div>
             {overridden && (
                 <div style={{
-                    fontSize: "0.7rem",
+                    fontSize: "max(0.7rem, var(--fs-min))",
                     color: "var(--blood, #8b1a1a)",
                     marginTop: "0.2rem",
                     fontStyle: "italic"
@@ -248,7 +248,7 @@ function ProficiencyBonusBox({ value, overridden, characterLevel, onSetOverride 
             <button
                 className="btn btn-small"
                 onClick={() => setEditing(!editing)}
-                style={{ marginTop: "0.4rem", fontSize: "0.7rem", padding: "0.2rem 0.5rem" }}
+                style={{ marginTop: "0.4rem", fontSize: "max(0.7rem, var(--fs-min))", padding: "0.2rem 0.5rem" }}
                 title="Editar manualmente"
             >
                 ⚙ Ajustar
@@ -256,10 +256,10 @@ function ProficiencyBonusBox({ value, overridden, characterLevel, onSetOverride 
 
             {editing && (
                 <div className="override-popover">
-                    <div style={{ fontSize: "0.85rem", marginBottom: "0.5rem", color: "var(--ink-faded)" }}>
+                    <div style={{ fontSize: "max(0.85rem, var(--fs-min))", marginBottom: "0.5rem", color: "var(--ink-faded)" }}>
                         Valor automático: <strong>+{autoValue}</strong> (nivel {characterLevel})
                     </div>
-                    <label style={{ display: "block", fontSize: "0.8rem", marginBottom: "0.3rem" }}>
+                    <label style={{ display: "block", fontSize: "max(0.8rem, var(--fs-min))", marginBottom: "0.3rem" }}>
                         Sobrescribir con:
                     </label>
                     <input
@@ -322,22 +322,22 @@ function PassivePerceptionBox({ value, overridden, bonus, onSetOverride, onSetBo
         <div style={{ textAlign: "center", position: "relative", minWidth: "180px" }}>
             <div style={{
                 fontSize: "2rem",
-                fontFamily: "Cinzel",
+                fontFamily: "var(--font-label)",
                 color: overridden ? "var(--blood, #8b1a1a)" : "var(--gold)"
             }}>
                 {value}
             </div>
             <div style={{
-                fontSize: "0.75rem",
+                fontSize: "max(0.75rem, var(--fs-min))",
                 color: "var(--ink-faded)",
                 textTransform: "uppercase",
-                fontFamily: "Cinzel"
+                fontFamily: "var(--font-label)"
             }}>
                 Percepción<br />pasiva
             </div>
             {overridden && (
                 <div style={{
-                    fontSize: "0.7rem",
+                    fontSize: "max(0.7rem, var(--fs-min))",
                     color: "var(--blood, #8b1a1a)",
                     marginTop: "0.2rem",
                     fontStyle: "italic"
@@ -347,7 +347,7 @@ function PassivePerceptionBox({ value, overridden, bonus, onSetOverride, onSetBo
             )}
             {!overridden && bonus !== 0 && (
                 <div style={{
-                    fontSize: "0.7rem",
+                    fontSize: "max(0.7rem, var(--fs-min))",
                     color: "var(--gold)",
                     marginTop: "0.2rem",
                     fontStyle: "italic"
@@ -358,7 +358,7 @@ function PassivePerceptionBox({ value, overridden, bonus, onSetOverride, onSetBo
             <button
                 className="btn btn-small"
                 onClick={() => setEditing(!editing)}
-                style={{ marginTop: "0.4rem", fontSize: "0.7rem", padding: "0.2rem 0.5rem" }}
+                style={{ marginTop: "0.4rem", fontSize: "max(0.7rem, var(--fs-min))", padding: "0.2rem 0.5rem" }}
                 title="Editar manualmente"
             >
                 ⚙ Ajustar
@@ -368,9 +368,9 @@ function PassivePerceptionBox({ value, overridden, bonus, onSetOverride, onSetBo
                 <div className="override-popover" style={{ minWidth: "260px" }}>
                     {!overridden && (
                         <>
-                            <div style={{ fontSize: "0.8rem", marginBottom: "0.5rem", textAlign: "left" }}>
+                            <div style={{ fontSize: "max(0.8rem, var(--fs-min))", marginBottom: "0.5rem", textAlign: "left" }}>
                                 <strong>Bonus extra</strong>
-                                <div style={{ fontSize: "0.7rem", color: "var(--ink-faded)", fontWeight: "normal" }}>
+                                <div style={{ fontSize: "max(0.7rem, var(--fs-min))", color: "var(--ink-faded)", fontWeight: "normal" }}>
                                     Se suma al cálculo automático. Ej: +5 por la dote "Observador atento".
                                 </div>
                             </div>
@@ -392,9 +392,9 @@ function PassivePerceptionBox({ value, overridden, bonus, onSetOverride, onSetBo
                         </>
                     )}
 
-                    <div style={{ fontSize: "0.8rem", marginBottom: "0.5rem", textAlign: "left" }}>
+                    <div style={{ fontSize: "max(0.8rem, var(--fs-min))", marginBottom: "0.5rem", textAlign: "left" }}>
                         <strong>Override total</strong>
-                        <div style={{ fontSize: "0.7rem", color: "var(--ink-faded)", fontWeight: "normal" }}>
+                        <div style={{ fontSize: "max(0.7rem, var(--fs-min))", color: "var(--ink-faded)", fontWeight: "normal" }}>
                             Sobrescribe el cálculo entero. Úsalo solo si quieres un valor fijo.
                         </div>
                     </div>

@@ -144,7 +144,7 @@ export default function ImportSheetModal({ characters, onClose }) {
                             </div>
                         )}
                         {preview.ignoredFields.length > 0 && (
-                            <p style={{ fontSize: "0.85rem", color: "var(--ink-faded)" }}>
+                            <p style={{ fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                                 Campos desconocidos ignorados: {preview.ignoredFields.join(", ")}
                             </p>
                         )}
@@ -176,7 +176,7 @@ export default function ImportSheetModal({ characters, onClose }) {
                                         Se eliminarán de «{preview.target.name}»: {removed.join(", ")}.
                                     </p>
                                 )}
-                                <p style={{ fontSize: "0.85rem", color: "var(--ink-faded)", marginBottom: 0 }}>
+                                <p style={{ fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)", marginBottom: 0 }}>
                                     Solo se cambian los datos que trae la hoja. Se conservan avatar, diario y las notas y la durabilidad de los objetos que sigan en la hoja.
                                 </p>
                             </div>
@@ -203,7 +203,7 @@ export default function ImportSheetModal({ characters, onClose }) {
 function Row({ label, value }) {
     return (
         <div style={{ marginBottom: "0.4rem" }}>
-            <div style={{ fontSize: "0.75rem", color: "var(--ink-faded)", textTransform: "uppercase", fontFamily: "Cinzel", letterSpacing: "0.5px" }}>{label}</div>
+            <div style={{ fontSize: "max(0.75rem, var(--fs-min))", color: "var(--ink-faded)", textTransform: "uppercase", fontFamily: "var(--font-label)", letterSpacing: "0.5px" }}>{label}</div>
             <div>{value === undefined || value === "" || value === null ? "—" : value}</div>
         </div>
     );

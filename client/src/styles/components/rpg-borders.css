@@ -93,7 +93,7 @@
 
 /* ─── Título decorativo dentro de panel ─── */
 .rpg-panel__title {
-    font-family: "Cinzel", serif;
+    font-family: var(--font-label);
     font-size: 1.3rem;
     font-weight: 700;
     color: var(--ink);
@@ -128,7 +128,7 @@
     padding: 0.4rem 0.8rem;
     border: var(--px) solid var(--leather);
     font-weight: 700;
-    font-size: 0.85rem;
+    font-size: max(0.85rem, var(--fs-min));
     text-transform: uppercase;
     letter-spacing: 0.05em;
     box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
@@ -154,7 +154,7 @@
 
 /* Versión compacta: para tarjetas y listas densas */
 .rpg-badge--small {
-    font-size: 0.68rem;
+    font-size: max(0.68rem, var(--fs-min));
     padding: 0.15rem 0.45rem;
     box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3);
 }
@@ -215,7 +215,7 @@
     padding: 0.2rem 0.4rem;
     border: 1px solid var(--blood-dark);
     font-family: var(--font-pixel);
-    font-size: 0.75rem;
+    font-size: max(0.75rem, var(--fs-min));
     font-weight: 700;
     min-width: 1.5rem;
     text-align: center;
@@ -243,7 +243,7 @@
 }
 
 .rpg-page__title {
-    font-family: "Cinzel", serif;
+    font-family: var(--font-label);
     font-size: 2rem;
     font-weight: 800;
     color: var(--ink);
@@ -268,7 +268,7 @@
 }
 
 .rpg-section__title {
-    font-family: "Cinzel", serif;
+    font-family: var(--font-label);
     font-size: 1.5rem;
     font-weight: 700;
     color: var(--ink);

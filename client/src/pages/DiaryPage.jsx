@@ -193,7 +193,7 @@ function DMChronicles() {
                         {/* ── Cabecera de campaña ── */}
                         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.9rem", paddingLeft: "0.85rem", borderLeft: `4px solid ${cColor}` }}>
                             <h2 style={{ margin: 0, fontSize: "1.2rem", color: cColor }}>{campaign.name}</h2>
-                            <Link to="/campaigns" style={{ fontSize: "0.8rem", color: "var(--ink-faded)", borderBottom: "none", marginLeft: "auto" }}>
+                            <Link to="/campaigns" style={{ fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)", borderBottom: "none", marginLeft: "auto" }}>
                                 Ver campaña →
                             </Link>
                         </div>
@@ -289,16 +289,16 @@ function SessionBlock({ session, sessionNumber, campaignId, campaignColor: cColo
             {/* Cabecera de sesión */}
             <div style={{ padding: "0.7rem 1.1rem", background: cBg, borderBottom: "1px solid var(--parchment-shadow)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div>
-                    <span style={{ fontFamily: "Cinzel, serif", fontSize: "0.92rem", fontWeight: 700, color: cColor }}>
+                    <span style={{ fontFamily: "var(--font-label)", fontSize: "0.92rem", fontWeight: 700, color: cColor }}>
                         Sesión {sessionNumber}: {session.title}
                     </span>
                     {session.date && (
-                        <span style={{ marginLeft: "0.6rem", fontSize: "0.78rem", color: "var(--ink-faded)" }}>
+                        <span style={{ marginLeft: "0.6rem", fontSize: "max(0.78rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                             {formatDate(session.date)}
                         </span>
                     )}
                 </div>
-                <span style={{ fontSize: "0.78rem", color: "var(--ink-faded)" }}>
+                <span style={{ fontSize: "max(0.78rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                     {entries.length} entrada{entries.length !== 1 ? "s" : ""}
                 </span>
             </div>
@@ -306,7 +306,7 @@ function SessionBlock({ session, sessionNumber, campaignId, campaignColor: cColo
             {/* Entradas de diario */}
             <div style={{ display: "flex", flexDirection: "column" }}>
                 {entries.length === 0 && !showAddForm && (
-                    <p style={{ margin: 0, padding: "0.65rem 1.1rem", fontSize: "0.85rem", color: "var(--ink-faded)", fontStyle: "italic" }}>
+                    <p style={{ margin: 0, padding: "0.65rem 1.1rem", fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)", fontStyle: "italic" }}>
                         Sin entradas de diario todavía.
                     </p>
                 )}
@@ -330,7 +330,7 @@ function SessionBlock({ session, sessionNumber, campaignId, campaignColor: cColo
                                             ? entry.content.slice(0, 100) + (entry.content.length > 100 ? "…" : "")
                                             : <em style={{ color: "var(--ink-faded)" }}>Sin contenido</em>}
                                     </p>
-                                    <span style={{ fontSize: "0.75rem", color: "var(--ink-faded)" }}>
+                                    <span style={{ fontSize: "max(0.75rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                                         {formatDate(entry.createdAt)}
                                     </span>
                                 </div>
@@ -398,14 +398,14 @@ function SessionBlock({ session, sessionNumber, campaignId, campaignColor: cColo
                                 {adding ? "Guardando…" : "Añadir entrada"}
                             </button>
                             <button className="btn btn-small" onClick={() => { setShowAddForm(false); setNewContent(""); }}>Cancelar</button>
-                            <span style={{ fontSize: "0.75rem", color: "var(--ink-faded)", marginLeft: "auto" }}>Ctrl+Enter para guardar</span>
+                            <span style={{ fontSize: "max(0.75rem, var(--fs-min))", color: "var(--ink-faded)", marginLeft: "auto" }}>Ctrl+Enter para guardar</span>
                         </div>
                     </div>
                 ) : (
                     <div style={{ borderTop: entries.length > 0 ? "1px solid var(--parchment-shadow)" : "none", padding: "0.5rem 1.1rem" }}>
                         <button
                             className="btn btn-small"
-                            style={{ fontSize: "0.78rem" }}
+                            style={{ fontSize: "max(0.78rem, var(--fs-min))" }}
                             onClick={() => setShowAddForm(true)}
                         >
                             ＋ Nueva entrada
@@ -447,7 +447,7 @@ function CampaignNotesBlock({ campaign, campaignColor: cColor, onSaved, onError 
     return (
         <div className="scroll-card" style={{ padding: "1rem 1.25rem", borderLeft: `4px solid ${cColor}` }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                <p style={{ margin: 0, fontFamily: "Cinzel, serif", fontSize: "0.85rem", color: "var(--ink-faded)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                <p style={{ margin: 0, fontFamily: "var(--font-label)", fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                     📝 Notas del DM
                 </p>
                 {!editing && (
@@ -477,7 +477,7 @@ function CampaignNotesBlock({ campaign, campaignColor: cColor, onSaved, onError 
                     </div>
                 </>
             ) : isEmpty ? (
-                <button className="btn btn-small" style={{ fontSize: "0.78rem" }} onClick={() => setEditing(true)}>
+                <button className="btn btn-small" style={{ fontSize: "max(0.78rem, var(--fs-min))" }} onClick={() => setEditing(true)}>
                     ＋ Añadir notas
                 </button>
             ) : (
@@ -622,10 +622,10 @@ function DiaryEntryCard({ entry, expanded, onToggle }) {
                         </div>
                     )}
                     <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontFamily: "Cinzel, serif", fontSize: "1rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        <div style={{ fontFamily: "var(--font-label)", fontSize: "1rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                             {entry.title || <em style={{ color: "var(--ink-faded)" }}>Sin título</em>}
                         </div>
-                        <div style={{ fontSize: "0.8rem", color: "var(--ink-faded)", display: "flex", flexWrap: "wrap", gap: "0.4rem", alignItems: "center" }}>
+                        <div style={{ fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)", display: "flex", flexWrap: "wrap", gap: "0.4rem", alignItems: "center" }}>
                             <Link to={`/characters/${entry._characterId}`} onClick={e => e.stopPropagation()} style={{ borderBottom: "none" }}>
                                 {entry._characterName}
                             </Link>

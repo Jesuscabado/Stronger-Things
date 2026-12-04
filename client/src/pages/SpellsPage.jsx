@@ -503,7 +503,7 @@ function SpellDetailModal({ spell, canDelete, onClose, onDelete }) {
                     <h2 style={{ margin: 0 }}>
                         {spell.name}
                         {spell.nameOriginal && spell.nameOriginal !== spell.name && (
-                            <span style={{ fontSize: "0.8rem", color: "var(--ink-faded)", fontWeight: "normal", marginLeft: "0.5rem" }}>
+                            <span style={{ fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)", fontWeight: "normal", marginLeft: "0.5rem" }}>
                                 ({spell.nameOriginal})
                             </span>
                         )}
@@ -530,21 +530,21 @@ function SpellDetailModal({ spell, canDelete, onClose, onDelete }) {
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(100px, 1fr))", gap: "0.8rem", margin: "1rem 0", fontSize: "0.9rem" }}>
                     <div>
-                        <div style={{ fontSize: "0.7rem", color: "var(--ink-faded)", textTransform: "uppercase", fontFamily: "Cinzel" }}>Lanzamiento</div>
+                        <div style={{ fontSize: "max(0.7rem, var(--fs-min))", color: "var(--ink-faded)", textTransform: "uppercase", fontFamily: "var(--font-label)" }}>Lanzamiento</div>
                         <div><strong>{spell.castingTime}</strong></div>
                     </div>
                     <div>
-                        <div style={{ fontSize: "0.7rem", color: "var(--ink-faded)", textTransform: "uppercase", fontFamily: "Cinzel" }}>Alcance</div>
+                        <div style={{ fontSize: "max(0.7rem, var(--fs-min))", color: "var(--ink-faded)", textTransform: "uppercase", fontFamily: "var(--font-label)" }}>Alcance</div>
                         <div><strong>{spell.range}</strong></div>
                     </div>
                     <div>
-                        <div style={{ fontSize: "0.7rem", color: "var(--ink-faded)", textTransform: "uppercase", fontFamily: "Cinzel" }}>Duración</div>
+                        <div style={{ fontSize: "max(0.7rem, var(--fs-min))", color: "var(--ink-faded)", textTransform: "uppercase", fontFamily: "var(--font-label)" }}>Duración</div>
                         <div><strong>{spell.duration}</strong></div>
                     </div>
                 </div>
 
                 {spell.components?.material && spell.components?.materialDesc && (
-                    <p style={{ fontSize: "0.85rem", color: "var(--ink-faded)", fontStyle: "italic", marginBottom: "0.8rem" }}>
+                    <p style={{ fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)", fontStyle: "italic", marginBottom: "0.8rem" }}>
                         <strong>Materiales:</strong> {spell.components.materialDesc}
                     </p>
                 )}
@@ -562,7 +562,7 @@ function SpellDetailModal({ spell, canDelete, onClose, onDelete }) {
                 )}
 
                 {spell.classes?.length > 0 && (
-                    <p style={{ fontSize: "0.85rem", color: "var(--ink-faded)", marginBottom: canDelete ? "0.8rem" : 0 }}>
+                    <p style={{ fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)", marginBottom: canDelete ? "0.8rem" : 0 }}>
                         <strong>Clases:</strong> {spell.classes.map(translateClass).join(", ")}
                     </p>
                 )}

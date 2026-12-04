@@ -32,7 +32,7 @@ export default function MapSpritePicker({ value, onChange }) {
                     <div role="dialog" aria-label="Figura en el mapa" onClick={e => e.stopPropagation()} className="scroll-card"
                         style={{ width: "100%", maxWidth: 560, maxHeight: "100%", overflowY: "auto", textAlign: "left" }}>
                         <h3 style={{ marginTop: 0 }}>Figura en el mapa</h3>
-                        <p style={{ fontSize: "0.85rem" }}>Así se verá tu personaje en las partidas. En automático se usa tu avatar o, si no tienes, el icono de tu clase.</p>
+                        <p style={{ fontSize: "max(0.85rem, var(--fs-min))" }}>Así se verá tu personaje en las partidas. En automático se usa tu avatar o, si no tienes, el icono de tu clase.</p>
                         <button type="button" className={`btn btn-small${value ? "" : " btn-primary"}`} onClick={() => choose("")}>Automático</button>
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, margin: "0.8rem 0" }}>
                             {figures.map(f => (

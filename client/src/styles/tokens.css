@@ -44,6 +44,10 @@
     /* ─── Tipografía pixel para números y estadísticas ─── */
     --font-pixel: "Pixelify Sans", "Courier New", monospace;
 
+    /* ─── Letra de etiquetas y tamaño mínimo legible: cada estilo los ajusta ─── */
+    --font-label: "Cinzel", serif;
+    --fs-min: 0.8rem;
+
     /* ─── Transiciones ─── */
     --transition-fast: 0.12s steps(2);
     --transition-normal: 0.25s ease;

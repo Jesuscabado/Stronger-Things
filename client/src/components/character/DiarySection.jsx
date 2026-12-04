@@ -93,7 +93,7 @@ export default function DiarySection({ character, onAddEntry, onUpdateEntry, onR
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem", flexWrap: "wrap", gap: "0.6rem" }}>
                 <div>
                     <h2 style={{ margin: 0 }}>📖 Diario de aventuras</h2>
-                    <p style={{ margin: "0.2rem 0 0", color: "var(--ink-faded)", fontSize: "0.85rem" }}>
+                    <p style={{ margin: "0.2rem 0 0", color: "var(--ink-faded)", fontSize: "max(0.85rem, var(--fs-min))" }}>
                         {entries.length === 0
                             ? "Aún no hay entradas en tu diario."
                             : `${entries.length} entrada${entries.length === 1 ? "" : "s"} registrada${entries.length === 1 ? "" : "s"}.`}
@@ -192,10 +192,10 @@ export default function DiarySection({ character, onAddEntry, onUpdateEntry, onR
                                     }}
                                 >
                                     <div style={{ flex: 1, minWidth: 0 }}>
-                                        <div style={{ fontFamily: "Cinzel, serif", fontSize: "1rem", color: "var(--ink, #3d2817)" }}>
+                                        <div style={{ fontFamily: "var(--font-label)", fontSize: "1rem", color: "var(--ink, #3d2817)" }}>
                                             {entry.title || <em style={{ color: "var(--ink-faded)" }}>Sin título</em>}
                                         </div>
-                                        <div style={{ fontSize: "0.8rem", color: "var(--ink-faded)" }}>
+                                        <div style={{ fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                                             {formatDate(entry.date || entry.createdAt)}
                                         </div>
                                     </div>

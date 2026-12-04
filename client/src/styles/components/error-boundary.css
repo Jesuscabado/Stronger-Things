@@ -56,7 +56,7 @@
     border: 1px solid #ddd;
     border-radius: 3px;
     padding: 0.5rem;
-    font-size: 0.8rem;
+    font-size: max(0.8rem, var(--fs-min));
 }
 
 .error-boundary__stack summary {
@@ -71,7 +71,7 @@
     margin: 0.5rem 0 0 0;
     white-space: pre-wrap;
     word-wrap: break-word;
-    font-size: 0.75rem;
+    font-size: max(0.75rem, var(--fs-min));
     color: var(--ink, #3d2817);
     max-height: 300px;
     overflow-y: auto;

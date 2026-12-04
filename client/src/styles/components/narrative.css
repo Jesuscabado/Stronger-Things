@@ -12,8 +12,8 @@
 }
 
 .narrative-field__label {
-    font-family: "Cinzel", serif;
-    font-size: 0.8rem;
+    font-family: var(--font-label);
+    font-size: max(0.8rem, var(--fs-min));
     font-weight: bold;
     color: var(--ink-faded, #8b6f47);
     text-transform: uppercase;
@@ -100,8 +100,8 @@
 }
 
 .physical-field__label {
-    font-family: "Cinzel", serif;
-    font-size: 0.75rem;
+    font-family: var(--font-label);
+    font-size: max(0.75rem, var(--fs-min));
     font-weight: bold;
     color: var(--ink-faded, #8b6f47);
     text-transform: uppercase;

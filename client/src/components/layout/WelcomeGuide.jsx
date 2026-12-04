@@ -14,10 +14,10 @@ export default function WelcomeGuide({ user, onClose }) {
             >
                 {/* Cabecera */}
                 <div style={{ padding: "1.5rem 1.75rem 1rem", borderBottom: "1px solid var(--parchment-shadow)" }}>
-                    <h2 style={{ margin: 0, fontFamily: "Cinzel, serif", fontSize: "1.25rem" }}>
+                    <h2 style={{ margin: 0, fontFamily: "var(--font-label)", fontSize: "1.25rem" }}>
                         Bienvenido/a a StrongerThings
                     </h2>
-                    <p style={{ margin: "0.4rem 0 0", fontSize: "0.88rem", color: "var(--ink-faded)" }}>
+                    <p style={{ margin: "0.4rem 0 0", fontSize: "max(0.88rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                         Un repaso rápido de todo lo que puedes hacer:
                     </p>
                 </div>
@@ -29,7 +29,7 @@ export default function WelcomeGuide({ user, onClose }) {
                             <span style={{ fontSize: "1.5rem", lineHeight: 1, flexShrink: 0, marginTop: "0.1rem" }}>{icon}</span>
                             <div>
                                 <strong style={{ fontSize: "0.95rem", display: "block", marginBottom: "0.15rem" }}>{name}</strong>
-                                <span style={{ fontSize: "0.83rem", color: "var(--ink-faded)" }}>{desc}</span>
+                                <span style={{ fontSize: "max(0.83rem, var(--fs-min))", color: "var(--ink-faded)" }}>{desc}</span>
                             </div>
                         </div>
                     ))}

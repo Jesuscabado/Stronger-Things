@@ -29,7 +29,7 @@ export default function LoginPage() {
     return (
         <div className="container auth-page">
             <div className="scroll-card">
-                <h1 style={{ textAlign: "center", fontFamily: "MedievalSharp" }}>Entrar</h1>
+                <h1 style={{ textAlign: "center", fontFamily: "var(--font-display, MedievalSharp)" }}>Entrar</h1>
                 {error && <div className="alert">{error}</div>}
                 <form onSubmit={handleSubmit}>
                     <div className="field">
@@ -75,7 +75,7 @@ export default function LoginPage() {
             alignItems: "center",
             margin: "1.5rem 0",
             color: "var(--ink-faded)",
-            fontSize: "0.85rem"
+            fontSize: "max(0.85rem, var(--fs-min))"
         }}>
             <hr style={{ flex: 1, border: "none", borderTop: "1px solid var(--parchment-shadow)" }} />
             <span style={{ margin: "0 0.8rem", fontFamily: "'Cinzel', serif", textTransform: "uppercase", letterSpacing: "0.1em" }}>

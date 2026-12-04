@@ -39,7 +39,7 @@ export default function PDFPreviewModal({ url, filename, onClose }) {
                     <h2 style={{
                         margin: 0,
                         fontSize: "1.3rem",
-                        fontFamily: "Cinzel, serif"
+                        fontFamily: "var(--font-label)"
                     }}>
                         📜 {filename || "Hoja de personaje"}
                     </h2>

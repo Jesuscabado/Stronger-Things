@@ -82,7 +82,7 @@ function ObjectDetailModal({ object: o, canEdit, onClose, onEdit, onDelete }) {
                 {o.description && (
                     <p style={{ fontSize: "0.9rem", lineHeight: 1.6, margin: "0 0 0.6rem", whiteSpace: "pre-wrap" }}>{o.description}</p>
                 )}
-                <div style={{ fontSize: "0.85rem", color: "var(--ink-faded)", lineHeight: 1.8 }}>
+                <div style={{ fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)", lineHeight: 1.8 }}>
                     {o.stats?.damage     && <div>⚔ <strong>Daño:</strong> {o.stats.damage}{o.stats.damageType ? ` ${o.stats.damageType}` : ""}</div>}
                     {o.stats?.armorClass && <div>🛡 <strong>CA:</strong> {o.stats.armorClass}</div>}
                     {(o.stats?.properties || []).length > 0 && <div>🔸 <strong>Propiedades:</strong> {o.stats.properties.join(", ")}</div>}

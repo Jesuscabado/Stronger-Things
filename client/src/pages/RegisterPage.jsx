@@ -31,7 +31,7 @@ export default function RegisterPage() {
     return (
         <div className="container auth-page">
             <div className="scroll-card">
-                <h1 style={{ textAlign: "center", fontFamily: "MedievalSharp" }}>Forjar cuenta</h1>
+                <h1 style={{ textAlign: "center", fontFamily: "var(--font-display, MedievalSharp)" }}>Forjar cuenta</h1>
                 {error && <div className="alert">{error}</div>}
                 <form onSubmit={handleSubmit}>
                     <div className="field">
@@ -83,7 +83,7 @@ export default function RegisterPage() {
             alignItems: "center",
             margin: "1.5rem 0",
             color: "var(--ink-faded)",
-            fontSize: "0.85rem"
+            fontSize: "max(0.85rem, var(--fs-min))"
         }}>
             <hr style={{ flex: 1, border: "none", borderTop: "1px solid var(--parchment-shadow)" }} />
             <span style={{ margin: "0 0.8rem", fontFamily: "'Cinzel', serif", textTransform: "uppercase", letterSpacing: "0.1em" }}>
@@ -95,7 +95,7 @@ export default function RegisterPage() {
                 <p style={{ textAlign: "center", marginTop: "1rem" }}>
                     ¿Ya tienes cuenta? <Link to="/login">Entrar</Link>
                 </p>
-                <p style={{ textAlign: "center", marginTop: "0.75rem", fontSize: "0.8rem", color: "var(--ink-faded)" }}>
+                <p style={{ textAlign: "center", marginTop: "0.75rem", fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                     Al registrarte aceptas nuestros{" "}
                     <Link to="/terms">Términos de uso</Link> y nuestra{" "}
                     <Link to="/privacy">Política de privacidad</Link>.

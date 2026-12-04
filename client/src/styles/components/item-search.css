@@ -35,7 +35,7 @@
 }
 
 .item-search__category {
-    font-size: 0.8rem;
+    font-size: max(0.8rem, var(--fs-min));
     color: var(--ink-faded, #8b6f47);
     white-space: nowrap;
 }

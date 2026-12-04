@@ -15,7 +15,7 @@
 .inventory-item:last-child { border-bottom: none; }
 
 .inventory-item__name {
-    font-family: "Cinzel", serif;
+    font-family: var(--font-label);
     font-size: 1.05rem;
 }
 .inventory-item__custom { color: var(--blood); font-style: italic; }
@@ -24,8 +24,8 @@
     background: var(--gold);
     color: var(--ink);
     padding: 0.1rem 0.5rem;
-    font-size: 0.7rem;
-    font-family: "Cinzel", serif;
+    font-size: max(0.7rem, var(--fs-min));
+    font-family: var(--font-label);
     text-transform: uppercase;
     border-radius: 2px;
 }
@@ -50,8 +50,8 @@
 .class-badge {
     display: inline-block;
     padding: 0.15rem 0.6rem;
-    font-family: "Cinzel", serif;
-    font-size: 0.75rem;
+    font-family: var(--font-label);
+    font-size: max(0.75rem, var(--fs-min));
     text-transform: uppercase;
     border-radius: 2px;
     border: 1px solid currentColor;

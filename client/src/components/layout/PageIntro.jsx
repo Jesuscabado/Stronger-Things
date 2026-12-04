@@ -21,7 +21,7 @@ export default function PageIntro({ pageKey, text }) {
             borderRadius: "6px",
             border: "1px solid var(--gold)",
             background: "rgba(184,134,11,0.07)",
-            fontSize: "0.88rem",
+            fontSize: "max(0.88rem, var(--fs-min))",
             color: "var(--ink)",
             lineHeight: 1.5,
         }}>

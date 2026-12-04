@@ -99,7 +99,7 @@ export default function AccountPage() {
                 )}
             </div>
 
-            <div style={{ textAlign: "center", fontSize: "0.85rem", color: "var(--ink-faded)" }}>
+            <div style={{ textAlign: "center", fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                 <Link to="/privacy">Política de privacidad</Link>
                 {" · "}
                 <Link to="/terms">Términos de uso</Link>

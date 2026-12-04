@@ -166,8 +166,8 @@ export default function GeneralSection({ character, onUpdate }) {
 
             <div style={{ marginTop: "1.5rem", padding: "1rem", background: "rgba(184, 134, 11, 0.08)", borderRadius: "4px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div>
-                    <strong style={{ fontFamily: "Cinzel", fontSize: "0.9rem" }}>✨ INSPIRACIÓN</strong>
-                    <p style={{ margin: "0.3rem 0 0", fontSize: "0.85rem", color: "var(--ink-faded)" }}>
+                    <strong style={{ fontFamily: "var(--font-label)", fontSize: "0.9rem" }}>✨ INSPIRACIÓN</strong>
+                    <p style={{ margin: "0.3rem 0 0", fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                         Otorgada por el Director de Juego por buen roleplay. Permite repetir una tirada.
                     </p>
                 </div>
@@ -185,7 +185,7 @@ export default function GeneralSection({ character, onUpdate }) {
 function InfoRow({ label, value }) {
     return (
         <div style={{ marginBottom: "0.5rem" }}>
-            <div style={{ fontSize: "0.75rem", color: "var(--ink-faded)", textTransform: "uppercase", fontFamily: "Cinzel", letterSpacing: "0.5px" }}>{label}</div>
+            <div style={{ fontSize: "max(0.75rem, var(--fs-min))", color: "var(--ink-faded)", textTransform: "uppercase", fontFamily: "var(--font-label)", letterSpacing: "0.5px" }}>{label}</div>
             <div style={{ fontSize: "1.05rem", fontWeight: "500" }}>{value}</div>
         </div>
     );

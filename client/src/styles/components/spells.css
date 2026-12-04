@@ -18,8 +18,8 @@
 }
 
 .spellcast-stat__label {
-    font-family: "Cinzel", serif;
-    font-size: 0.75rem;
+    font-family: var(--font-label);
+    font-size: max(0.75rem, var(--fs-min));
     color: var(--ink-faded, #8b6f47);
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -48,7 +48,7 @@
 }
 
 .spellcast-stat__hint {
-    font-size: 0.75rem;
+    font-size: max(0.75rem, var(--fs-min));
     color: var(--gold, #b8860b);
     font-weight: bold;
 }
@@ -93,13 +93,13 @@
 }
 
 .slot-cell__level {
-    font-family: "Cinzel", serif;
+    font-family: var(--font-label);
     font-weight: bold;
     color: var(--ink, #3d2817);
 }
 
 .slot-cell__remaining {
-    font-family: "Cinzel", serif;
+    font-family: var(--font-label);
     font-weight: bold;
     color: var(--gold, #b8860b);
     font-size: 0.95rem;
@@ -112,13 +112,13 @@
 
 .slot-cell__inputs label {
     flex: 1;
-    font-size: 0.7rem;
+    font-size: max(0.7rem, var(--fs-min));
     color: var(--ink-faded, #8b6f47);
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
     text-transform: uppercase;
-    font-family: "Cinzel", serif;
+    font-family: var(--font-label);
     letter-spacing: 0.3px;
 }
 
@@ -139,7 +139,7 @@
 }
 
 .spell-group__title {
-    font-family: "Cinzel", serif;
+    font-family: var(--font-label);
     font-size: 1rem;
     text-transform: uppercase;
     letter-spacing: 1px;
@@ -205,7 +205,7 @@
 }
 
 .spell-item__meta {
-    font-size: 0.85rem;
+    font-size: max(0.85rem, var(--fs-min));
     color: var(--ink-faded, #8b6f47);
     margin-top: 0.1rem;
     display: flex;
@@ -224,7 +224,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;
-    font-size: 0.85rem;
+    font-size: max(0.85rem, var(--fs-min));
     margin-bottom: 0.6rem;
     color: var(--ink-faded, #8b6f47);
 }
@@ -256,9 +256,9 @@
     padding: 0.1rem 0.4rem;
     background: rgba(184, 134, 11, 0.2);
     color: var(--ink, #3d2817);
-    font-size: 0.7rem;
+    font-size: max(0.7rem, var(--fs-min));
     border-radius: 3px;
     text-transform: uppercase;
-    font-family: "Cinzel", serif;
+    font-family: var(--font-label);
     letter-spacing: 0.3px;
 }

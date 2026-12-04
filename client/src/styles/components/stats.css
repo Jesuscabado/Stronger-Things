@@ -19,14 +19,14 @@
     border-radius: 4px;
 }
 .stat__label {
-    font-family: "Cinzel", serif;
-    font-size: 0.7rem;
+    font-family: var(--font-label);
+    font-size: max(0.7rem, var(--fs-min));
     text-transform: uppercase;
     color: var(--ink-faded);
     letter-spacing: 0.1em;
 }
 .stat__value { font-family: var(--font-pixel); font-size: 1.6rem; font-weight: bold; line-height: 1; }
-.stat__mod { font-family: var(--font-pixel); font-size: 0.85rem; color: var(--ink-faded); }
+.stat__mod { font-family: var(--font-pixel); font-size: max(0.85rem, var(--fs-min)); color: var(--ink-faded); }
 
 /* ─── Salvaciones y habilidades (listas tipo D&D) ─── */
 
@@ -99,7 +99,7 @@
 
 .dnd-list-row__attr {
     color: var(--ink-faded, #8b6f47);
-    font-size: 0.8rem;
+    font-size: max(0.8rem, var(--fs-min));
 }
 
 /* ─── Grids del CombatSection (CA / Iniciativa / Velocidad y PG) ────────

@@ -441,7 +441,7 @@ function MonsterDetailModal({ monster, campaigns, isAdmin, onClose, onEdit, onDe
                     <button className="btn btn-small" onClick={onClose}>✕</button>
                 </div>
 
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", alignItems: "center", fontSize: "0.85rem", marginBottom: "1rem" }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", alignItems: "center", fontSize: "max(0.85rem, var(--fs-min))", marginBottom: "1rem" }}>
                     <span className="badge-tag">{monster.size}</span>
                     {(() => {
                         const { color, bg } = monsterTypeColor(monster.type);
@@ -478,17 +478,17 @@ function MonsterDetailModal({ monster, campaigns, isAdmin, onClose, onEdit, onDe
                 </div>
 
                 {/* Atributos en grid */}
-                <div className="rpg-panel rpg-panel--stone" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "0.4rem", margin: "1rem 0", padding: "0.8rem", fontSize: "0.85rem", textAlign: "center" }}>
+                <div className="rpg-panel rpg-panel--stone" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "0.4rem", margin: "1rem 0", padding: "0.8rem", fontSize: "max(0.85rem, var(--fs-min))", textAlign: "center" }}>
                     {["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"].map(k => (
                         <div key={k}>
-                            <div style={{ fontFamily: "Cinzel, serif", fontSize: "0.7rem", color: "var(--ink-faded)", textTransform: "uppercase" }}>{k.slice(0, 3)}</div>
+                            <div style={{ fontFamily: "var(--font-label)", fontSize: "max(0.7rem, var(--fs-min))", color: "var(--ink-faded)", textTransform: "uppercase" }}>{k.slice(0, 3)}</div>
                             <div className="rpg-number" style={{ fontWeight: 700, color: "var(--gold)" }}>{abil(k)}</div>
                         </div>
                     ))}
                 </div>
 
                 {/* Sentidos e idiomas */}
-                <div style={{ fontSize: "0.85rem", lineHeight: 1.6 }}>
+                <div style={{ fontSize: "max(0.85rem, var(--fs-min))", lineHeight: 1.6 }}>
                     {(monster.senses || []).length > 0 && (
                         <div><strong>Sentidos:</strong> {monster.senses.join(", ")}, Percepción pasiva {monster.passivePerception}</div>
                     )}

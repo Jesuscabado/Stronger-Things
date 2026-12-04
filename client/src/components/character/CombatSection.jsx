@@ -90,7 +90,7 @@ export default function CombatSection({ character, onUpdate }) {
 
                 {/* Bonus extra de iniciativa (editable separado) */}
                 <div style={{ marginTop: "1rem", padding: "0.7rem", background: "rgba(184, 134, 11, 0.05)", borderRadius: "4px" }}>
-                    <label style={{ fontSize: "0.85rem", color: "var(--ink-faded)" }}>
+                    <label style={{ fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                         Bonificador extra de iniciativa (talentos, dotes, objetos):{" "}
                         <EditableNumber
                             value={combat.initiative ?? 0}
@@ -154,7 +154,7 @@ export default function CombatSection({ character, onUpdate }) {
                                 min={0}
                                 max={combat.hitDice?.total ?? character.level}
                             />
-                            <span style={{ color: "var(--ink-faded)", fontSize: "0.85rem" }}>
+                            <span style={{ color: "var(--ink-faded)", fontSize: "max(0.85rem, var(--fs-min))" }}>
                                 (quedan {Math.max(0, (combat.hitDice?.total ?? 0) - (combat.hitDice?.used ?? 0))})
                             </span>
                         </div>
@@ -184,7 +184,7 @@ export default function CombatSection({ character, onUpdate }) {
             {/* Tabla de ataques (calculada de armas equipadas) */}
             <div className="scroll-card">
                 <h2>⚔ Ataques y armas</h2>
-                <p style={{ fontSize: "0.85rem", color: "var(--ink-faded)", marginTop: "-0.5rem" }}>
+                <p style={{ fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)", marginTop: "-0.5rem" }}>
                     Calculado automáticamente a partir de las armas equipadas en tu inventario.
                 </p>
                 {equippedWeapons.length === 0 ? (
@@ -193,9 +193,9 @@ export default function CombatSection({ character, onUpdate }) {
                     <table style={{ width: "100%", borderCollapse: "collapse", marginTop: "0.5rem" }}>
                         <thead>
                             <tr style={{ borderBottom: "2px solid var(--ink)", textAlign: "left" }}>
-                                <th style={{ padding: "0.5rem", fontFamily: "Cinzel", fontSize: "0.8rem", textTransform: "uppercase" }}>Arma</th>
-                                <th style={{ padding: "0.5rem", fontFamily: "Cinzel", fontSize: "0.8rem", textTransform: "uppercase", width: "100px" }}>Ataque</th>
-                                <th style={{ padding: "0.5rem", fontFamily: "Cinzel", fontSize: "0.8rem", textTransform: "uppercase" }}>Daño</th>
+                                <th style={{ padding: "0.5rem", fontFamily: "var(--font-label)", fontSize: "max(0.8rem, var(--fs-min))", textTransform: "uppercase" }}>Arma</th>
+                                <th style={{ padding: "0.5rem", fontFamily: "var(--font-label)", fontSize: "max(0.8rem, var(--fs-min))", textTransform: "uppercase", width: "100px" }}>Ataque</th>
+                                <th style={{ padding: "0.5rem", fontFamily: "var(--font-label)", fontSize: "max(0.8rem, var(--fs-min))", textTransform: "uppercase" }}>Daño</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -206,7 +206,7 @@ export default function CombatSection({ character, onUpdate }) {
                                         <td style={{ padding: "0.5rem" }}>
                                             <strong>{w.customName || w.baseObject?.name}</strong>
                                             {w.customName && (
-                                                <span style={{ color: "var(--ink-faded)", fontSize: "0.85rem" }}>
+                                                <span style={{ color: "var(--ink-faded)", fontSize: "max(0.85rem, var(--fs-min))" }}>
                                                     {" "}({w.baseObject?.name})
                                                 </span>
                                             )}
@@ -216,7 +216,7 @@ export default function CombatSection({ character, onUpdate }) {
                                         </td>
                                         <td style={{ padding: "0.5rem" }}>
                                             {w.baseObject?.stats?.damage}{" "}
-                                            <span style={{ color: "var(--ink-faded)", fontSize: "0.85rem" }}>
+                                            <span style={{ color: "var(--ink-faded)", fontSize: "max(0.85rem, var(--fs-min))" }}>
                                                 {w.baseObject?.stats?.damageType}
                                             </span>
                                         </td>
@@ -259,8 +259,8 @@ function BigStat({ label, value, onSave, suffix = "", helper, color, readonly, m
                 )}
             </div>
             <div style={{
-                fontSize: "0.7rem",
-                fontFamily: "Cinzel, serif",
+                fontSize: "max(0.7rem, var(--fs-min))",
+                fontFamily: "var(--font-label)",
                 color: "var(--ink-faded)",
                 textTransform: "uppercase",
                 letterSpacing: "0.5px",
@@ -270,7 +270,7 @@ function BigStat({ label, value, onSave, suffix = "", helper, color, readonly, m
                 {label}
             </div>
             {helper && (
-                <div style={{ fontSize: "0.7rem", color: "var(--ink-faded)", marginTop: "0.3rem", fontStyle: "italic" }}>
+                <div style={{ fontSize: "max(0.7rem, var(--fs-min))", color: "var(--ink-faded)", marginTop: "0.3rem", fontStyle: "italic" }}>
                     {helper}
                 </div>
             )}

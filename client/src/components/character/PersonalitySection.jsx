@@ -73,7 +73,7 @@ export default function PersonalitySection({ character, onUpdate }) {
             {/* Bloque 1: Personalidad core */}
             <div className="scroll-card">
                 <h2>📖 Personalidad</h2>
-                <p style={{ fontSize: "0.85rem", color: "var(--ink-faded)", marginTop: "-0.5rem", marginBottom: "1rem" }}>
+                <p style={{ fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)", marginTop: "-0.5rem", marginBottom: "1rem" }}>
                     Click en cualquier campo para editarlo. Usa Esc para cancelar o Ctrl+Enter para guardar.
                 </p>
 

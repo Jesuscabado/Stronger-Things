@@ -4,6 +4,9 @@
    ========================================================================= */
 
 .container {
+    /* Ancho fijo aunque el padre sea flex: si no, se encoge al contenido y la
+       página cambia de ancho según la pestaña o la sección que se muestre */
+    width: 100%;
     max-width: 1440px;
     margin: 0 auto;
     padding: 1.5rem 2rem;
@@ -108,7 +111,7 @@
 .app-header nav a {
     color: var(--parchment);
     border: none;
-    font-family: "Cinzel", serif;
+    font-family: var(--font-label);
     font-size: 0.95rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -119,9 +122,9 @@
 
 /* ─── Stat inline en cards de catálogo ──────────────────────────────── */
 .card-stat {
-    font-size: 0.72rem;
+    font-size: max(0.72rem, var(--fs-min));
     color: var(--ink-faded);
-    font-family: "Cinzel", serif;
+    font-family: var(--font-label);
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 100%;
@@ -164,7 +167,7 @@
 }
 
 .admin-user-card__email {
-    font-size: 0.82rem;
+    font-size: max(0.82rem, var(--fs-min));
     color: var(--ink-faded);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -172,7 +175,7 @@
 }
 
 .admin-user-card__date {
-    font-size: 0.75rem;
+    font-size: max(0.75rem, var(--fs-min));
     color: var(--ink-faded);
     opacity: 0.7;
 }
@@ -187,12 +190,12 @@
 
 .admin-user-card__actions .btn {
     white-space: nowrap;
-    font-size: 0.78rem;
+    font-size: max(0.78rem, var(--fs-min));
     padding: 0.3rem 0.55rem;
 }
 
 .admin-perm-label {
-    font-size: 0.72rem;
+    font-size: max(0.72rem, var(--fs-min));
     color: var(--ink-faded);
     font-style: italic;
     display: flex;
@@ -205,8 +208,8 @@
 
 /* Badges de rol */
 .admin-badge {
-    font-size: 0.68rem;
-    font-family: "Cinzel", serif;
+    font-size: max(0.68rem, var(--fs-min));
+    font-family: var(--font-label);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     padding: 0.15rem 0.45rem;
@@ -285,7 +288,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem 0.75rem;
-    font-size: 0.75rem;
+    font-size: max(0.75rem, var(--fs-min));
     color: var(--ink-faded);
 }
 

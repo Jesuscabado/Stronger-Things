@@ -87,7 +87,7 @@ export default function CharacterSheetPrint() {
         alignItems: "center",
         gap: "0.4rem",
         fontFamily: "'Cinzel', serif",
-        fontSize: "0.85rem",
+        fontSize: "max(0.85rem, var(--fs-min))",
         color: "#3d2817",
         cursor: "pointer",
         userSelect: "none"

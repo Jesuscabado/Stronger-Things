@@ -358,14 +358,14 @@ const handleRemoveDiaryEntry = async (entryId) => {
                                     ) : item.baseObject?.name}
                                     {item.equipped && <span className="equipped-badge" style={{ marginLeft: "0.5rem" }}>equipada</span>}
                                 </div>
-                                <div style={{ fontSize: "0.85rem", color: "var(--ink-faded)" }}>
+                                <div style={{ fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                                     {translateCategory(item.baseObject?.category)}
                                     {item.baseObject?.stats?.damage && ` • ${item.baseObject.stats.damage} ${item.baseObject.stats.damageType}`}
                                     {item.baseObject?.stats?.armorClass && ` • CA ${item.baseObject.stats.armorClass}`}
                                     {item.quantity > 1 && ` • x${item.quantity}`}
                                 </div>
                                 {item.notes && (
-                                    <div style={{ fontSize: "0.8rem", color: "var(--ink-faded)", fontStyle: "italic", marginTop: "0.2rem" }}>
+                                    <div style={{ fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)", fontStyle: "italic", marginTop: "0.2rem" }}>
                                         "{item.notes}"
                                     </div>
                                 )}
@@ -376,7 +376,7 @@ const handleRemoveDiaryEntry = async (entryId) => {
                                     onChange={(e) => handleUpdateDurability(item._id, e.target.value)}
                                     style={{ width: "100px" }}
                                 />
-                                <span style={{ fontSize: "0.75rem", color: "var(--ink-faded)" }}>
+                                <span style={{ fontSize: "max(0.75rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                                     {item.durability ?? 100}/100
                                 </span>
                             </div>
@@ -508,7 +508,7 @@ const handleRemoveDiaryEntry = async (entryId) => {
                         <MapSpritePicker value={character.mapSprite} onChange={img => updateField("mapSprite", img)} />
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                        <h1 style={{ fontFamily: "MedievalSharp", margin: 0 }}>{character.name}</h1>
+                        <h1 style={{ fontFamily: "var(--font-display, MedievalSharp)", margin: 0 }}>{character.name}</h1>
                         {character.conditions?.length > 0 && (
                             <div style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem", margin: "0.3rem 0" }}>
                                 {character.conditions.map(cid => (
@@ -533,8 +533,8 @@ const handleRemoveDiaryEntry = async (entryId) => {
                                 background: "var(--gold)",
                                 color: "white",
                                 borderRadius: "3px",
-                                fontSize: "0.8rem",
-                                fontFamily: "Cinzel",
+                                fontSize: "max(0.8rem, var(--fs-min))",
+                                fontFamily: "var(--font-label)",
                                 letterSpacing: "0.5px"
                             }}>✨ INSPIRACIÓN</span>
                         )}

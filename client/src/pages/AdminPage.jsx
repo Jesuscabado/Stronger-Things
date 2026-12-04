@@ -114,8 +114,8 @@ export default function AdminPage() {
 function StatBox({ value, label, color }) {
     return (
         <div style={{ textAlign: "center", padding: "1rem" }}>
-            <div style={{ fontSize: "2.5rem", fontFamily: "Cinzel", color }}>{value}</div>
-            <div style={{ color: "var(--ink-faded)", fontFamily: "Cinzel", textTransform: "uppercase", fontSize: "0.85rem" }}>{label}</div>
+            <div style={{ fontSize: "2.5rem", fontFamily: "var(--font-label)", color }}>{value}</div>
+            <div style={{ color: "var(--ink-faded)", fontFamily: "var(--font-label)", textTransform: "uppercase", fontSize: "max(0.85rem, var(--fs-min))" }}>{label}</div>
         </div>
     );
 }
@@ -130,7 +130,7 @@ function UserCard({ user: u, isMe, onToggleRole, onToggleDM, onToggleFeature, on
             {/* Info */}
             <div className="admin-user-card__info">
                 <div className="admin-user-card__name">
-                    <span style={{ fontFamily: "Cinzel", fontWeight: 600 }}>{u.username}</span>
+                    <span style={{ fontFamily: "var(--font-label)", fontWeight: 600 }}>{u.username}</span>
                     {isMe && <span className="admin-badge admin-badge--gold">tú</span>}
                     <span className={`admin-badge ${isAdmin ? "admin-badge--blood" : "admin-badge--faded"}`}>
                         {u.role}

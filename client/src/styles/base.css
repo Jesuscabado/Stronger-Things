@@ -5,6 +5,9 @@
 
 html {
     overflow-x: hidden;
+    /* Reserva el hueco de la barra de scroll: sin ella, las páginas cortas
+       se ensanchan y el contenido salta de un lado a otro */
+    scrollbar-gutter: stable;
 }
 
 * {
@@ -51,7 +54,7 @@ body {
 }
 
 h1, h2, h3, h4 {
-    font-family: "Cinzel", serif;
+    font-family: var(--font-label);
     color: var(--ink);
     letter-spacing: 0.05em;
     margin-bottom: 0.6em;

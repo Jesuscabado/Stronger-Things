@@ -18,7 +18,7 @@
 
 .app-footer__copy {
     margin: 0;
-    font-size: 0.8rem;
+    font-size: max(0.8rem, var(--fs-min));
     color: var(--ink);
     opacity: 0.85;
 }
@@ -35,8 +35,8 @@
 
 .app-footer__links a {
     color: var(--ink);
-    font-family: "Cinzel", serif;
-    font-size: 0.8rem;
+    font-family: var(--font-label);
+    font-size: max(0.8rem, var(--fs-min));
     text-transform: uppercase;
     letter-spacing: 0.08em;
     border: none;
@@ -58,7 +58,7 @@
 }
 
 .legal-page h2 {
-    font-family: "Cinzel", serif;
+    font-family: var(--font-label);
     font-size: 1.1rem;
     margin-top: 2rem;
     margin-bottom: 0.5rem;
@@ -94,7 +94,7 @@
 }
 
 .legal-updated {
-    font-size: 0.85rem;
+    font-size: max(0.85rem, var(--fs-min));
     color: var(--ink-faded);
     margin-bottom: 1.5rem;
 }

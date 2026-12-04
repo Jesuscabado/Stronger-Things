@@ -135,8 +135,8 @@ function PlayerCampaigns() {
                             >
                                 <h3 style={{ margin: 0, color }}>{c.name}</h3>
                                 <div style={{ marginTop: "0.3rem" }}><StatusBadge status={c.status} /></div>
-                                {c.description && <p style={{ margin: "0.35rem 0 0", fontSize: "0.82rem", color: "var(--ink-faded)" }}>{c.description}</p>}
-                                <p style={{ margin: "0.6rem 0 0", fontSize: "0.78rem", color: "var(--ink-faded)" }}>
+                                {c.description && <p style={{ margin: "0.35rem 0 0", fontSize: "max(0.82rem, var(--fs-min))", color: "var(--ink-faded)" }}>{c.description}</p>}
+                                <p style={{ margin: "0.6rem 0 0", fontSize: "max(0.78rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                                     {c.sessions?.length || 0} sesión{c.sessions?.length !== 1 ? "es" : ""} · {c.participants?.length || 0} aventurero{c.participants?.length !== 1 ? "s" : ""}
                                 </p>
                             </div>
@@ -181,7 +181,7 @@ function PlayerCampaignDetail({ campaign, colorIndex, onClose, onChanged, onErro
                 <div style={{ flex: 1, minWidth: "140px" }}>
                     <h2 style={{ margin: 0, color }}>{campaign.name}</h2>
                     <div style={{ margin: "0.2rem 0" }}><StatusBadge status={campaign.status} /></div>
-                    {campaign.description && <p style={{ margin: "0.3rem 0 0", color: "var(--ink-faded)", fontSize: "0.85rem" }}>{campaign.description}</p>}
+                    {campaign.description && <p style={{ margin: "0.3rem 0 0", color: "var(--ink-faded)", fontSize: "max(0.85rem, var(--fs-min))" }}>{campaign.description}</p>}
                 </div>
                 <button className="btn btn-small" onClick={onClose}>✕</button>
             </div>
@@ -217,11 +217,11 @@ function PlayerCampaignDetail({ campaign, colorIndex, onClose, onChanged, onErro
                                 onClick={() => setSelectedSession(s)}
                                 style={{ background: "var(--parchment)", border: `1px solid ${color}33`, borderLeft: `3px solid ${color}`, borderRadius: "4px", padding: "0.65rem 0.85rem", cursor: "pointer" }}
                             >
-                                <div style={{ fontSize: "0.68rem", color, fontFamily: "Cinzel, serif", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.15rem" }}>
+                                <div style={{ fontSize: "max(0.68rem, var(--fs-min))", color, fontFamily: "var(--font-label)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.15rem" }}>
                                     Sesión {i + 1}
                                 </div>
-                                <div style={{ fontWeight: 700, fontSize: "0.88rem" }}>{s.title}</div>
-                                <div style={{ fontSize: "0.72rem", color: "var(--ink-faded)" }}>
+                                <div style={{ fontWeight: 700, fontSize: "max(0.88rem, var(--fs-min))" }}>{s.title}</div>
+                                <div style={{ fontSize: "max(0.72rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                                     {s.date ? new Date(s.date).toLocaleDateString("es-ES") + " · " : ""}
                                     {s.log?.length || 0} entrada{s.log?.length !== 1 ? "s" : ""}
                                 </div>
@@ -237,7 +237,7 @@ function PlayerCampaignDetail({ campaign, colorIndex, onClose, onChanged, onErro
                 ) : (
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "0.6rem", alignItems: "start" }}>
                         {campaign.sharedNotes.map(note => (
-                            <div key={note._id} style={{ background: "var(--parchment)", border: "1px solid var(--parchment-shadow)", borderLeft: "3px solid var(--gold-bright)", borderRadius: "4px", padding: "0.7rem 0.85rem", fontSize: "0.85rem", lineHeight: 1.6, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+                            <div key={note._id} style={{ background: "var(--parchment)", border: "1px solid var(--parchment-shadow)", borderLeft: "3px solid var(--gold-bright)", borderRadius: "4px", padding: "0.7rem 0.85rem", fontSize: "max(0.85rem, var(--fs-min))", lineHeight: 1.6, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
                                 {note.content || <span style={{ color: "var(--ink-faded)" }}>(sin contenido)</span>}
                             </div>
                         ))}
@@ -267,8 +267,8 @@ function PlayerSessionView({ campaign, colorIndex, session, onBack }) {
             <div style={{ marginBottom: "1rem" }}>
                 <button className="btn btn-small" onClick={onBack} style={{ marginBottom: "0.4rem", borderColor: sessionColor, color: sessionColor }}>← {campaign.name}</button>
                 <h2 style={{ margin: 0, fontSize: "1.1rem", color: sessionColor }}>Sesión {sessionIndex + 1}: {session.title}</h2>
-                {session.date && <p style={{ margin: "0.15rem 0 0", fontSize: "0.8rem", color: "var(--ink-faded)" }}>{new Date(session.date).toLocaleDateString("es-ES")}</p>}
-                {session.summary && <p style={{ margin: "0.4rem 0 0", fontSize: "0.85rem", color: "var(--ink-faded)" }}>{session.summary}</p>}
+                {session.date && <p style={{ margin: "0.15rem 0 0", fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)" }}>{new Date(session.date).toLocaleDateString("es-ES")}</p>}
+                {session.summary && <p style={{ margin: "0.4rem 0 0", fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)" }}>{session.summary}</p>}
                 <button className="btn btn-primary" style={{ marginTop: "0.6rem" }}
                     onClick={() => navigate(`/campaigns/${campaign._id}/sessions/${session._id}/play`)}>
                     ⚔️ Entrar a la sala
@@ -281,7 +281,7 @@ function PlayerSessionView({ campaign, colorIndex, session, onBack }) {
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
                     {log.map(entry => (
                         <div key={entry._id} style={{ borderLeft: `3px solid ${entry.kind === "diary" ? "var(--gold)" : entry.kind === "encounter" ? "var(--blood)" : "var(--parchment-shadow)"}`, paddingLeft: "0.85rem" }}>
-                            <span style={{ fontSize: "0.72rem", color: "var(--ink-faded)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                            <span style={{ fontSize: "max(0.72rem, var(--fs-min))", color: "var(--ink-faded)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                                 {LOG_KIND_ICON[entry.kind]} {LOG_KIND_LABEL[entry.kind]}
                                 {" · "}
                                 {new Date(entry.createdAt).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}
@@ -300,7 +300,7 @@ function PlayerSessionView({ campaign, colorIndex, session, onBack }) {
                                     </span>
                                 );
                                 return (
-                                    <div style={{ margin: "0.15rem 0 0", fontSize: "0.85rem", fontWeight: 600, display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
+                                    <div style={{ margin: "0.15rem 0 0", fontSize: "max(0.85rem, var(--fs-min))", fontWeight: 600, display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
                                         {monsters.length
                                             ? monsters.map(m => monsterBtn(m))
                                             : legacy?._id
@@ -310,7 +310,7 @@ function PlayerSessionView({ campaign, colorIndex, session, onBack }) {
                                     </div>
                                 );
                             })()}
-                            {entry.content && <p style={{ margin: "0.2rem 0 0", fontSize: "0.88rem", whiteSpace: "pre-wrap" }}>{entry.content}</p>}
+                            {entry.content && <p style={{ margin: "0.2rem 0 0", fontSize: "max(0.88rem, var(--fs-min))", whiteSpace: "pre-wrap" }}>{entry.content}</p>}
                         </div>
                     ))}
                 </div>
@@ -364,7 +364,7 @@ function PlayerPollsPanel({ campaign, color, myParticipants, onChanged, onError,
                         <div key={poll._id} style={{ background: "var(--parchment)", border: "1px solid var(--parchment-shadow)", borderLeft: `3px solid ${poll.status === "open" ? color : "var(--ink-faded)"}`, borderRadius: "4px", padding: "0.7rem 0.9rem" }}>
                             <div style={{ marginBottom: "0.5rem" }}>
                                 <div style={{ fontWeight: 700, fontSize: "0.9rem" }}>{poll.title}</div>
-                                <span style={{ fontSize: "0.72rem", color: poll.status === "open" ? color : "var(--ink-faded)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                                <span style={{ fontSize: "max(0.72rem, var(--fs-min))", color: poll.status === "open" ? color : "var(--ink-faded)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
                                     ● {poll.status === "open" ? "Abierta" : "Cerrada"} · {totalVotes} voto{totalVotes !== 1 ? "s" : ""}
                                 </span>
                             </div>
@@ -373,12 +373,12 @@ function PlayerPollsPanel({ campaign, color, myParticipants, onChanged, onError,
                                     const votes = opt.votes || [];
                                     const votedByMe = votes.some(v => (v._id || v)?.toString() === votingCharId);
                                     return (
-                                        <li key={opt._id} style={{ display: "grid", gridTemplateColumns: "100px 1fr auto", alignItems: "center", gap: "0.5rem", fontSize: "0.85rem" }}>
+                                        <li key={opt._id} style={{ display: "grid", gridTemplateColumns: "100px 1fr auto", alignItems: "center", gap: "0.5rem", fontSize: "max(0.85rem, var(--fs-min))" }}>
                                             <span style={{ color: "var(--ink)" }}>{new Date(opt.date).toLocaleDateString("es-ES", { day: "2-digit", month: "short" })}</span>
                                             <span style={{ display: "flex", alignItems: "center", gap: "0.4rem", minWidth: 0 }}>
                                                 <BarTrack value={votes.length} max={maxVotes} color={color} />
                                                 {votes.length > 0 && (
-                                                    <span style={{ color: "var(--ink-faded)", fontSize: "0.74rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={votes.map(v => v.name).join(", ")}>
+                                                    <span style={{ color: "var(--ink-faded)", fontSize: "max(0.74rem, var(--fs-min))", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={votes.map(v => v.name).join(", ")}>
                                                         {votes.map(v => v.name).join(", ")}
                                                     </span>
                                                 )}
@@ -618,7 +618,7 @@ function CampaignCard({ campaign, colorIndex, isSelected, expanded, onToggle, on
                         {campaign.name}
                     </strong>
                     <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginTop: "0.2rem", flexWrap: "wrap" }}>
-                        <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--ink-faded)" }}>
+                        <p style={{ margin: 0, fontSize: "max(0.78rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                             {campaign.sessions?.length || 0} sesión{campaign.sessions?.length !== 1 ? "es" : ""}
                             {" · "}
                             {campaign.participants?.length || 0} aventurero{campaign.participants?.length !== 1 ? "s" : ""}
@@ -632,7 +632,7 @@ function CampaignCard({ campaign, colorIndex, isSelected, expanded, onToggle, on
             {expanded && (
                 <div style={{ padding: "0.6rem 1.1rem 0.75rem", borderTop: "1px dashed var(--parchment-shadow)" }}>
                     {campaign.description && (
-                        <p style={{ margin: "0 0 0.6rem", fontSize: "0.82rem", color: "var(--ink-faded)" }}>{campaign.description}</p>
+                        <p style={{ margin: "0 0 0.6rem", fontSize: "max(0.82rem, var(--fs-min))", color: "var(--ink-faded)" }}>{campaign.description}</p>
                     )}
                     <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
                         <button className="btn btn-small" style={{ width: "fit-content" }} onClick={e => { e.stopPropagation(); onEdit(); }}><IconEdit /> Editar</button>
@@ -771,7 +771,7 @@ function RoomModal({ campaign, onClose }) {
                     <button className="btn btn-small" onClick={onClose}>✕</button>
                 </div>
 
-                <p style={{ color: "var(--ink-faded)", fontSize: "0.85rem", marginBottom: "1rem" }}>
+                <p style={{ color: "var(--ink-faded)", fontSize: "max(0.85rem, var(--fs-min))", marginBottom: "1rem" }}>
                     Cada sesión tiene su sala. Los jugadores de la campaña entran con su
                     personaje asignado y ven el mapa que tú elijas.
                 </p>
@@ -784,7 +784,7 @@ function RoomModal({ campaign, onClose }) {
                         </select>
                     </div>
                 ) : (
-                    <p style={{ color: "var(--blood)", fontSize: "0.85rem", marginBottom: "1rem" }}>Crea una sesión en la campaña para abrir su sala.</p>
+                    <p style={{ color: "var(--blood)", fontSize: "max(0.85rem, var(--fs-min))", marginBottom: "1rem" }}>Crea una sesión en la campaña para abrir su sala.</p>
                 )}
 
                 {loading ? (
@@ -808,7 +808,7 @@ function RoomModal({ campaign, onClose }) {
 
                 {/* Participantes + botón de auto-colocar tokens */}
                 {campaign.participants?.length > 0 && (
-                    <div style={{ marginBottom: "1rem", fontSize: "0.82rem", color: "var(--ink-faded)" }}>
+                    <div style={{ marginBottom: "1rem", fontSize: "max(0.82rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }}>
                             <strong style={{ color: "var(--ink)" }}>
                                 Aventureros ({campaign.participants.length})
@@ -818,7 +818,7 @@ function RoomModal({ campaign, onClose }) {
                                 disabled={!selectedMapId || placing}
                                 onClick={placeParticipantTokens}
                                 title="Añade un token PC por cada participante que aún no tenga token en el mapa"
-                                style={{ fontSize: "0.72rem" }}
+                                style={{ fontSize: "max(0.72rem, var(--fs-min))" }}
                             >
                                 {placing ? "Colocando…" : "📍 Colocar tokens"}
                             </button>
@@ -829,7 +829,7 @@ function RoomModal({ campaign, onClose }) {
                             ))}
                         </div>
                         {placeMsg && (
-                            <p style={{ margin: "0.4rem 0 0", color: placeMsg.startsWith("✓") ? "var(--gold)" : "var(--blood)", fontSize: "0.75rem" }}>
+                            <p style={{ margin: "0.4rem 0 0", color: placeMsg.startsWith("✓") ? "var(--gold)" : "var(--blood)", fontSize: "max(0.75rem, var(--fs-min))" }}>
                                 {placeMsg}
                             </p>
                         )}
@@ -857,7 +857,7 @@ function RoomModal({ campaign, onClose }) {
                 </div>
 
                 {roomUrl && (
-                    <div style={{ background: "rgba(0,0,0,0.1)", borderRadius: 4, padding: "0.6rem 0.75rem", fontSize: "0.78rem", wordBreak: "break-all", color: "var(--ink-faded)", border: "1px solid var(--parchment-shadow)" }}>
+                    <div style={{ background: "rgba(0,0,0,0.1)", borderRadius: 4, padding: "0.6rem 0.75rem", fontSize: "max(0.78rem, var(--fs-min))", wordBreak: "break-all", color: "var(--ink-faded)", border: "1px solid var(--parchment-shadow)" }}>
                         <strong style={{ color: "var(--gold)", display: "block", marginBottom: "0.2rem" }}>✓ Enlace copiado</strong>
                         {roomUrl}
                     </div>
@@ -927,7 +927,7 @@ function CampaignDetail({ campaign, colorIndex, onClose, onSelectSession, onChan
                 <div style={{ flex: 1, minWidth: "140px" }}>
                     <h2 style={{ margin: 0, color }}>{campaign.name}</h2>
                     <div style={{ margin: "0.2rem 0" }}><StatusBadge status={campaign.status} /></div>
-                    {campaign.description && <p style={{ margin: "0.3rem 0 0", color: "var(--ink-faded)", fontSize: "0.85rem" }}>{campaign.description}</p>}
+                    {campaign.description && <p style={{ margin: "0.3rem 0 0", color: "var(--ink-faded)", fontSize: "max(0.85rem, var(--fs-min))" }}>{campaign.description}</p>}
                 </div>
                 <div style={{ display: "flex", gap: "0.4rem", flexShrink: 0, alignItems: "flex-start", flexWrap: "wrap" }}>
                     <div className="mobile-only">
@@ -1007,7 +1007,7 @@ function CampaignDetail({ campaign, colorIndex, onClose, onSelectSession, onChan
                         <p style={{ color: "var(--ink-faded)", fontSize: "0.9rem" }}>Aún no hay sesiones. Crea la primera.</p>
                     ) : (
                         <>
-                            <p style={{ margin: "0 0 0.75rem", fontSize: "0.82rem", color: "var(--ink-faded)" }}>
+                            <p style={{ margin: "0 0 0.75rem", fontSize: "max(0.82rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                                 {sessions.length} sesión{sessions.length !== 1 ? "es" : ""}
                             </p>
                             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "0.6rem" }}>
@@ -1020,13 +1020,13 @@ function CampaignDetail({ campaign, colorIndex, onClose, onSelectSession, onChan
                                             onClick={() => setExpandedSession(id => id === s._id ? null : s._id)}
                                         >
                                             <div style={{ padding: "0.65rem 0.85rem" }}>
-                                                <div style={{ fontSize: "0.68rem", color, fontFamily: "Cinzel, serif", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.15rem" }}>
+                                                <div style={{ fontSize: "max(0.68rem, var(--fs-min))", color, fontFamily: "var(--font-label)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.15rem" }}>
                                                     Sesión {i + 1}
                                                 </div>
-                                                <div style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--ink)", overflow: "hidden", textOverflow: isExp ? undefined : "ellipsis", whiteSpace: isExp ? undefined : "nowrap", marginBottom: "0.2rem" }} title={s.title}>
+                                                <div style={{ fontWeight: 700, fontSize: "max(0.88rem, var(--fs-min))", color: "var(--ink)", overflow: "hidden", textOverflow: isExp ? undefined : "ellipsis", whiteSpace: isExp ? undefined : "nowrap", marginBottom: "0.2rem" }} title={s.title}>
                                                     {s.title}
                                                 </div>
-                                                <div style={{ fontSize: "0.72rem", color: "var(--ink-faded)" }}>
+                                                <div style={{ fontSize: "max(0.72rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                                                     {s.date ? new Date(s.date).toLocaleDateString("es-ES") + " · " : ""}
                                                     {s.log?.length || 0} entrada{s.log?.length !== 1 ? "s" : ""}
                                                 </div>
@@ -1034,7 +1034,7 @@ function CampaignDetail({ campaign, colorIndex, onClose, onSelectSession, onChan
 
                                             {isExp && (
                                                 <div style={{ padding: "0.5rem 0.85rem 0.7rem", borderTop: `1px dashed ${color}44` }} onClick={e => e.stopPropagation()}>
-                                                    {s.summary && <p style={{ margin: "0 0 0.5rem", fontSize: "0.82rem", color: "var(--ink-faded)" }}>{s.summary}</p>}
+                                                    {s.summary && <p style={{ margin: "0 0 0.5rem", fontSize: "max(0.82rem, var(--fs-min))", color: "var(--ink-faded)" }}>{s.summary}</p>}
                                                     <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap" }}>
                                                         <button className="btn btn-small btn-primary" onClick={() => onSelectSession(s)}>Abrir</button>
                                                         <button className="btn btn-small" onClick={() => openEditSession(s)}><IconEdit /> Editar</button>
@@ -1172,7 +1172,7 @@ function CampaignDashboard({ campaign, color, bg }) {
                 {stats.map(({ label, value }) => (
                     <div key={label} style={{ background: bg, border: `1px solid ${color}33`, borderLeft: `3px solid ${color}`, borderRadius: "4px", padding: "0.65rem 0.85rem", textAlign: "center" }}>
                         <div className="rpg-number" style={{ fontSize: "1.6rem", fontWeight: 700, color, lineHeight: 1 }}>{value}</div>
-                        <div style={{ fontSize: "0.7rem", color: "var(--ink-faded)", textTransform: "uppercase", letterSpacing: "0.05em", marginTop: "0.25rem" }}>{label}</div>
+                        <div style={{ fontSize: "max(0.7rem, var(--fs-min))", color: "var(--ink-faded)", textTransform: "uppercase", letterSpacing: "0.05em", marginTop: "0.25rem" }}>{label}</div>
                     </div>
                 ))}
             </div>
@@ -1181,9 +1181,9 @@ function CampaignDashboard({ campaign, color, bg }) {
                 <div style={{ minWidth: 0 }}>
                     <h3 style={{ margin: "0 0 0.5rem", fontSize: "0.95rem", color }}>📅 Ritmo de juego</h3>
                     {sessionsWithDate.length === 0 ? (
-                        <p style={{ color: "var(--ink-faded)", fontSize: "0.85rem" }}>Aún no hay sesiones con fecha registrada.</p>
+                        <p style={{ color: "var(--ink-faded)", fontSize: "max(0.85rem, var(--fs-min))" }}>Aún no hay sesiones con fecha registrada.</p>
                     ) : (
-                        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "0.85rem" }}>
+                        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "max(0.85rem, var(--fs-min))" }}>
                             {lastSession && (
                                 <li><strong style={{ color: "var(--ink)" }}>Última sesión:</strong>{" "}
                                     <span style={{ color: "var(--ink-faded)" }}>{lastSession.title} · {fmtDate(lastSession.date)}</span></li>
@@ -1203,11 +1203,11 @@ function CampaignDashboard({ campaign, color, bg }) {
                 <div style={{ minWidth: 0 }}>
                     <h3 style={{ margin: "0 0 0.5rem", fontSize: "0.95rem", color }}>📖 Bitácora</h3>
                     {totalLogEntries === 0 ? (
-                        <p style={{ color: "var(--ink-faded)", fontSize: "0.85rem" }}>Aún no hay entradas registradas en el diario de sesiones.</p>
+                        <p style={{ color: "var(--ink-faded)", fontSize: "max(0.85rem, var(--fs-min))" }}>Aún no hay entradas registradas en el diario de sesiones.</p>
                     ) : (
                         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "0.35rem" }}>
                             {Object.entries(LOG_KIND_LABEL).map(([kind, label]) => (
-                                <li key={kind} style={{ display: "grid", gridTemplateColumns: "20px 1fr auto", alignItems: "center", gap: "0.4rem", fontSize: "0.85rem" }}>
+                                <li key={kind} style={{ display: "grid", gridTemplateColumns: "20px 1fr auto", alignItems: "center", gap: "0.4rem", fontSize: "max(0.85rem, var(--fs-min))" }}>
                                     <span>{LOG_KIND_ICON[kind]}</span>
                                     <span style={{ display: "flex", alignItems: "center", gap: "0.4rem", minWidth: 0 }}>
                                         <span style={{ color: "var(--ink)" }}>{label}</span>
@@ -1223,12 +1223,12 @@ function CampaignDashboard({ campaign, color, bg }) {
                 <div style={{ minWidth: 0 }}>
                     <h3 style={{ margin: "0 0 0.5rem", fontSize: "0.95rem", color }}>🎭 Asistencia</h3>
                     {attendanceRanking.length === 0 ? (
-                        <p style={{ color: "var(--ink-faded)", fontSize: "0.85rem" }}>Aún no se ha registrado la asistencia de ninguna sesión.</p>
+                        <p style={{ color: "var(--ink-faded)", fontSize: "max(0.85rem, var(--fs-min))" }}>Aún no se ha registrado la asistencia de ninguna sesión.</p>
                     ) : (
                         <>
                             <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "0.35rem" }}>
                                 {attendanceRanking.map(({ id, name, count }) => (
-                                    <li key={id} style={{ display: "grid", gridTemplateColumns: "1fr auto", alignItems: "center", gap: "0.4rem", fontSize: "0.85rem" }}>
+                                    <li key={id} style={{ display: "grid", gridTemplateColumns: "1fr auto", alignItems: "center", gap: "0.4rem", fontSize: "max(0.85rem, var(--fs-min))" }}>
                                         <span style={{ display: "flex", alignItems: "center", gap: "0.4rem", minWidth: 0 }}>
                                             <span style={{ color: "var(--ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={name}>{name}</span>
                                             <BarTrack value={count} max={sessionsWithAttendance.length} color={color} />
@@ -1247,11 +1247,11 @@ function CampaignDashboard({ campaign, color, bg }) {
                 <div style={{ minWidth: 0 }}>
                     <h3 style={{ margin: "0 0 0.5rem", fontSize: "0.95rem", color }}>⚔️ Rivales habituales</h3>
                     {topMonsters.length === 0 ? (
-                        <p style={{ color: "var(--ink-faded)", fontSize: "0.85rem" }}>Sin encuentros registrados todavía.</p>
+                        <p style={{ color: "var(--ink-faded)", fontSize: "max(0.85rem, var(--fs-min))" }}>Sin encuentros registrados todavía.</p>
                     ) : (
                         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "0.3rem" }}>
                             {topMonsters.map(([name, count]) => (
-                                <li key={name} style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem", fontSize: "0.85rem" }}>
+                                <li key={name} style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem", fontSize: "max(0.85rem, var(--fs-min))" }}>
                                     <span style={{ color: "var(--ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={name}>{name}</span>
                                     <span style={{ color, fontWeight: 700, flexShrink: 0 }}>× {count}</span>
                                 </li>
@@ -1321,7 +1321,7 @@ function MonsterDetailModal({ monsterId, onClose }) {
                                             {monster.type}{monster.subtype ? ` (${monster.subtype})` : ""}
                                         </span>
                                         <span className="badge-tag" style={{ background: "rgba(160,32,32,0.15)" }}>CR {monster.challengeRating}</span>
-                                        {monster.alignment && <span style={{ fontSize: "0.82rem", color: "var(--ink-faded)", alignSelf: "center" }}>{monster.alignment}</span>}
+                                        {monster.alignment && <span style={{ fontSize: "max(0.82rem, var(--fs-min))", color: "var(--ink-faded)", alignSelf: "center" }}>{monster.alignment}</span>}
                                     </div>
                                 </div>
                             </div>
@@ -1334,16 +1334,16 @@ function MonsterDetailModal({ monsterId, onClose }) {
                             <div><strong>Velocidad:</strong> {(monster.speed || []).join(", ") || "—"}</div>
                         </div>
 
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(50px, 1fr))", gap: "0.4rem", margin: "0.75rem 0", fontSize: "0.85rem", textAlign: "center" }}>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(50px, 1fr))", gap: "0.4rem", margin: "0.75rem 0", fontSize: "max(0.85rem, var(--fs-min))", textAlign: "center" }}>
                             {["strength","dexterity","constitution","intelligence","wisdom","charisma"].map(k => (
                                 <div key={k}>
-                                    <div style={{ fontFamily: "Cinzel, serif", fontSize: "0.65rem", color: "var(--ink-faded)", textTransform: "uppercase" }}>{k.slice(0,3)}</div>
+                                    <div style={{ fontFamily: "var(--font-label)", fontSize: "max(0.65rem, var(--fs-min))", color: "var(--ink-faded)", textTransform: "uppercase" }}>{k.slice(0,3)}</div>
                                     <strong>{abil(k)}</strong>
                                 </div>
                             ))}
                         </div>
 
-                        <div style={{ fontSize: "0.85rem", lineHeight: 1.6, marginBottom: "0.5rem" }}>
+                        <div style={{ fontSize: "max(0.85rem, var(--fs-min))", lineHeight: 1.6, marginBottom: "0.5rem" }}>
                             {monster.senses?.length > 0           && <div><strong>Sentidos:</strong> {monster.senses.join(", ")}, Percepción pasiva {monster.passivePerception}</div>}
                             {monster.languages?.length > 0        && <div><strong>Idiomas:</strong> {monster.languages.join(", ")}</div>}
                             {monster.damageResistances?.length > 0 && <div><strong>Resistencias:</strong> {monster.damageResistances.join(", ")}</div>}
@@ -1388,7 +1388,7 @@ function ActionsGroup({ actions }) {
                 <div key={k} style={{ marginTop: "0.75rem" }}>
                     <h4 style={{ borderBottom: "1px solid var(--gold)", paddingBottom: "0.2rem", marginBottom: "0.4rem" }}>{titles[k]}</h4>
                     {grouped[k].map(a => (
-                        <div key={a._id} style={{ marginBottom: "0.5rem", fontSize: "0.88rem" }}>
+                        <div key={a._id} style={{ marginBottom: "0.5rem", fontSize: "max(0.88rem, var(--fs-min))" }}>
                             <strong>{a.name}.</strong>{" "}
                             {(a.attackBonus !== undefined && a.attackBonus !== null && a.attackBonus !== "") && (
                                 <em>Ataque: {a.attackBonus >= 0 ? "+" : ""}{a.attackBonus} al golpe{a.reach && `, alcance ${a.reach}`}. Impacto: {a.damage}{a.damageType ? ` de daño ${a.damageType}` : ""}.</em>
@@ -1446,7 +1446,7 @@ function EncounterGallery({ campaign }) {
             {modalMonsterId && (
                 <MonsterDetailModal monsterId={modalMonsterId} onClose={() => setModalMonsterId(null)} />
             )}
-            <p style={{ margin: "0 0 0.75rem", fontSize: "0.82rem", color: "var(--ink-faded)" }}>
+            <p style={{ margin: "0 0 0.75rem", fontSize: "max(0.82rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                 {entries.length} criatura{entries.length !== 1 ? "s" : ""} distintas · {entries.reduce((s, e) => s + e.count, 0)} apariciones en total
             </p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))", gap: "0.6rem" }}>
@@ -1460,17 +1460,17 @@ function EncounterGallery({ campaign }) {
                             onMouseEnter={e => e.currentTarget.style.boxShadow = `0 0 0 2px ${color}66`}
                             onMouseLeave={e => e.currentTarget.style.boxShadow = "none"}
                         >
-                            <div style={{ fontWeight: 700, fontSize: "0.88rem", color, marginBottom: "0.2rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={m.name}>
+                            <div style={{ fontWeight: 700, fontSize: "max(0.88rem, var(--fs-min))", color, marginBottom: "0.2rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={m.name}>
                                 {m.name}
                             </div>
-                            <div style={{ fontSize: "0.72rem", color: "var(--ink-faded)", marginBottom: "0.35rem" }}>
+                            <div style={{ fontSize: "max(0.72rem, var(--fs-min))", color: "var(--ink-faded)", marginBottom: "0.35rem" }}>
                                 {[m.type, m.cr != null ? `CR ${m.cr}` : null].filter(Boolean).join(" · ") || "Sin datos"}
                             </div>
-                            <div style={{ fontSize: "0.8rem" }}>
+                            <div style={{ fontSize: "max(0.8rem, var(--fs-min))" }}>
                                 <strong style={{ color }}>{m.count}</strong>
                                 <span style={{ color: "var(--ink-faded)" }}> × · {m.sessions.length} sesión{m.sessions.length !== 1 ? "es" : ""}</span>
                             </div>
-                            <div style={{ fontSize: "0.68rem", color: "var(--ink-faded)", marginTop: "0.25rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={m.sessions.join(", ")}>
+                            <div style={{ fontSize: "max(0.68rem, var(--fs-min))", color: "var(--ink-faded)", marginTop: "0.25rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={m.sessions.join(", ")}>
                                 {m.sessions.join(", ")}
                             </div>
                         </div>
@@ -1523,7 +1523,7 @@ function ParticipantsPanel({ campaign, onChanged, onError, onFlash }) {
 
     return (
         <div>
-            <p style={{ margin: "0 0 0.75rem", fontSize: "0.82rem", color: "var(--ink-faded)" }}>
+            <p style={{ margin: "0 0 0.75rem", fontSize: "max(0.82rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                 {campaign.participants?.length || 0} aventurero{campaign.participants?.length !== 1 ? "s" : ""} en la campaña
             </p>
 
@@ -1535,21 +1535,21 @@ function ParticipantsPanel({ campaign, onChanged, onError, onFlash }) {
                         return (
                             <div key={c?._id || p.characterName}
                                 style={{ background: "var(--parchment)", border: "1px solid var(--parchment-shadow)", borderLeft: "3px solid var(--gold)", borderRadius: "4px", padding: "0.65rem 0.85rem" }}>
-                                <div style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--ink)", marginBottom: "0.2rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={name}>
+                                <div style={{ fontWeight: 700, fontSize: "max(0.88rem, var(--fs-min))", color: "var(--ink)", marginBottom: "0.2rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={name}>
                                     {name}
                                 </div>
                                 {c && (
-                                    <div style={{ fontSize: "0.72rem", color: "var(--ink-faded)", marginBottom: "0.4rem" }}>
+                                    <div style={{ fontSize: "max(0.72rem, var(--fs-min))", color: "var(--ink-faded)", marginBottom: "0.4rem" }}>
                                         {c.charClass} · Nv. {c.level}
                                     </div>
                                 )}
-                                <button className="btn btn-small btn-danger" style={{ fontSize: "0.72rem", padding: "0.2rem 0.5rem" }} onClick={() => remove(c?._id)}>Quitar</button>
+                                <button className="btn btn-small btn-danger" style={{ fontSize: "max(0.72rem, var(--fs-min))", padding: "0.2rem 0.5rem" }} onClick={() => remove(c?._id)}>Quitar</button>
                             </div>
                         );
                     })}
                 </div>
             ) : (
-                <p style={{ color: "var(--ink-faded)", fontSize: "0.85rem", marginBottom: "1rem" }}>Ningún aventurero todavía.</p>
+                <p style={{ color: "var(--ink-faded)", fontSize: "max(0.85rem, var(--fs-min))", marginBottom: "1rem" }}>Ningún aventurero todavía.</p>
             )}
 
             <label style={lbl}>Buscar personaje por nombre</label>
@@ -1562,9 +1562,9 @@ function ParticipantsPanel({ campaign, onChanged, onError, onFlash }) {
                         return (
                             <li key={c._id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.45rem 0.75rem", borderBottom: "1px solid var(--parchment-shadow)" }}>
                                 <div>
-                                    <strong style={{ fontSize: "0.88rem" }}>{c.name}</strong>
-                                    <span style={{ fontSize: "0.78rem", color: "var(--ink-faded)", marginLeft: "0.4rem" }}>{c.charClass} nv.{c.level}</span>
-                                    {c.user?.username && <span style={{ fontSize: "0.75rem", color: "var(--ink-faded)", marginLeft: "0.3rem" }}>— {c.user.username}</span>}
+                                    <strong style={{ fontSize: "max(0.88rem, var(--fs-min))" }}>{c.name}</strong>
+                                    <span style={{ fontSize: "max(0.78rem, var(--fs-min))", color: "var(--ink-faded)", marginLeft: "0.4rem" }}>{c.charClass} nv.{c.level}</span>
+                                    {c.user?.username && <span style={{ fontSize: "max(0.75rem, var(--fs-min))", color: "var(--ink-faded)", marginLeft: "0.3rem" }}>— {c.user.username}</span>}
                                 </div>
                                 <button className="btn btn-small btn-gold" disabled={already} onClick={() => add(c)}>{already ? "Ya está" : "Añadir"}</button>
                             </li>
@@ -1596,7 +1596,7 @@ function NotesPanel({ campaign, onChanged, onError, onFlash }) {
     return (
         <div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
-                <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--ink-faded)" }}>
+                <p style={{ margin: 0, fontSize: "max(0.82rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                     {cards.length} nota{cards.length !== 1 ? "s" : ""}
                 </p>
                 <button className="btn btn-primary btn-small" onClick={addCard} disabled={adding}>
@@ -1668,10 +1668,10 @@ function NoteCard({ note, campaignId, onDeleted, onError, onFlash }) {
                     rows={5}
                     placeholder="Escribe aquí tu nota…"
                     onClick={e => e.stopPropagation()}
-                    style={{ width: "100%", minWidth: 0, boxSizing: "border-box", resize: "vertical", background: "transparent", border: "none", outline: "none", fontSize: "0.85rem", lineHeight: 1.6, color: "var(--ink)", fontFamily: "inherit", padding: 0 }}
+                    style={{ width: "100%", minWidth: 0, boxSizing: "border-box", resize: "vertical", background: "transparent", border: "none", outline: "none", fontSize: "max(0.85rem, var(--fs-min))", lineHeight: 1.6, color: "var(--ink)", fontFamily: "inherit", padding: 0 }}
                 />
             ) : (
-                <div style={{ minHeight: "4rem", fontSize: "0.85rem", lineHeight: 1.6, whiteSpace: "pre-wrap", wordBreak: "break-word", color: content ? "var(--ink)" : "var(--ink-faded)" }}>
+                <div style={{ minHeight: "4rem", fontSize: "max(0.85rem, var(--fs-min))", lineHeight: 1.6, whiteSpace: "pre-wrap", wordBreak: "break-word", color: content ? "var(--ink)" : "var(--ink-faded)" }}>
                     {content || "Haz clic para escribir…"}
                 </div>
             )}
@@ -1679,12 +1679,12 @@ function NoteCard({ note, campaignId, onDeleted, onError, onFlash }) {
             {editing && (
                 <div style={{ borderTop: "1px dashed var(--parchment-shadow)", paddingTop: "0.4rem", display: "flex", flexDirection: "column", gap: "0.3rem" }}>
                     <div style={{ display: "flex", gap: "0.3rem" }}>
-                        <button className="btn btn-small btn-primary" style={{ flex: 1, fontSize: "0.75rem" }} onMouseDown={e => e.preventDefault()} onClick={e => { e.stopPropagation(); save(); }} disabled={!dirty || saving}>
+                        <button className="btn btn-small btn-primary" style={{ flex: 1, fontSize: "max(0.75rem, var(--fs-min))" }} onMouseDown={e => e.preventDefault()} onClick={e => { e.stopPropagation(); save(); }} disabled={!dirty || saving}>
                             {saving ? "Guardando" : "Guardar"}
                         </button>
-                        <button className="btn btn-small" style={{ flex: 1, fontSize: "0.75rem" }} onMouseDown={e => e.preventDefault()} onClick={e => { e.stopPropagation(); cancel(); }}>Cancelar</button>
+                        <button className="btn btn-small" style={{ flex: 1, fontSize: "max(0.75rem, var(--fs-min))" }} onMouseDown={e => e.preventDefault()} onClick={e => { e.stopPropagation(); cancel(); }}>Cancelar</button>
                     </div>
-                    <button className="btn btn-small btn-danger" style={{ fontSize: "0.75rem" }} onMouseDown={e => e.preventDefault()} onClick={e => { e.stopPropagation(); remove(); }}>Eliminar</button>
+                    <button className="btn btn-small btn-danger" style={{ fontSize: "max(0.75rem, var(--fs-min))" }} onMouseDown={e => e.preventDefault()} onClick={e => { e.stopPropagation(); remove(); }}>Eliminar</button>
                 </div>
             )}
         </div>
@@ -1730,7 +1730,7 @@ function CalendarPanel({ campaign, color, bg, onSelectSession }) {
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "0.3rem", marginBottom: "0.3rem" }}>
                 {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map(d => (
-                    <div key={d} style={{ textAlign: "center", fontSize: "0.68rem", color: "var(--ink-faded)", textTransform: "uppercase", letterSpacing: "0.05em" }}>{d}</div>
+                    <div key={d} style={{ textAlign: "center", fontSize: "max(0.68rem, var(--fs-min))", color: "var(--ink-faded)", textTransform: "uppercase", letterSpacing: "0.05em" }}>{d}</div>
                 ))}
             </div>
 
@@ -1746,13 +1746,13 @@ function CalendarPanel({ campaign, color, bg, onSelectSession }) {
                         }}>
                             {d != null && (
                                 <>
-                                    <div style={{ fontSize: "0.7rem", color: "var(--ink-faded)", marginBottom: "0.15rem" }}>{d}</div>
+                                    <div style={{ fontSize: "max(0.7rem, var(--fs-min))", color: "var(--ink-faded)", marginBottom: "0.15rem" }}>{d}</div>
                                     {daySessions.map(s => (
                                         <button
                                             key={s._id}
                                             onClick={() => onSelectSession(s)}
                                             title={s.title}
-                                            style={{ display: "block", width: "100%", textAlign: "left", background: "none", border: "none", padding: "0.05rem 0", cursor: "pointer", color, fontWeight: 700, fontSize: "0.7rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+                                            style={{ display: "block", width: "100%", textAlign: "left", background: "none", border: "none", padding: "0.05rem 0", cursor: "pointer", color, fontWeight: 700, fontSize: "max(0.7rem, var(--fs-min))", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
                                         >
                                             ▸ {s.title}
                                         </button>
@@ -1794,14 +1794,14 @@ function TimelinePanel({ campaign, color, onSelectSession }) {
                 {entries.map(({ entry, session }, i) => (
                     <div key={entry._id} style={{ position: "relative", marginBottom: i === entries.length - 1 ? 0 : "1.2rem" }}>
                         <span style={{ position: "absolute", left: "-1.97rem", top: "0.2rem", width: "0.7rem", height: "0.7rem", borderRadius: "50%", background: color, border: "2px solid var(--parchment)" }} />
-                        <div style={{ fontSize: "0.72rem", color: "var(--ink-faded)", marginBottom: "0.2rem" }}>
+                        <div style={{ fontSize: "max(0.72rem, var(--fs-min))", color: "var(--ink-faded)", marginBottom: "0.2rem" }}>
                             {new Date(entry.createdAt).toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" })}
                             {" · "}
                             <button onClick={() => onSelectSession(session)} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", color, fontWeight: 700, textDecoration: "underline dotted", textUnderlineOffset: "2px", fontSize: "inherit" }}>
                                 {session.title}
                             </button>
                         </div>
-                        <p style={{ margin: 0, fontSize: "0.88rem", whiteSpace: "pre-wrap", lineHeight: 1.55 }}>{entry.content}</p>
+                        <p style={{ margin: 0, fontSize: "max(0.88rem, var(--fs-min))", whiteSpace: "pre-wrap", lineHeight: 1.55 }}>{entry.content}</p>
                     </div>
                 ))}
             </div>
@@ -1882,8 +1882,8 @@ function TemplatesPanel({ campaign, onChanged, onError, onFlash }) {
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "0.6rem" }}>
                     {templates.map(t => (
                         <div key={t._id} style={{ background: "var(--parchment)", border: "1px solid var(--parchment-shadow)", borderLeft: "3px solid var(--gold)", borderRadius: "4px", padding: "0.65rem 0.85rem" }}>
-                            <div style={{ fontWeight: 700, fontSize: "0.88rem", marginBottom: "0.25rem" }}>{t.name}</div>
-                            <div style={{ fontSize: "0.78rem", color: "var(--ink-faded)", marginBottom: "0.5rem" }}>
+                            <div style={{ fontWeight: 700, fontSize: "max(0.88rem, var(--fs-min))", marginBottom: "0.25rem" }}>{t.name}</div>
+                            <div style={{ fontSize: "max(0.78rem, var(--fs-min))", color: "var(--ink-faded)", marginBottom: "0.5rem" }}>
                                 {(t.monsters || []).length === 0 ? "Sin monstruos" : (t.monsters || []).map(m => m?.name).filter(Boolean).join(", ")}
                             </div>
                             <div style={{ display: "flex", gap: "0.3rem" }}>
@@ -1985,7 +1985,7 @@ function PollsPanel({ campaign, color, bg, onChanged, onError, onFlash }) {
                                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem", marginBottom: "0.5rem" }}>
                                     <div>
                                         <div style={{ fontWeight: 700, fontSize: "0.9rem" }}>{poll.title}</div>
-                                        <span style={{ fontSize: "0.72rem", color: poll.status === "open" ? color : "var(--ink-faded)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                                        <span style={{ fontSize: "max(0.72rem, var(--fs-min))", color: poll.status === "open" ? color : "var(--ink-faded)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
                                             ● {poll.status === "open" ? "Abierta" : "Cerrada"} · {totalVotes} voto{totalVotes !== 1 ? "s" : ""}
                                         </span>
                                     </div>
@@ -1998,12 +1998,12 @@ function PollsPanel({ campaign, color, bg, onChanged, onError, onFlash }) {
                                     {poll.options.map(opt => {
                                         const votes = opt.votes || [];
                                         return (
-                                            <li key={opt._id} style={{ display: "grid", gridTemplateColumns: "100px 1fr auto", alignItems: "center", gap: "0.4rem", fontSize: "0.85rem" }}>
+                                            <li key={opt._id} style={{ display: "grid", gridTemplateColumns: "100px 1fr auto", alignItems: "center", gap: "0.4rem", fontSize: "max(0.85rem, var(--fs-min))" }}>
                                                 <span style={{ color: "var(--ink)" }}>{new Date(opt.date).toLocaleDateString("es-ES", { day: "2-digit", month: "short" })}</span>
                                                 <span style={{ display: "flex", alignItems: "center", gap: "0.4rem", minWidth: 0 }}>
                                                     <BarTrack value={votes.length} max={maxVotes} color={color} />
                                                     {votes.length > 0 && (
-                                                        <span style={{ color: "var(--ink-faded)", fontSize: "0.75rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={votes.map(v => v.name).join(", ")}>
+                                                        <span style={{ color: "var(--ink-faded)", fontSize: "max(0.75rem, var(--fs-min))", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={votes.map(v => v.name).join(", ")}>
                                                             {votes.map(v => v.name).join(", ")}
                                                         </span>
                                                     )}
@@ -2042,7 +2042,7 @@ function SharedNotesPanel({ campaign, onChanged, onError, onFlash }) {
         <div>
             <p style={hint}>Estas notas son visibles para todos los aventureros que participan en la campaña — úsalas para compartir resúmenes, pistas o avisos.</p>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "0.5rem 0 0.75rem" }}>
-                <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--ink-faded)" }}>
+                <p style={{ margin: 0, fontSize: "max(0.82rem, var(--fs-min))", color: "var(--ink-faded)" }}>
                     {cards.length} nota{cards.length !== 1 ? "s" : ""} compartida{cards.length !== 1 ? "s" : ""}
                 </p>
                 <button className="btn btn-primary btn-small" onClick={addCard} disabled={adding}>+ Nueva nota</button>
@@ -2102,10 +2102,10 @@ function SharedNoteCard({ note, campaignId, onDeleted, onError, onFlash }) {
                     rows={5}
                     placeholder="Escribe una nota visible para tus aventureros…"
                     onClick={e => e.stopPropagation()}
-                    style={{ width: "100%", minWidth: 0, boxSizing: "border-box", resize: "vertical", background: "transparent", border: "none", outline: "none", fontSize: "0.85rem", lineHeight: 1.6, color: "var(--ink)", fontFamily: "inherit", padding: 0 }}
+                    style={{ width: "100%", minWidth: 0, boxSizing: "border-box", resize: "vertical", background: "transparent", border: "none", outline: "none", fontSize: "max(0.85rem, var(--fs-min))", lineHeight: 1.6, color: "var(--ink)", fontFamily: "inherit", padding: 0 }}
                 />
             ) : (
-                <div style={{ minHeight: "4rem", fontSize: "0.85rem", lineHeight: 1.6, whiteSpace: "pre-wrap", wordBreak: "break-word", color: content ? "var(--ink)" : "var(--ink-faded)" }}>
+                <div style={{ minHeight: "4rem", fontSize: "max(0.85rem, var(--fs-min))", lineHeight: 1.6, whiteSpace: "pre-wrap", wordBreak: "break-word", color: content ? "var(--ink)" : "var(--ink-faded)" }}>
                     {content || "Haz clic para escribir…"}
                 </div>
             )}
@@ -2113,12 +2113,12 @@ function SharedNoteCard({ note, campaignId, onDeleted, onError, onFlash }) {
             {editing && (
                 <div style={{ borderTop: "1px dashed var(--parchment-shadow)", paddingTop: "0.4rem", display: "flex", flexDirection: "column", gap: "0.3rem" }}>
                     <div style={{ display: "flex", gap: "0.3rem" }}>
-                        <button className="btn btn-small btn-primary" style={{ flex: 1, fontSize: "0.75rem" }} onMouseDown={e => e.preventDefault()} onClick={e => { e.stopPropagation(); save(); }} disabled={!dirty || saving}>
+                        <button className="btn btn-small btn-primary" style={{ flex: 1, fontSize: "max(0.75rem, var(--fs-min))" }} onMouseDown={e => e.preventDefault()} onClick={e => { e.stopPropagation(); save(); }} disabled={!dirty || saving}>
                             {saving ? "Guardando" : "Guardar"}
                         </button>
-                        <button className="btn btn-small" style={{ flex: 1, fontSize: "0.75rem" }} onMouseDown={e => e.preventDefault()} onClick={e => { e.stopPropagation(); cancel(); }}>Cancelar</button>
+                        <button className="btn btn-small" style={{ flex: 1, fontSize: "max(0.75rem, var(--fs-min))" }} onMouseDown={e => e.preventDefault()} onClick={e => { e.stopPropagation(); cancel(); }}>Cancelar</button>
                     </div>
-                    <button className="btn btn-small btn-danger" style={{ fontSize: "0.75rem" }} onMouseDown={e => e.preventDefault()} onClick={e => { e.stopPropagation(); remove(); }}>Eliminar</button>
+                    <button className="btn btn-small btn-danger" style={{ fontSize: "max(0.75rem, var(--fs-min))" }} onMouseDown={e => e.preventDefault()} onClick={e => { e.stopPropagation(); remove(); }}>Eliminar</button>
                 </div>
             )}
         </div>
@@ -2208,8 +2208,8 @@ function SessionView({ campaign, colorIndex, session, onBack, onChanged, onError
                     <h2 style={{ margin: 0, fontSize: "1.1rem", color: sessionColor }}>
                         Sesión {sessionIndex + 1}: {session.title}
                     </h2>
-                    {session.date && <p style={{ margin: "0.15rem 0 0", fontSize: "0.8rem", color: "var(--ink-faded)" }}>{new Date(session.date).toLocaleDateString("es-ES")}</p>}
-                    {session.summary && <p style={{ margin: "0.4rem 0 0", fontSize: "0.85rem", color: "var(--ink-faded)" }}>{session.summary}</p>}
+                    {session.date && <p style={{ margin: "0.15rem 0 0", fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)" }}>{new Date(session.date).toLocaleDateString("es-ES")}</p>}
+                    {session.summary && <p style={{ margin: "0.4rem 0 0", fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)" }}>{session.summary}</p>}
                     <button className="btn btn-primary" style={{ marginTop: "0.6rem" }}
                         onClick={() => navigate(`/campaigns/${campaign._id}/sessions/${session._id}/play`)}>
                         ⚔️ Abrir sala
@@ -2219,7 +2219,7 @@ function SessionView({ campaign, colorIndex, session, onBack, onChanged, onError
 
             {/* Formulario nueva entrada */}
             <div className="scroll-card" style={{ padding: "1rem", marginBottom: "1.25rem", background: "rgba(0,0,0,0.03)" }}>
-                <p style={{ margin: "0 0 0.6rem", fontWeight: 600, fontSize: "0.85rem", textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--ink-faded)" }}>
+                <p style={{ margin: "0 0 0.6rem", fontWeight: 600, fontSize: "max(0.85rem, var(--fs-min))", textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--ink-faded)" }}>
                     Añadir al log
                 </p>
                 <div style={{ display: "flex", gap: "0.4rem", marginBottom: "0.6rem", flexWrap: "wrap" }}>
@@ -2269,7 +2269,7 @@ function SessionView({ campaign, colorIndex, session, onBack, onChanged, onError
                     onKeyDown={e => { if (e.key === "Enter" && e.ctrlKey) addEntry(); }}
                 />
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "0.5rem" }}>
-                    <span style={{ fontSize: "0.75rem", color: "var(--ink-faded)" }}>Ctrl+Enter para añadir</span>
+                    <span style={{ fontSize: "max(0.75rem, var(--fs-min))", color: "var(--ink-faded)" }}>Ctrl+Enter para añadir</span>
                     <button className="btn btn-primary" onClick={addEntry} disabled={adding}>
                         {adding ? "Añadiendo…" : `+ ${LOG_KIND_LABEL[logKind]}`}
                     </button>
@@ -2304,7 +2304,7 @@ function SessionView({ campaign, colorIndex, session, onBack, onChanged, onError
                     </div>
 
                     {filteredLog.length === 0 ? (
-                        <p style={{ color: "var(--ink-faded)", fontSize: "0.88rem", textAlign: "center" }}>Ninguna entrada coincide con la búsqueda o el filtro.</p>
+                        <p style={{ color: "var(--ink-faded)", fontSize: "max(0.88rem, var(--fs-min))", textAlign: "center" }}>Ninguna entrada coincide con la búsqueda o el filtro.</p>
                     ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
                     {filteredLog.map(entry => (
@@ -2327,7 +2327,7 @@ function SessionView({ campaign, colorIndex, session, onBack, onChanged, onError
                                 <>
                                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem" }}>
                                         <div style={{ flex: 1 }}>
-                                            <span style={{ fontSize: "0.72rem", color: "var(--ink-faded)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                                            <span style={{ fontSize: "max(0.72rem, var(--fs-min))", color: "var(--ink-faded)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                                                 {LOG_KIND_ICON[entry.kind]} {LOG_KIND_LABEL[entry.kind]}
                                                 {" · "}
                                                 {new Date(entry.createdAt).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}
@@ -2346,7 +2346,7 @@ function SessionView({ campaign, colorIndex, session, onBack, onChanged, onError
                                                     </span>
                                                 );
                                                 return (
-                                                    <div style={{ margin: "0.15rem 0 0", fontSize: "0.85rem", fontWeight: 600, display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
+                                                    <div style={{ margin: "0.15rem 0 0", fontSize: "max(0.85rem, var(--fs-min))", fontWeight: 600, display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
                                                         {monsters.length
                                                             ? monsters.map(m => monsterBtn(m))
                                                             : legacy?._id
@@ -2356,7 +2356,7 @@ function SessionView({ campaign, colorIndex, session, onBack, onChanged, onError
                                                     </div>
                                                 );
                                             })()}
-                                            {entry.content && <p style={{ margin: "0.2rem 0 0", fontSize: "0.88rem", whiteSpace: "pre-wrap" }}>{entry.content}</p>}
+                                            {entry.content && <p style={{ margin: "0.2rem 0 0", fontSize: "max(0.88rem, var(--fs-min))", whiteSpace: "pre-wrap" }}>{entry.content}</p>}
                                         </div>
                                         <div style={{ display: "flex", gap: "0.25rem", flexShrink: 0 }}>
                                             {entry.kind !== "encounter" && (
@@ -2489,7 +2489,7 @@ function MonsterPicker({ value, onChange, campaignMonsters }) {
                     {value.map(id => {
                         const m = allKnown.find(x => x._id === id);
                         return (
-                            <span key={id} style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", padding: "0.2rem 0.6rem", background: "rgba(139,0,0,0.12)", border: "1px solid rgba(139,0,0,0.25)", borderRadius: "4px", fontSize: "0.83rem" }}>
+                            <span key={id} style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", padding: "0.2rem 0.6rem", background: "rgba(139,0,0,0.12)", border: "1px solid rgba(139,0,0,0.25)", borderRadius: "4px", fontSize: "max(0.83rem, var(--fs-min))" }}>
                                 ⚔️ {m?.name ?? "Monstruo"}
                                 <button style={{ background: "none", border: "none", cursor: "pointer", padding: 0, lineHeight: 1, color: "var(--blood)", fontSize: "1rem" }} onClick={() => remove(id)}>×</button>
                             </span>
@@ -2511,9 +2511,9 @@ function MonsterPicker({ value, onChange, campaignMonsters }) {
 
             <ul style={{ listStyle: "none", padding: 0, marginTop: 0, border: "1px solid var(--parchment-shadow)", borderRadius: "4px", overflow: "hidden", maxHeight: "160px", overflowY: "auto" }}>
                 {loading ? (
-                    <li style={{ padding: "0.45rem 0.75rem", color: "var(--ink-faded)", fontSize: "0.85rem" }}>Cargando…</li>
+                    <li style={{ padding: "0.45rem 0.75rem", color: "var(--ink-faded)", fontSize: "max(0.85rem, var(--fs-min))" }}>Cargando…</li>
                 ) : filtered.length === 0 ? (
-                    <li style={{ padding: "0.45rem 0.75rem", color: "var(--ink-faded)", fontSize: "0.85rem" }}>
+                    <li style={{ padding: "0.45rem 0.75rem", color: "var(--ink-faded)", fontSize: "max(0.85rem, var(--fs-min))" }}>
                         {filter === "campaign" ? "Sin monstruos en el pool de esta campaña." : "Sin resultados."}
                     </li>
                 ) : filtered.map(m => {
@@ -2524,8 +2524,8 @@ function MonsterPicker({ value, onChange, campaignMonsters }) {
                             onClick={() => selected ? remove(m._id) : add(m)}
                             style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.45rem 0.75rem", borderBottom: "1px solid var(--parchment-shadow)", cursor: "pointer", background: selected ? "rgba(139,0,0,0.07)" : undefined }}
                         >
-                            <span style={{ fontSize: "0.88rem" }}>{selected ? "✓ " : ""}{m.name}</span>
-                            <span style={{ color: "var(--ink-faded)", fontSize: "0.78rem" }}>CR {m.challengeRating}</span>
+                            <span style={{ fontSize: "max(0.88rem, var(--fs-min))" }}>{selected ? "✓ " : ""}{m.name}</span>
+                            <span style={{ color: "var(--ink-faded)", fontSize: "max(0.78rem, var(--fs-min))" }}>CR {m.challengeRating}</span>
                         </li>
                     );
                 })}
@@ -2583,7 +2583,7 @@ function MonsterStatModal({ monsterId, onClose }) {
                                 )}
                                 <div>
                                     <h3 style={{ margin: "0 0 0.3rem" }}>{monster.name}</h3>
-                                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", fontSize: "0.85rem" }}>
+                                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", fontSize: "max(0.85rem, var(--fs-min))" }}>
                                         <span className="badge-tag">{monster.size}</span>
                                         {(() => {
                                             const { color, bg } = monsterTypeColor(monster.type);
@@ -2596,7 +2596,7 @@ function MonsterStatModal({ monsterId, onClose }) {
                                         <span className="badge-tag" style={{ background: "rgba(160,32,32,0.15)" }}>CR {monster.challengeRating}</span>
                                         {monster.isPublic && <span className="badge-tag" style={{ background: "rgba(59,109,255,0.15)", color: "#3b6dff" }}>SRD</span>}
                                     </div>
-                                    <p style={{ margin: "0.3rem 0 0", fontSize: "0.85rem", color: "var(--ink-faded)" }}>{monster.alignment}</p>
+                                    <p style={{ margin: "0.3rem 0 0", fontSize: "max(0.85rem, var(--fs-min))", color: "var(--ink-faded)" }}>{monster.alignment}</p>
                                 </div>
                             </div>
 
@@ -2608,17 +2608,17 @@ function MonsterStatModal({ monsterId, onClose }) {
                             </div>
 
                             {/* Atributos */}
-                            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(50px, 1fr))", gap: "0.4rem", margin: "0.75rem 0 1rem", fontSize: "0.85rem", textAlign: "center", borderTop: "1px dashed var(--parchment-shadow)", paddingTop: "0.75rem" }}>
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(50px, 1fr))", gap: "0.4rem", margin: "0.75rem 0 1rem", fontSize: "max(0.85rem, var(--fs-min))", textAlign: "center", borderTop: "1px dashed var(--parchment-shadow)", paddingTop: "0.75rem" }}>
                                 {["strength","dexterity","constitution","intelligence","wisdom","charisma"].map(k => (
                                     <div key={k}>
-                                        <div style={{ fontFamily: "Cinzel,serif", fontSize: "0.68rem", color: "var(--ink-faded)", textTransform: "uppercase" }}>{k.slice(0,3)}</div>
+                                        <div style={{ fontFamily: "var(--font-label)", fontSize: "max(0.68rem, var(--fs-min))", color: "var(--ink-faded)", textTransform: "uppercase" }}>{k.slice(0,3)}</div>
                                         <strong>{abil(monster, k)}</strong>
                                     </div>
                                 ))}
                             </div>
 
                             {/* Sentidos y resistencias */}
-                            <div style={{ fontSize: "0.85rem", lineHeight: 1.7, marginBottom: "0.75rem" }}>
+                            <div style={{ fontSize: "max(0.85rem, var(--fs-min))", lineHeight: 1.7, marginBottom: "0.75rem" }}>
                                 {monster.senses?.length > 0     && <div><strong>Sentidos:</strong> {monster.senses.join(", ")}, Percepción pasiva {monster.passivePerception}</div>}
                                 {monster.languages?.length > 0  && <div><strong>Idiomas:</strong> {monster.languages.join(", ")}</div>}
                                 {monster.damageResistances?.length > 0  && <div><strong>Resistencias:</strong> {monster.damageResistances.join(", ")}</div>}
@@ -2683,5 +2683,5 @@ function MonsterActionsGroup({ actions }) {
 
 const emptyCampaignForm = () => ({ name: "", description: "", status: "planning", notes: "" });
 const emptySessionForm  = () => ({ title: "", date: "", summary: "", duration: "", attendees: [] });
-const lbl  = { display: "block", marginBottom: "0.25rem", fontWeight: 600, fontSize: "0.85rem" };
-const hint = { fontSize: "0.8rem", color: "var(--ink-faded)", marginTop: "0.4rem" };
+const lbl  = { display: "block", marginBottom: "0.25rem", fontWeight: 600, fontSize: "max(0.85rem, var(--fs-min))" };
+const hint = { fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)", marginTop: "0.4rem" };
