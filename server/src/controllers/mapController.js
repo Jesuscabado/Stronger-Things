@@ -1,4 +1,5 @@
 import * as mapService from "../services/mapService.js";
+import * as tokenTemplateService from "../services/tokenTemplateService.js";
 import { notifyMapChanged } from "../socket/index.js";
 
 const handleStatusError = (error, res, next) => {
@@ -48,4 +49,20 @@ export const generateMap = async (req, res, next) => {
         const result = await mapService.generateFromPrompt(prompt, options, req.user._id);
         res.status(201).json(result);
     } catch (err) { handleStatusError(err, res, next); }
+};
+
+// ─── Tokens guardados (pestaña "Creados") ─────────────────────────────────────
+export const listTokenTemplates = async (req, res, next) => {
+    try { res.json(await tokenTemplateService.list()); }
+    catch (err) { handleStatusError(err, res, next); }
+};
+
+export const saveTokenTemplate = async (req, res, next) => {
+    try { res.status(201).json(await tokenTemplateService.save(req.body, req.user)); }
+    catch (err) { handleStatusError(err, res, next); }
+};
+
+export const deleteTokenTemplate = async (req, res, next) => {
+    try { res.json(await tokenTemplateService.remove(req.params.id, req.user)); }
+    catch (err) { handleStatusError(err, res, next); }
 };

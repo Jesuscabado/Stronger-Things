@@ -8,5 +8,9 @@ export const mapsApi = {
     create:   (data)              => api.post(base, data),
     update:   (id, data)          => api.put(`${base}/${id}`, data),
     remove:   (id)                => api.del(`${base}/${id}`),
-    generate: (prompt, options)   => api.post(`${base}/generate`, { prompt, options })
+    generate: (prompt, options)   => api.post(`${base}/generate`, { prompt, options }),
+    // Tokens guardados en la pestaña "Creados", comunes a todos los mapas
+    templates:      ()            => api.get(`${base}/token-templates`),
+    saveTemplate:   (token)       => api.post(`${base}/token-templates`, token),
+    removeTemplate: (id)          => api.del(`${base}/token-templates/${id}`)
 };

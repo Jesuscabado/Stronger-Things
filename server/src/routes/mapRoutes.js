@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
-    listMaps, getMap, createMap, updateMap, deleteMap, generateMap
+    listMaps, getMap, createMap, updateMap, deleteMap, generateMap,
+    listTokenTemplates, saveTokenTemplate, deleteTokenTemplate
 } from "../controllers/mapController.js";
 import { authRequired }              from "../middlewares/authRequired.js";
 import { featureRequired }           from "../middlewares/featureRequired.js";
@@ -24,6 +25,11 @@ router.use(featureRequired("maps"));
 // como un ObjectId (validateObjectId lo rechazaría de todos modos, pero
 // es más limpio tener la ruta explícita primero).
 router.post("/generate", generateLimit, validateBody(["prompt"]), generateMap);
+
+// Tokens guardados, comunes a todos los mapas (antes de /:id)
+router.get("/token-templates",        listTokenTemplates);
+router.post("/token-templates",       validateBody(["name", "kind"]), saveTokenTemplate);
+router.delete("/token-templates/:id", validateObjectId(), deleteTokenTemplate);
 
 router.get("/",    listMaps);
 router.post("/",   validateBody(["name"]), createMap);

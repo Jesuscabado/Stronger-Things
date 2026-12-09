@@ -13,6 +13,8 @@ import { useAssetPack } from "../hooks/useAssetPack.js";
 import { useDecorEditor } from "../hooks/useDecorEditor.js";
 import TokenFigure from "../components/maps/TokenFigure.jsx";
 import { useMapWatch } from "../hooks/useMapSocket.js";
+import SavedTokensPanel from "../components/maps/SavedTokensPanel.jsx";
+import { tokenFromTemplate } from "../../../server/src/shared/tokenTemplate.js";
 
 const CELL = 32;
 
@@ -95,6 +97,7 @@ export default function MapEditorPage() {
 // ─── Editor ───────────────────────────────────────────────────────────────────
 
 function Editor() {
+    const { user } = useAuth();
     const { id } = useParams();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
@@ -124,6 +127,30 @@ function Editor() {
     const [propMenu, setPropMenu] = useState(null); // { propId, x, y }
 
     const assetPack = useAssetPack();
+
+    // Tokens guardados (pestaña Tokens → Creados), comunes a todos los mapas
+    const [tokenMode, setTokenMode]         = useState("new");
+    const [templates, setTemplates]         = useState([]);
+    const [templatesError, setTemplatesError] = useState("");
+    const [selectedTemplate, setSelectedTemplate] = useState(null);
+    useEffect(() => {
+        mapsApi.templates().then(setTemplates).catch(err => setTemplatesError(err.message));
+    }, []);
+    const saveTemplate = async (token) => {
+        try {
+            const saved = await mapsApi.saveTemplate(token);
+            setTemplates(prev => [...prev.filter(t => t._id !== saved._id), saved].sort((a, b) => a.name.localeCompare(b.name)));
+            flash(`«${saved.name}» guardado en Creados`);
+        } catch (err) { setError(err.message); }
+    };
+    const removeTemplate = async (template) => {
+        if (!confirm(`¿Borrar «${template.name}» de Creados? Los tokens ya colocados en los mapas no cambian.`)) return;
+        try {
+            await mapsApi.removeTemplate(template._id);
+            setTemplates(prev => prev.filter(t => t._id !== template._id));
+            if (selectedTemplate === template._id) setSelectedTemplate(null);
+        } catch (err) { setError(err.message); }
+    };
 
     // Si se llega desde una sala en vivo, hay botón para volver a ella
     const returnParams = new URLSearchParams(window.location.search);
@@ -258,9 +285,14 @@ function Editor() {
         const stage = e.target.getStage();
         if (!stage) return;
         const { col, row } = cellFromStage(stage);
+        const template = tokenMode === "saved" && templates.find(t => t._id === selectedTemplate);
+        if (tokenMode === "saved" && !template) return;
         // Only add if no token occupies this exact cell
         setMapData(prev => {
             if (prev.tokens.some(t => t.x === col && t.y === row)) return prev;
+            if (template) {
+                return { ...prev, tokens: [...prev.tokens, tokenFromTemplate(template, { x: col, y: row, id: crypto.randomUUID() })] };
+            }
             return {
                 ...prev,
                 tokens: [
@@ -465,6 +497,18 @@ function Editor() {
                         selectedTile={selectedTile}
                         setSelectedTile={setSelectedTile}
                         assetPack={assetPack}
+                        tokensPanel={
+                            <SavedTokensPanel
+                                mode={tokenMode}
+                                onMode={setTokenMode}
+                                templates={templates}
+                                selectedId={selectedTemplate}
+                                onSelect={setSelectedTemplate}
+                                onDelete={removeTemplate}
+                                canDelete={t => user?.role === "admin" || t.createdBy?._id === user?._id}
+                                error={templatesError}
+                            />
+                        }
                         decorPanel={
                             <DecorPanel
                                 assetPack={assetPack}
@@ -631,6 +675,7 @@ function Editor() {
                         token={ctxToken}
                         onUpdate={updateToken}
                         onDelete={() => deleteToken(ctxMenu.tokenId)}
+                        onSaveTemplate={saveTemplate}
                         onClose={() => setCtxMenu(null)}
                         onViewLinked={(type, id) => {
                             setCtxMenu(null);
@@ -662,7 +707,7 @@ function Editor() {
 
 // ─── Palette ──────────────────────────────────────────────────────────────────
 
-function Palette({ activeTab, setActiveTab, selectedTile, setSelectedTile, decorPanel, assetPack }) {
+function Palette({ activeTab, setActiveTab, selectedTile, setSelectedTile, decorPanel, tokensPanel, assetPack }) {
     const imported = (category) => assetPack.tiles.filter(t => t.category === category);
     // Los de serie con dibujo nuevo lo estrenan; los sustituidos desaparecen
     const builtIn = (list) => list
@@ -721,12 +766,7 @@ function Palette({ activeTab, setActiveTab, selectedTile, setSelectedTile, decor
                             />
                         ))}
                     </div>
-                ) : (
-                    <p style={{ fontSize: "0.72rem", color: "#887755", lineHeight: 1.5, margin: 0 }}>
-                        Haz clic en el mapa para añadir un token.<br /><br />
-                        Clic derecho sobre un token existente para editar su nombre, HP o eliminarlo.
-                    </p>
-                )}
+                ) : tokensPanel}
             </div>
 
             {/* Hint */}
@@ -812,7 +852,7 @@ function TokenShape({ token, tokenImg, onDragEnd, onContextMenu }) {
 
 // ─── Token context menu ───────────────────────────────────────────────────────
 
-function TokenContextMenu({ token, onUpdate, onDelete, onClose, onViewLinked, packTokens = [] }) {
+function TokenContextMenu({ token, onUpdate, onDelete, onSaveTemplate, onClose, onViewLinked, packTokens = [] }) {
     const [name,    setName]    = useState(token.name  ?? "");
     const [kind,    setKind]    = useState(token.kind  ?? "npc");
     const [color,   setColor]   = useState(token.color ?? "#6b4226");
@@ -885,7 +925,7 @@ function TokenContextMenu({ token, onUpdate, onDelete, onClose, onViewLinked, pa
         setSearchRes([]);
     };
 
-    const handleSave = () => {
+    const buildUpdated = () => {
         const updated = { ...token, name, kind, color, tokenImg: tokenImg || undefined };
         if (hp !== "" && hp !== undefined) {
             updated.hp = { current: Number(hp), max: token.hp?.max ?? Number(hp) };
@@ -900,7 +940,16 @@ function TokenContextMenu({ token, onUpdate, onDelete, onClose, onViewLinked, pa
             updated.monster = undefined;
             updated.object  = undefined;
         }
+        // conserva el nombre del vínculo para mostrarlo en Creados sin recargar
+        if (updated.monster && linkedMonsterName) updated.monster = { _id: linkedMonsterId, name: linkedMonsterName };
+        if (updated.object && linkedObjectName) updated.object = { _id: linkedObjectId, name: linkedObjectName };
+        return updated;
+    };
+    const handleSave = () => onUpdate(buildUpdated());
+    const handleSaveTemplate = () => {
+        const updated = buildUpdated();
         onUpdate(updated);
+        onSaveTemplate(updated);
     };
 
     const lbl = { fontSize: "0.72rem", display: "block", marginBottom: "0.2rem", color: "var(--ink-faded)" };
@@ -1068,6 +1117,12 @@ function TokenContextMenu({ token, onUpdate, onDelete, onClose, onViewLinked, pa
                     Eliminar
                 </button>
             </div>
+            {kind !== "pc" && (
+                <button className="btn btn-small" style={{ width: "100%", marginTop: "0.4rem" }} onClick={handleSaveTemplate}
+                    title="Lo guarda para colocarlo en cualquier mapa desde Tokens → Creados">
+                    ★ Guardar en Creados
+                </button>
+            )}
         </div>
     );
 }
