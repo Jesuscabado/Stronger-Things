@@ -8,8 +8,13 @@ const GROUP_NAMES = {
     ruinas: "Ruinas", "ruinas-oscuras": "Ruinas oscuras", tumbas: "Tumbas", huesos: "Huesos", "no-muertos": "No muertos",
     "arboles-muertos": "Árboles muertos", "restos-muertos": "Tocones muertos", espinos: "Espinos", plantas: "Plantas y flores",
     rocas: "Rocas", cristales: "Cristales", mazmorra: "Mazmorra", tesoro: "Tesoro", capilla: "Capilla", vallas: "Verjas",
-    puertas: "Puertas"
+    puertas: "Puertas", templo: "Templo"
 };
+
+// Pack de assets del que sale cada escenario
+const SCENE_PREFIX = "escenario:";
+const SCENE_PACKS = { bosque: "arboles" };
+const packOfScene = (id) => SCENE_PACKS[id] ?? id;
 
 const field = { width: "100%", background: "#2e1a0e", color: "#e8d5b7", border: "1px solid #4a3820", borderRadius: 4, padding: "0.25rem", fontSize: "0.72rem", boxSizing: "border-box", margin: 0 };
 const button = { ...field, cursor: "pointer" };
@@ -39,14 +44,23 @@ export default function DecorPanel({ assetPack, selected, onSelect, zone, markin
     const groups = [...new Set(assetPack.assets.map(a => a.group))]
         .sort((a, b) => (GROUP_NAMES[a] ?? a).localeCompare(GROUP_NAMES[b] ?? b, "es"));
     const shownScene = scene || scenes[0]?.id;
-    const shownGroup = group || groups[0];
+    // Además de por categoría, los objetos se pueden ver por escenario: todos los del pack que usa
+    const scenePacks = scenes.filter(s => assetPack.assets.some(a => a.pack === packOfScene(s.id)));
+    const shownGroup = group || (scenePacks[0] ? `${SCENE_PREFIX}${scenePacks[0].id}` : groups[0]);
+    const shownAssets = shownGroup.startsWith(SCENE_PREFIX)
+        ? assetPack.assets.filter(a => a.pack === packOfScene(shownGroup.slice(SCENE_PREFIX.length)))
+        : assetPack.assets.filter(a => a.group === shownGroup);
+    const chooseScene = (id) => {
+        setScene(id);
+        if (scenePacks.some(s => s.id === id)) setGroup(`${SCENE_PREFIX}${id}`);
+    };
 
     return (
         <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
             {scenes.length > 0 && (
                 <>
                     <div style={{ ...title, marginTop: 0 }}>Escenario completo</div>
-                    <select aria-label="Escenario" style={field} value={shownScene} onChange={e => setScene(e.target.value)}>
+                    <select aria-label="Escenario" style={field} value={shownScene} onChange={e => chooseScene(e.target.value)}>
                         {scenes.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                     </select>
                     <button style={primary} onClick={() => onScene(shownScene)}>🗺️ Crear escenario</button>
@@ -55,10 +69,17 @@ export default function DecorPanel({ assetPack, selected, onSelect, zone, markin
 
             <div style={title}>Objetos</div>
             <select aria-label="Categoría de objetos" style={field} value={shownGroup} onChange={e => setGroup(e.target.value)}>
-                {groups.map(g => <option key={g} value={g}>{GROUP_NAMES[g] ?? g}</option>)}
+                {scenePacks.length > 0 && (
+                    <optgroup label="Por escenario">
+                        {scenePacks.map(s => <option key={s.id} value={`${SCENE_PREFIX}${s.id}`}>{s.name} (todo)</option>)}
+                    </optgroup>
+                )}
+                <optgroup label="Por categoría">
+                    {groups.map(g => <option key={g} value={g}>{GROUP_NAMES[g] ?? g}</option>)}
+                </optgroup>
             </select>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 5, maxHeight: 190, overflowY: "auto" }}>
-                {assetPack.assets.filter(a => a.group === shownGroup).map(asset => (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 5, maxHeight: 230, overflowY: "auto" }}>
+                {shownAssets.map(asset => (
                     <button key={asset.id} title={asset.name} aria-label={asset.name} aria-pressed={selected === asset.id}
                         onClick={() => onSelect(asset.id)}
                         style={{ width: 44, height: 44, padding: 2, flexShrink: 0, cursor: "pointer", background: "#4a7c3f", borderRadius: 4, border: `2px solid ${selected === asset.id ? "var(--gold)" : "#3a2e1a"}` }}>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Stage, Layer, Rect, Line, Group, Text, Image as KonvaImage } from "react-konva";
 import { TILE_CATALOG, TILE_DEFAULT, TOKEN_IMAGES } from "../utils/tileCatalog.js";
@@ -710,24 +710,9 @@ function Editor() {
 
             {/* Context menu — z-index mayor que el editor (300) para no quedar tapado */}
             {ctxMenu && ctxToken && (
-                <div
-                    style={{
-                        position: "fixed",
-                        // sin salirse por abajo ni por la derecha, aunque haya muchas imágenes
-                        left: Math.min(ctxMenu.x, window.innerWidth - 240),
-                        top: Math.max(8, Math.min(ctxMenu.y, window.innerHeight - 620)),
-                        maxHeight: "calc(100vh - 16px)",
-                        overflowY: "auto",
-                        zIndex: 400,
-                        background: "var(--parchment)",
-                        border: "1px solid var(--parchment-shadow)",
-                        borderRadius: "6px",
-                        boxShadow: "0 4px 16px rgba(0,0,0,0.6)",
-                        minWidth: "160px"
-                    }}
-                    onPointerDown={e => e.stopPropagation()}
-                >
-                    <TokenContextMenu
+                <TokenMenuFrame x={ctxMenu.x} y={ctxMenu.y}>
+                    {(wide) => <TokenContextMenu
+                        wide={wide}
                         packTokens={assetPack.tokens}
                         token={ctxToken}
                         onUpdate={updateToken}
@@ -738,8 +723,8 @@ function Editor() {
                             setCtxMenu(null);
                             setLinkedDetail({ type, id });
                         }}
-                    />
-                </div>
+                    />}
+                </TokenMenuFrame>
             )}
 
             {showAI && (
@@ -910,7 +895,49 @@ function TokenShape({ token, tokenImg, onDragEnd, onContextMenu }) {
 
 // ─── Token context menu ───────────────────────────────────────────────────────
 
-function TokenContextMenu({ token, onUpdate, onDelete, onSaveTemplate, onClose, onViewLinked, packTokens = [] }) {
+// Ventana de "Editar token": junto al clic en PC y tablet, panel inferior a todo el ancho en móvil
+const MENU_WIDE_MIN = 640;
+function TokenMenuFrame({ x, y, children }) {
+    const ref = useRef(null);
+    const [viewport, setViewport] = useState({ w: window.innerWidth, h: window.innerHeight });
+    const [height, setHeight] = useState(0);
+    useEffect(() => {
+        const onResize = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
+        window.addEventListener("resize", onResize);
+        return () => window.removeEventListener("resize", onResize);
+    }, []);
+    useLayoutEffect(() => {
+        if (!ref.current) return;
+        const observer = new ResizeObserver(() => setHeight(ref.current?.offsetHeight ?? 0));
+        observer.observe(ref.current);
+        return () => observer.disconnect();
+    }, []);
+
+    const wide = viewport.w >= MENU_WIDE_MIN;
+    const width = Math.min(480, viewport.w - 16);
+    const place = wide
+        ? {
+            left: Math.max(8, Math.min(x, viewport.w - width - 8)),
+            top:  Math.max(8, Math.min(y, viewport.h - height - 8)),
+            width, maxHeight: viewport.h - 16, borderRadius: 6
+        }
+        : { left: 0, right: 0, bottom: 0, maxHeight: "85vh", borderRadius: "12px 12px 0 0" };
+
+    return (
+        <div ref={ref} role="dialog" aria-label="Editar token"
+            onPointerDown={e => e.stopPropagation()}
+            style={{
+                position: "fixed", zIndex: 400, ...place,
+                display: "flex", flexDirection: "column", boxSizing: "border-box",
+                background: "var(--parchment)", border: "1px solid var(--parchment-shadow)",
+                boxShadow: "0 4px 16px rgba(0,0,0,0.6)"
+            }}>
+            {children(wide)}
+        </div>
+    );
+}
+
+function TokenContextMenu({ wide = true, token, onUpdate, onDelete, onSaveTemplate, onClose, onViewLinked, packTokens = [] }) {
     const [name,    setName]    = useState(token.name  ?? "");
     const [kind,    setKind]    = useState(token.kind  ?? "npc");
     const [color,   setColor]   = useState(token.color ?? "#6b4226");
@@ -1014,9 +1041,9 @@ function TokenContextMenu({ token, onUpdate, onDelete, onSaveTemplate, onClose, 
     const inp = { width: "100%", fontSize: "0.8rem", boxSizing: "border-box" };
 
     return (
-        <div style={{ padding: "0.75rem", width: 220 }}>
+        <div style={{ display: "flex", flexDirection: "column", minHeight: 0, flex: 1 }}>
             {/* Cabecera: título + botón cerrar */}
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.55rem" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.65rem 0.85rem 0.4rem" }}>
                 <span style={{ fontSize: "0.72rem", fontFamily: "Cinzel, serif", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--ink-faded)" }}>
                     Editar token
                 </span>
@@ -1029,6 +1056,13 @@ function TokenContextMenu({ token, onUpdate, onDelete, onSaveTemplate, onClose, 
                 </button>
             </div>
 
+            {/* Cuerpo: datos a la izquierda e imagen a la derecha (en móvil, una columna) */}
+            <div style={{
+                flex: 1, minHeight: 0, overflowY: "auto", padding: "0 0.85rem",
+                display: "grid", gap: "0 1rem", alignItems: "start",
+                gridTemplateColumns: wide ? "minmax(0, 1fr) minmax(0, 1fr)" : "minmax(0, 1fr)"
+            }}>
+            <div>
             {/* Name */}
             <div style={{ marginBottom: "0.45rem" }}>
                 <label style={lbl}>Nombre</label>
@@ -1130,10 +1164,12 @@ function TokenContextMenu({ token, onUpdate, onDelete, onSaveTemplate, onClose, 
                 </div>
             )}
 
+            </div>
+
             {/* Token image picker */}
-            <div style={{ borderTop: "1px solid var(--parchment-shadow)", paddingTop: "0.45rem", marginBottom: "0.45rem" }}>
+            <div style={wide ? { marginBottom: "0.45rem" } : { borderTop: "1px solid var(--parchment-shadow)", paddingTop: "0.45rem", marginBottom: "0.45rem" }}>
                 <label style={lbl}>Imagen del token</label>
-                <div style={{ display: "flex", gap: "4px", flexWrap: "wrap", alignItems: "center", maxHeight: 148, overflowY: "auto" }}>
+                <div style={{ display: "flex", gap: "4px", flexWrap: "wrap", alignItems: "center", maxHeight: wide ? 300 : 148, overflowY: "auto" }}>
                     {/* Sin imagen */}
                     <div
                         title="Sin imagen"
@@ -1166,21 +1202,23 @@ function TokenContextMenu({ token, onUpdate, onDelete, onSaveTemplate, onClose, 
                 </div>
             </div>
 
-            {/* Actions */}
-            <div style={{ display: "flex", gap: "0.4rem" }}>
-                <button className="btn btn-small btn-primary" style={{ flex: 1 }} onClick={handleSave}>
+            </div>
+
+            {/* Acciones: fuera del desplazamiento, siempre a la vista */}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", padding: "0.55rem 0.85rem 0.75rem", borderTop: "1px solid var(--parchment-shadow)" }}>
+                <button className="btn btn-small btn-primary" style={{ flex: "1 1 auto", minWidth: 0 }} onClick={handleSave}>
                     Guardar
                 </button>
-                <button className="btn btn-small" style={{ color: "var(--blood)", flex: 1 }} onClick={onDelete}>
+                {kind !== "pc" && (
+                    <button className="btn btn-small" style={{ flex: "1 1 auto", minWidth: 0 }} onClick={handleSaveTemplate}
+                        title="Lo guarda para colocarlo en cualquier mapa desde Tokens → Creados">
+                        ★ Guardar en Creados
+                    </button>
+                )}
+                <button className="btn btn-small" style={{ color: "var(--blood)", flex: "1 1 auto", minWidth: 0 }} onClick={onDelete}>
                     Eliminar
                 </button>
             </div>
-            {kind !== "pc" && (
-                <button className="btn btn-small" style={{ width: "100%", marginTop: "0.4rem" }} onClick={handleSaveTemplate}
-                    title="Lo guarda para colocarlo en cualquier mapa desde Tokens → Creados">
-                    ★ Guardar en Creados
-                </button>
-            )}
         </div>
     );
 }
