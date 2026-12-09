@@ -174,6 +174,21 @@ function Editor() {
 
     const decor = useDecorEditor(mapData, setMapData, assetPack, flash);
 
+    // R / Mayús+R en la pestaña Deco: girar el objeto bajo el ratón (o los que se van a colocar)
+    const rotateKeyRef = useRef(decor.rotateKey);
+    rotateKeyRef.current = decor.rotateKey;
+    useEffect(() => {
+        if (activeTab !== "decor") return;
+        const onKey = (e) => {
+            if (e.key.toLowerCase() !== "r" || e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+            e.preventDefault();
+            rotateKeyRef.current(e.shiftKey ? -1 : 1);
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [activeTab]);
+
     useEffect(() => {
         if (!propMenu) return;
         const close = () => setPropMenu(null);
@@ -271,7 +286,7 @@ function Editor() {
     };
 
     const handleStageMouseUp  = () => { isPainting.current = false; decor.up(); };
-    const handleStageMouseLeave = handleStageMouseUp;
+    const handleStageMouseLeave = () => { handleStageMouseUp(); decor.leave(); };
 
     const handleStageContextMenu = (e) => {
         if (activeTab !== "decor") return;
@@ -646,6 +661,8 @@ function Editor() {
                 return (
                     <div role="menu" onPointerDown={e => e.stopPropagation()}
                         style={{ position: "fixed", left: propMenu.x, top: propMenu.y, zIndex: 400, background: "var(--parchment)", border: "1px solid var(--parchment-shadow)", borderRadius: 6, boxShadow: "0 4px 16px rgba(0,0,0,0.6)", minWidth: 180 }}>
+                        <button style={item} onClick={pick(() => decor.rotate(prop.id, 1))}>Girar ↻ (R)</button>
+                        <button style={item} onClick={pick(() => decor.rotate(prop.id, -1))}>Girar ↺ (Mayús+R)</button>
                         <button style={item} onClick={pick(() => decor.update(prop.id, { flip: !prop.flip }))}>Voltear</button>
                         <button style={item} onClick={pick(() => decor.update(prop.id, { blocks: !prop.blocks }))}>
                             {prop.blocks ? "Dejar pasar" : "Bloquear el paso"}

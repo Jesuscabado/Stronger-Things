@@ -1,5 +1,5 @@
-import { Layer, Rect, Image as KonvaImage } from "react-konva";
-import { footprint } from "../../../../server/src/shared/mapProps.js";
+import { Layer, Rect, Group, Image as KonvaImage } from "react-konva";
+import { footprint, propBox } from "../../../../server/src/shared/mapProps.js";
 
 const CELL = 32;
 
@@ -26,12 +26,20 @@ export default function PropsLayer({ props = [], assetPack, showCells = false })
                 }
                 // al voltear, el eje es el centro del objeto, no el de la casilla
                 const offsetX = p.flip ? 2 * (asset.center ?? asset.anchorX) - asset.anchorX : asset.anchorX;
-                return <KonvaImage key={p.id} image={image}
-                    x={p.x * CELL + CELL / 2} y={p.y * CELL + CELL / 2}
-                    width={asset.w} height={asset.h}
-                    offsetX={offsetX} offsetY={asset.anchorY}
-                    scaleX={p.flip ? -1 : 1}
-                    imageSmoothingEnabled={false} />;
+                // Se gira sobre el centro de sus casillas y se lleva al centro de las casillas giradas
+                const { base, box } = propBox(p);
+                const from = { x: (base.left + base.w / 2) * CELL, y: (base.top + base.h / 2) * CELL };
+                const to   = { x: (box.left  + box.w  / 2) * CELL, y: (box.top  + box.h  / 2) * CELL };
+                return (
+                    <Group key={p.id} x={to.x} y={to.y} rotation={p.rot ?? 0}>
+                        <KonvaImage image={image}
+                            x={p.x * CELL + CELL / 2 - from.x} y={p.y * CELL + CELL / 2 - from.y}
+                            width={asset.w} height={asset.h}
+                            offsetX={offsetX} offsetY={asset.anchorY}
+                            scaleX={p.flip ? -1 : 1}
+                            imageSmoothingEnabled={false} />
+                    </Group>
+                );
             })}
             {showCells && sorted.flatMap(p => footprint(p).map(key => (
                 <Rect key={`${p.id}-${key}`} {...cellRect(key, 1)}

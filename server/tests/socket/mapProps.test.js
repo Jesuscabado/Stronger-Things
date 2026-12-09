@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { blockedCells, footprint, fullTerrain, grassTerrain, obstacleCells, scatterForest, WALL_TILE_IDS } from "../../src/shared/mapProps.js";
+import { blockedCells, footprint, nextRotation, fullTerrain, grassTerrain, obstacleCells, scatterForest, WALL_TILE_IDS } from "../../src/shared/mapProps.js";
 import { SCENES, generateScene, settleTokens } from "../../src/shared/mapGen.js";
 import { pathSteps, trackMovement } from "../../src/socket/combatRules.js";
 
@@ -147,5 +147,31 @@ describe("generador de bosques", () => {
     it("la hierba sustituye piedra y muros solo en la zona", () => {
         const out = grassTerrain([["wall-stone", "floor-stone", "water"]], { x: 0, y: 0, w: 1, h: 1 }, () => 0.5);
         expect(out).toEqual([["floor-grass", "floor-stone", "water"]]);
+    });
+});
+
+describe("footprint con giro", () => {
+    const sorted = (p) => footprint(p).sort();
+
+    it("sin girar no cambia: 3×2 centrado en x, hacia arriba desde y", () => {
+        expect(sorted({ x: 5, y: 5, bw: 3, bh: 2 })).toEqual(["4,4", "4,5", "5,4", "5,5", "6,4", "6,5"].sort());
+    });
+
+    it("a 90° un banco de 3×1 pasa a 1×3 sobre la misma casilla central", () => {
+        expect(sorted({ x: 5, y: 5, bw: 3, bh: 1, rot: 90 })).toEqual(["5,4", "5,5", "5,6"]);
+    });
+
+    it("a 180° ocupa las mismas casillas", () => {
+        expect(sorted({ x: 5, y: 5, bw: 3, bh: 2, rot: 180 })).toEqual(sorted({ x: 5, y: 5, bw: 3, bh: 2 }));
+    });
+
+    it("a 270° una pieza de 2×1 queda en 1×2 sin salirse por debajo", () => {
+        expect(sorted({ x: 5, y: 5, bw: 2, bh: 1, rot: 270 })).toEqual(["5,4", "5,5"]);
+    });
+
+    it("nextRotation da la vuelta en los dos sentidos", () => {
+        expect(nextRotation(270, 1)).toBe(0);
+        expect(nextRotation(0, -1)).toBe(270);
+        expect(nextRotation(undefined, 1)).toBe(90);
     });
 });

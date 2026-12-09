@@ -55,6 +55,7 @@ const propSchema = new mongoose.Schema(
         x:      { type: Number, required: true },
         y:      { type: Number, required: true },
         flip:   { type: Boolean, default: false },
+        rot:    { type: Number, enum: [0, 90, 180, 270], default: 0 },
         blocks: { type: Boolean, default: true },
         bw:     { type: Number, default: 1 },               // casillas que ocupa
         bh:     { type: Number, default: 1 }

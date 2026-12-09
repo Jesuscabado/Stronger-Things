@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { footprint, fullTerrain, grassTerrain, makeProp, obstacleCells, scatterForest } from "../../../server/src/shared/mapProps.js";
+import { footprint, nextRotation, fullTerrain, grassTerrain, makeProp, obstacleCells, scatterForest } from "../../../server/src/shared/mapProps.js";
 import { generateScene, settleTokens } from "../../../server/src/shared/mapGen.js";
 
 const rectBetween = (a, b) => ({
@@ -29,6 +29,11 @@ export function useDecorEditor(mapData, setMapData, assetPack, notify) {
     const setProps = (change) => setMapData(prev => ({ ...prev, props: change(prev.props ?? []) }));
 
     const update = (id, patch) => setProps(list => list.map(p => p.id === id ? { ...p, ...patch } : p));
+    const rotate = (id, dir = 1) => setProps(list => list.map(p => p.id === id ? { ...p, rot: nextRotation(p.rot, dir) } : p));
+
+    // Giro con el que se colocan los objetos nuevos (tecla R) y casilla bajo el ratón
+    const [placeRot, setPlaceRot] = useState(0);
+    const hover = useRef(null);
     const remove = (id) => setProps(list => list.filter(p => p.id !== id));
 
     const down = (cell, erase) => {
@@ -47,10 +52,20 @@ export function useDecorEditor(mapData, setMapData, assetPack, notify) {
         const asset = assetPack.byId[selected];
         if (erase) return;
         if (!asset) return notify("Elige un objeto en la paleta o genera un bosque");
-        setProps(list => [...list, makeProp(asset, cell.col, cell.row, crypto.randomUUID())]);
+        setProps(list => [...list, { ...makeProp(asset, cell.col, cell.row, crypto.randomUUID()), rot: placeRot }]);
+    };
+
+    // R: gira el objeto bajo el ratón o, si no hay ninguno, los que se van a colocar
+    const rotateKey = (dir) => {
+        const target = hover.current && propAt(hover.current);
+        if (target) return rotate(target.id, dir);
+        const next = nextRotation(placeRot, dir);
+        setPlaceRot(next);
+        notify(next ? `Los objetos nuevos se colocarán girados ${next}°` : "Los objetos nuevos se colocarán sin girar");
     };
 
     const move = (cell) => {
+        hover.current = cell;
         if (!drag.current || !inBounds(cell)) return;
         if (drag.current.from) return setZone(rectBetween(drag.current.from, cell));
         const { id, dx, dy } = drag.current;
@@ -103,10 +118,11 @@ export function useDecorEditor(mapData, setMapData, assetPack, notify) {
     };
 
     return {
-        selected, zone, marking, canUndo: Boolean(undo),
+        selected, zone, marking, canUndo: Boolean(undo), placeRot,
         select: (id) => { setSelected(id); setMarking(false); },
         markZone: () => setMarking(true),
         clearZone: () => { setZone(null); setMarking(false); },
-        propAt, update, remove, down, move, up, scene, generate, clear, undo: undoLast
+        leave: () => { hover.current = null; },
+        propAt, update, rotate, rotateKey, remove, down, move, up, scene, generate, clear, undo: undoLast
     };
 }

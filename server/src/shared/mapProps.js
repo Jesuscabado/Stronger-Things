@@ -1,16 +1,42 @@
 /**
  * Decoración de los mapas (árboles, tocones, muebles…): qué casillas bloquea y
  * cómo se reparte un bosque. Sin dependencias, lo usan el servidor y el cliente.
- * Cada objeto: { id, asset, x, y, flip, blocks, bw, bh }. Ocupa bw × bh casillas
- * centradas en x que crecen hacia arriba desde y; en los árboles es la del tronco.
+ * Cada objeto: { id, asset, x, y, flip, rot, blocks, bw, bh }. Sin girar ocupa
+ * bw × bh casillas centradas en x que crecen hacia arriba desde y; en los árboles
+ * es la del tronco. rot (0, 90, 180, 270) gira la imagen y esas casillas sobre su centro.
  */
 
+export const ROTATIONS = [0, 90, 180, 270];
+
+/** Siguiente giro de 90° (dir 1 a la derecha, -1 a la izquierda). */
+export const nextRotation = (rot = 0, dir = 1) => (((rot + dir * 90) % 360) + 360) % 360;
+
+/**
+ * Rectángulo de casillas que ocupa un objeto, sin girar (base) y girado (box).
+ * Al girar 90° un objeto de lados pares e impares el centro no cae en la rejilla:
+ * se redondea hacia arriba y a la izquierda.
+ */
+export const propBox = ({ x, y, bw = 1, bh = 1, rot = 0 }) => {
+    const base = { left: x - Math.floor((bw - 1) / 2), top: y - bh + 1, w: bw, h: bh };
+    if (rot !== 90 && rot !== 270) return { base, box: base };
+    const w = bh, h = bw;
+    return {
+        base,
+        box: {
+            left: Math.floor((2 * base.left + bw - w) / 2),
+            top:  Math.floor((2 * base.top  + bh - h) / 2),
+            w, h
+        }
+    };
+};
+
 /** Casillas "x,y" que ocupa un objeto. */
-export const footprint = ({ x, y, bw = 1, bh = 1 }) => {
-    const left = x - Math.floor((bw - 1) / 2);
+export const footprint = (prop) => {
+    const { box } = propBox(prop);
     const cells = [];
-    for (let dy = 0; dy < bh; dy++) {
-        for (let dx = 0; dx < bw; dx++) cells.push(`${left + dx},${y - dy}`);
+    const bottom = box.top + box.h - 1;
+    for (let dy = 0; dy < box.h; dy++) {
+        for (let dx = 0; dx < box.w; dx++) cells.push(`${box.left + dx},${bottom - dy}`);
     }
     return cells;
 };
