@@ -11,6 +11,7 @@ import InitiativeTracker from '../components/combat/InitiativeTracker.jsx';
 import { TILE_CATALOG, TILE_DEFAULT, TOKEN_IMAGES } from "../utils/tileCatalog.js";
 import { parseSpeedFeet } from "../utils/speed.js";
 import { mapsApi } from "../api/maps.js";
+import { isSameScreen, realSizeScale } from "../utils/mapDisplay.js";
 
 const CELL = 32;
 
@@ -297,6 +298,31 @@ function TokenShape({ token, tokenImg, hp, draggable, onDragEnd, onHover, onHove
     );
 }
 
+// ── Encaje del mapa en pantalla ─────────────────────────────────────────────
+
+function ViewButtons({ viewMode, setViewMode, realScale, fullscreen, toggleFullscreen }) {
+    const pressed = (on) => on ? { borderColor: "#daa520", color: "#daa520" } : undefined;
+    return (
+        <>
+            <button className="btn btn-small" style={pressed(viewMode === "fit")}
+                title="Ajustar el mapa a la pantalla" onClick={() => setViewMode("fit")}>
+                Ajustar
+            </button>
+            {realScale && (
+                <button className="btn btn-small" style={pressed(viewMode === "real")}
+                    title="Casillas de 1 pulgada en la tele para la que se hizo el mapa"
+                    onClick={() => setViewMode("real")}>
+                    Tamaño real
+                </button>
+            )}
+            <button className="btn btn-small" onClick={toggleFullscreen}
+                title={fullscreen ? "Salir de pantalla completa" : "Pantalla completa"}>
+                {fullscreen ? "Salir ⛶" : "⛶"}
+            </button>
+        </>
+    );
+}
+
 // ── Vista principal ─────────────────────────────────────────────────────────
 
 export default function MapViewPage() {
@@ -329,6 +355,55 @@ export default function MapViewPage() {
     const [offset, setOffset] = useState({ x: 0, y: 0 });
     const isPanning = useRef(false);
     const lastPos   = useRef(null);
+
+    // Encaje del mapa: "fit" llena el hueco, "real" casillas de 1 pulgada (mapas para
+    // miniaturas), "free" lo que deje el usuario con la rueda o arrastrando
+    const rootRef = useRef(null);
+    const [canvasEl,  setCanvasEl]  = useState(null);
+    const [stageSize, setStageSize] = useState({ width: window.innerWidth, height: window.innerHeight - 44 });
+    const [viewMode,  setViewMode]  = useState("fit");
+    const [fullscreen, setFullscreen] = useState(false);
+
+    useEffect(() => {
+        if (!canvasEl) return;
+        const measure = () => setStageSize({ width: canvasEl.clientWidth, height: canvasEl.clientHeight });
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(canvasEl);
+        return () => observer.disconnect();
+    }, [canvasEl]);
+
+    useEffect(() => {
+        const onChange = () => setFullscreen(Boolean(document.fullscreenElement));
+        document.addEventListener("fullscreenchange", onChange);
+        return () => document.removeEventListener("fullscreenchange", onChange);
+    }, []);
+
+    const toggleFullscreen = () => {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else rootRef.current?.requestFullscreen?.().catch(() => {});
+    };
+
+    const realScale = realSizeScale(mapData?.display, CELL);
+
+    // Al cambiar de mapa: tamaño real si es para miniaturas y estamos en esa pantalla
+    useEffect(() => {
+        if (!mapData?._id) return;
+        setViewMode(realScale && isSameScreen(mapData.display) ? "real" : "fit");
+    }, [mapData?._id]);
+
+    const mapCols = mapData?.grid?.cols ?? 20;
+    const mapRows = mapData?.grid?.rows ?? 15;
+    useEffect(() => {
+        if (viewMode === "free" || !stageSize.width || !stageSize.height) return;
+        const w = mapCols * CELL;
+        const h = mapRows * CELL;
+        const next = viewMode === "real" && realScale
+            ? realScale
+            : Math.min(stageSize.width / w, stageSize.height / h);
+        setScale(next);
+        setOffset({ x: (stageSize.width - w * next) / 2, y: (stageSize.height - h * next) / 2 });
+    }, [viewMode, stageSize.width, stageSize.height, mapCols, mapRows, realScale]);
 
     // Parpadeo del turno activo
     useEffect(() => {
@@ -399,7 +474,8 @@ export default function MapViewPage() {
         const oldScale = scale;
         const pointer = stage.getPointerPosition();
         const factor  = e.evt.deltaY < 0 ? 1.1 : 0.9;
-        const newScale = Math.max(0.3, Math.min(4, oldScale * factor));
+        const newScale = Math.max(0.1, Math.min(4, oldScale * factor));
+        setViewMode("free");
         const mousePointTo = {
             x: (pointer.x - offset.x) / oldScale,
             y: (pointer.y - offset.y) / oldScale
@@ -415,6 +491,7 @@ export default function MapViewPage() {
         if (e.evt.button === 2 || e.evt.button === 1) {
             isPanning.current = true;
             lastPos.current = { x: e.evt.clientX, y: e.evt.clientY };
+            setViewMode("free");
         }
     };
     const handleMouseMove = (e) => {
@@ -463,9 +540,19 @@ export default function MapViewPage() {
     };
 
     return (
-        <div style={{ position: "fixed", inset: 0, zIndex: 300, display: "flex", flexDirection: "column", background: "#1a1208" }}>
+        <div ref={rootRef} style={{ position: "fixed", inset: 0, zIndex: 300, display: "flex", flexDirection: "column", background: "#1a1208" }}>
+            {/* En pantalla completa la barra se esconde y quedan estos botones en una esquina */}
+            {fullscreen && mapData && (
+                <div className="map-view-float" style={{ position: "absolute", top: 8, right: 8, zIndex: 10, display: "flex", gap: "0.35rem", opacity: 0.35, transition: "opacity 0.2s" }}
+                    onMouseEnter={e => { e.currentTarget.style.opacity = 1; }}
+                    onMouseLeave={e => { e.currentTarget.style.opacity = 0.35; }}>
+                    <ViewButtons viewMode={viewMode} setViewMode={setViewMode} realScale={realScale}
+                        fullscreen={fullscreen} toggleFullscreen={toggleFullscreen} />
+                </div>
+            )}
+
             {/* Barra superior */}
-            <div style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: "0.5rem", padding: "0.45rem 0.75rem", background: "#221a0e", borderBottom: "1px solid #3a2e1a" }}>
+            {!fullscreen && <div style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: "0.5rem", padding: "0.45rem 0.75rem", background: "#221a0e", borderBottom: "1px solid #3a2e1a" }}>
                 <button className="btn btn-small" onClick={() => navigate("/campaigns")}>← Salir</button>
                 <span style={{ color: "#e8d5b7", fontFamily: "Cinzel, serif", fontSize: "0.95rem", flex: 1 }}>
                     {mapData?.name ?? "Sala sin mapa"}
@@ -501,8 +588,12 @@ export default function MapViewPage() {
                         </span>
                     ))}
                 </div>
+                {mapData && (
+                    <ViewButtons viewMode={viewMode} setViewMode={setViewMode} realScale={realScale}
+                        fullscreen={fullscreen} toggleFullscreen={toggleFullscreen} />
+                )}
                 {error && <span style={{ color: "#cc4444", fontSize: "0.8rem" }}>{error}</span>}
-            </div>
+            </div>}
 
             {warning && (
                 <div role="alert" style={{ flexShrink: 0, padding: "0.4rem 0.75rem", background: "#5a2d00", color: "#ffd9a0", fontSize: "0.85rem" }}>
@@ -523,7 +614,9 @@ export default function MapViewPage() {
             {/* Fila: tracker + canvas */}
             <div style={{ flex: 1, display: "flex", flexDirection: "row", minHeight: 0 }}>
             {/* Rastreador: el DM lo tiene siempre; los jugadores, durante el combate */}
-            {mapData && (isDM || combat?.active) && (
+            {/* En pantalla completa flota sobre el mapa y solo durante el combate */}
+            {mapData && (fullscreen ? combat?.active : (isDM || combat?.active)) && (
+                <div style={fullscreen ? { position: "absolute", top: 0, left: 0, bottom: 0, zIndex: 5, display: "flex", opacity: 0.92 } : { display: "contents" }}>
                 <InitiativeTracker
                     combat={combat}
                     tokens={tokens}
@@ -533,10 +626,11 @@ export default function MapViewPage() {
                     attackOptions={attackOptions}
                     onClearAttackOptions={() => setAttackOptions(null)}
                 />
+                </div>
             )}
 
             {/* Canvas */}
-            <div style={{ flex: 1, overflow: "hidden", background: "#0e0e0e" }}
+            <div ref={setCanvasEl} style={{ flex: 1, minWidth: 0, overflow: "hidden", background: "#0e0e0e" }}
                 onContextMenu={e => e.preventDefault()}>
                 {!mapData && (
                     <p style={{ color: "#887755", textAlign: "center", marginTop: "3rem", fontFamily: "Cinzel, serif" }}>
@@ -545,8 +639,8 @@ export default function MapViewPage() {
                 )}
                 {mapData && <Stage
                     ref={stageRef}
-                    width={window.innerWidth}
-                    height={window.innerHeight - 44}
+                    width={stageSize.width}
+                    height={stageSize.height}
                     scaleX={scale} scaleY={scale}
                     x={offset.x} y={offset.y}
                     onWheel={handleWheel}

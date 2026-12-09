@@ -19,6 +19,37 @@ const VALID_TILE_IDS = [
 ];
 const VALID_TILE_SET = new Set(VALID_TILE_IDS);
 
+// Un carácter por tile: el terreno viaja como filas de texto, así cabe un mapa de 80×48
+// en la respuesta de la IA (con IDs completos se cortaba a partir de unas 1500 casillas)
+const TILE_CHARS = {
+    "floor-stone": ".", "floor-stone-basic": ",", "floor-stone-details": ":",
+    "floor-wood": "w",
+    "floor-grass": "g", "floor-grass-stones": "G",
+    "floor-dirt": "d", "floor-terrain": "t",
+    "water": "~", "floor-water-tierra-arriba": "1", "floor-water-tierra-arriba-dcha": "2", "floor-water-tierra-arriba-izq": "3",
+    "lava": "L",
+    "wall-stone": "#", "wall-brick": "B", "muro-piedra": "M",
+    "door": "D", "puerta-piedra": "P", "stairs-up": "<", "stairs-down": ">",
+    "chest": "C", "table": "T", "bed": "b", "altar": "A", "cave": "c"
+};
+const CHAR_TILES = Object.fromEntries(Object.entries(TILE_CHARS).map(([id, ch]) => [ch, id]));
+
+// Una fila del terreno: texto con un carácter por casilla o, por compatibilidad, lista de IDs.
+// La IA a veces se equivoca en una o dos casillas: se ajusta por dentro de la fila,
+// repitiendo o quitando la penúltima, para que el muro del borde derecho siga en su sitio
+export const tileRow = (src, cols) => {
+    if (Array.isArray(src)) return src;
+    if (typeof src !== "string" || !src.length) return [];
+    const chars = [...src];
+    if (chars.length > 1 && chars.length !== cols) {
+        const last = chars.pop();
+        while (chars.length < cols - 1) chars.push(chars[chars.length - 1]);
+        chars.length = cols - 1;
+        chars.push(last);
+    }
+    return chars.map(ch => CHAR_TILES[ch]);
+};
+
 // ─── Helpers de error ─────────────────────────────────────────────────────────
 
 const notFound = (msg = "Mapa no encontrado") => {
@@ -65,15 +96,15 @@ export const getById = async (id, dmId) => {
 };
 
 export const create = async (data, dmId) => {
-    const { name, description, session, grid, terrain, walls, tokens, props, aiMeta } = data;
-    return Map.create({ dm: dmId, name, description, session, grid, terrain, walls, tokens, props, aiMeta });
+    const { name, description, session, grid, terrain, walls, tokens, props, display, aiMeta } = data;
+    return Map.create({ dm: dmId, name, description, session, grid, terrain, walls, tokens, props, display, aiMeta });
 };
 
 export const update = async (id, data, dmId) => {
     const map = await Map.findById(id);
     checkOwner(map, dmId);
 
-    const { name, description, session, grid, terrain, walls, tokens, props, aiMeta } = data;
+    const { name, description, session, grid, terrain, walls, tokens, props, display, aiMeta } = data;
     if (name        !== undefined) map.name        = name;
     if (description !== undefined) map.description = description;
     if (session     !== undefined) map.session     = session || null;
@@ -82,6 +113,7 @@ export const update = async (id, data, dmId) => {
     if (walls       !== undefined) map.walls       = walls;
     if (tokens      !== undefined) map.tokens      = tokens;
     if (props       !== undefined) map.props       = props;
+    if (display     !== undefined) map.display     = display || undefined;
     if (aiMeta      !== undefined) map.aiMeta      = aiMeta;
 
     await map.save();
@@ -124,10 +156,10 @@ function extractFirstJSON(text) {
     return clean.slice(start);
 }
 
-// Límites de la generación: el mayor tamaño que ofrece el editor es 40×30
+// Límites de la generación: los mismos que el editor (client/src/utils/mapDisplay.js)
 const MIN_SIZE          = 5;
-const MAX_COLS          = 40;
-const MAX_ROWS          = 30;
+const MAX_COLS          = 80;
+const MAX_ROWS          = 48;
 const MAX_PROMPT_LENGTH = 2000;
 const MAX_STYLE_LENGTH  = 300;
 
@@ -147,7 +179,7 @@ export const generateFromPrompt = async (prompt, options = {}, _dmId) => {
         ? `\nESTILO ADICIONAL: ${String(options.style).slice(0, MAX_STYLE_LENGTH)}`
         : "";
 
-    const tileList = VALID_TILE_IDS.map(id => `"${id}"`).join(", ");
+    const legend = VALID_TILE_IDS.map(id => `${TILE_CHARS[id]} = ${id}`).join("\n");
 
     const systemPrompt =
 `Eres un generador experto de mapas tácticos para Dungeons & Dragons 5e.
@@ -158,7 +190,8 @@ Devuelves ÚNICAMENTE un objeto JSON válido. Ningún texto antes ni después. N
 
 DESCRIPCIÓN: ${prompt}${style}
 
-TILES VÁLIDOS — usa SOLO estos IDs exactos: ${tileList}
+LEYENDA DEL TERRENO — cada casilla es UN carácter; usa SOLO estos:
+${legend}
 
 ═══ REGLAS DE CONSTRUCCIÓN ═══
 
@@ -198,8 +231,8 @@ ESQUEMA DE RESPUESTA (sin texto extra, sin bloques de código):
   "description": "<2-3 frases de atmósfera>",
   "grid": {"cols": ${cols}, "rows": ${rows}},
   "terrain": [
-    ["<ID>", "<ID>", ...],
-    ...
+    "<fila 0: exactamente ${cols} caracteres de la leyenda>",
+    ... (exactamente ${rows} filas)
   ],
   "walls": [],
   "tokens": [
@@ -229,7 +262,7 @@ ESQUEMA DE RESPUESTA (sin texto extra, sin bloques de código):
     // Validate and normalize terrain dimensions + tile IDs
     const terrain = [];
     for (let r = 0; r < rows; r++) {
-        const srcRow = Array.isArray(parsed.terrain?.[r]) ? parsed.terrain[r] : [];
+        const srcRow = tileRow(parsed.terrain?.[r], cols);
         const row = [];
         for (let c = 0; c < cols; c++) {
             const cell = srcRow[c];

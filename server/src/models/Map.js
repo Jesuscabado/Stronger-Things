@@ -62,6 +62,18 @@ const propSchema = new mongoose.Schema(
     { _id: false }
 );
 
+// Pantalla para la que se hizo el mapa (ver client/src/utils/mapDisplay.js)
+const displaySchema = new mongoose.Schema(
+    {
+        mode:     { type: String, enum: ["screen", "mini"] },
+        width:    { type: Number, min: 320, max: 8192 },
+        height:   { type: Number, min: 240, max: 8192 },
+        cellRows: { type: Number, min: 5,   max: 48 },     // screen: casillas de alto
+        diagonal: { type: Number, min: 10,  max: 150 }     // mini: pulgadas de la pantalla
+    },
+    { _id: false }
+);
+
 const aiMetaSchema = new mongoose.Schema(
     {
         prompt: { type: String, default: "" },
@@ -93,6 +105,7 @@ const mapSchema = new mongoose.Schema(
         walls:       [wallSchema],
         tokens:      [tokenSchema],
         props:       [propSchema],
+        display:     { type: displaySchema },
         aiMeta:      { type: aiMetaSchema, default: () => ({}) }
     },
     { timestamps: true }

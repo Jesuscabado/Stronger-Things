@@ -13,6 +13,7 @@ import { useAssetPack } from "../hooks/useAssetPack.js";
 import { useDecorEditor } from "../hooks/useDecorEditor.js";
 import TokenFigure from "../components/maps/TokenFigure.jsx";
 import { useMapWatch } from "../hooks/useMapSocket.js";
+import MapSizePicker from "../components/maps/MapSizePicker.jsx";
 import SavedTokensPanel from "../components/maps/SavedTokensPanel.jsx";
 import { tokenFromTemplate } from "../../../server/src/shared/tokenTemplate.js";
 
@@ -63,11 +64,12 @@ function buildEmptyTerrain(cols, rows) {
     );
 }
 
-function buildEmptyMap(cols = 20, rows = 15) {
+function buildEmptyMap(cols = 20, rows = 15, display = null) {
     return {
         name: "",
         description: "",
         grid: { cols, rows, cellSize: CELL },
+        display,
         terrain: buildEmptyTerrain(cols, rows),
         walls: [],
         tokens: [],
@@ -350,7 +352,8 @@ function Editor() {
             walls:       generated.walls       ?? prev.walls,
             tokens:      generated.tokens      ?? prev.tokens,
             props:       [], // la decoración era del mapa anterior
-            aiMeta:      meta ?? prev.aiMeta
+            display:     meta?.display ?? null,
+            aiMeta:      meta ? { prompt: meta.prompt, style: meta.style } : prev.aiMeta
         }));
         setShowAI(false);
         flash("Mapa generado — revisa y guarda cuando quieras");
@@ -361,8 +364,8 @@ function Editor() {
         return (
             <MapSetup
                 sessionFromQuery={sessionFromQuery}
-                onStart={(name, cols, rows) => {
-                    setMapData({ ...buildEmptyMap(cols, rows), name });
+                onStart={(name, { cols, rows, display }) => {
+                    setMapData({ ...buildEmptyMap(cols, rows, display), name });
                     setSetupDone(true);
                 }}
                 onStartFromAI={(generated, meta) => {
@@ -375,7 +378,8 @@ function Editor() {
                         terrain:     generated.terrain     || buildEmptyTerrain(cols, rows),
                         walls:       generated.walls       ?? [],
                         tokens:      generated.tokens      ?? [],
-                        aiMeta:      meta
+                        display:     meta.display,
+                        aiMeta:      { prompt: meta.prompt, style: meta.style }
                     });
                     setSetupDone(true);
                 }}
@@ -1131,19 +1135,18 @@ function TokenContextMenu({ token, onUpdate, onDelete, onSaveTemplate, onClose, 
 
 function AIModal({ initialPrompt = "", initialStyle = "dungeon", onClose, onResult }) {
     const [prompt,     setPrompt]     = useState(initialPrompt);
-    const [size,       setSize]       = useState("20x15");
+    const [size,       setSize]       = useState(null);
     const [style,      setStyle]      = useState(initialStyle);
     const [generating, setGenerating] = useState(false);
     const [error,      setError]      = useState("");
 
     const generate = async () => {
         if (!prompt.trim()) { setError("Describe el mapa que quieres generar"); return; }
-        const [cols, rows] = size.split("x").map(Number);
         setGenerating(true);
         setError("");
         try {
-            const result = await mapsApi.generate(prompt.trim(), { cols, rows, style });
-            onResult(result, { prompt: prompt.trim(), style });
+            const result = await mapsApi.generate(prompt.trim(), { cols: size.cols, rows: size.rows, style });
+            onResult(result, { prompt: prompt.trim(), style, display: size.display });
         } catch (err) {
             setError(err.message);
             setGenerating(false);
@@ -1181,23 +1184,17 @@ function AIModal({ initialPrompt = "", initialStyle = "dungeon", onClose, onResu
                     autoFocus
                 />
 
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
-                    <div>
-                        <label style={{ display: "block", marginBottom: "0.3rem", fontWeight: 600 }}>Tamaño</label>
-                        <select value={size} onChange={e => setSize(e.target.value)} style={{ width: "100%" }}>
-                            {SIZE_OPTIONS.map(([val, label, dims]) => (
-                                <option key={val} value={val}>{label} ({dims})</option>
-                            ))}
-                        </select>
-                    </div>
-                    <div>
-                        <label style={{ display: "block", marginBottom: "0.3rem", fontWeight: 600 }}>Estilo</label>
-                        <select value={style} onChange={e => setStyle(e.target.value)} style={{ width: "100%" }}>
-                            {STYLE_OPTIONS.map(([val, label]) => (
-                                <option key={val} value={val}>{label}</option>
-                            ))}
-                        </select>
-                    </div>
+                <div style={{ marginBottom: "1rem" }}>
+                    <label style={{ display: "block", marginBottom: "0.3rem", fontWeight: 600 }}>Estilo</label>
+                    <select value={style} onChange={e => setStyle(e.target.value)} style={{ width: "100%" }}>
+                        {STYLE_OPTIONS.map(([val, label]) => (
+                            <option key={val} value={val}>{label}</option>
+                        ))}
+                    </select>
+                </div>
+                <div style={{ marginBottom: "1rem" }}>
+                    <label style={{ display: "block", marginBottom: "0.3rem", fontWeight: 600 }}>Tamaño</label>
+                    <MapSizePicker onChange={setSize} />
                 </div>
 
                 {error && (
@@ -1210,7 +1207,7 @@ function AIModal({ initialPrompt = "", initialStyle = "dungeon", onClose, onResu
                     <button
                         className="btn btn-primary"
                         onClick={generate}
-                        disabled={generating || !prompt.trim()}
+                        disabled={generating || !prompt.trim() || !size}
                     >
                         {generating ? "Generando…" : "Generar mapa"}
                     </button>
@@ -1230,12 +1227,6 @@ function AIModal({ initialPrompt = "", initialStyle = "dungeon", onClose, onResu
 
 // ─── New map setup screen ─────────────────────────────────────────────────────
 
-const SIZE_OPTIONS = [
-    ["20x15", "Pequeño", "20×15"],
-    ["30x20", "Mediano", "30×20"],
-    ["40x30", "Grande",  "40×30"]
-];
-
 const STYLE_OPTIONS = [
     ["dungeon", "Mazmorra"],
     ["bosque",  "Bosque / Exterior"],
@@ -1244,41 +1235,16 @@ const STYLE_OPTIONS = [
     ["templo",  "Templo / Catedral"]
 ];
 
-function SizeCards({ size, setSize }) {
-    return (
-        <div style={{ display: "flex", gap: "0.6rem" }}>
-            {SIZE_OPTIONS.map(([val, label, dims]) => (
-                <label
-                    key={val}
-                    style={{
-                        flex: 1, display: "flex", flexDirection: "column",
-                        alignItems: "center", gap: "0.3rem",
-                        padding: "0.75rem 0.5rem",
-                        border: `2px solid ${size === val ? "var(--gold)" : "var(--parchment-shadow)"}`,
-                        borderRadius: 6, cursor: "pointer",
-                        background: size === val ? "rgba(218,165,32,0.08)" : "transparent"
-                    }}
-                >
-                    <input type="radio" name="size" value={val} checked={size === val}
-                        onChange={() => setSize(val)} style={{ display: "none" }} />
-                    <span style={{ fontWeight: 600, fontSize: "0.9rem" }}>{label}</span>
-                    <span style={{ fontSize: "0.75rem", color: "var(--ink-faded)" }}>{dims}</span>
-                </label>
-            ))}
-        </div>
-    );
-}
-
 function MapSetup({ sessionFromQuery, onStart, onStartFromAI, onBack }) {
     const [mode, setMode] = useState("manual");
 
     // Manual state
     const [name, setName] = useState("");
-    const [size, setSize] = useState("20x15");
+    const [size, setSize] = useState(null);
 
     // AI state
     const [aiPrompt,    setAiPrompt]    = useState("");
-    const [aiSize,      setAiSize]      = useState("20x15");
+    const [aiSize,      setAiSize]      = useState(null);
     const [aiStyle,     setAiStyle]     = useState("dungeon");
     const [generating,  setGenerating]  = useState(false);
     const [error,       setError]       = useState("");
@@ -1286,18 +1252,18 @@ function MapSetup({ sessionFromQuery, onStart, onStartFromAI, onBack }) {
     const handleManual = (e) => {
         e.preventDefault();
         if (!name.trim()) { setError("El nombre del mapa es obligatorio"); return; }
-        const [cols, rows] = size.split("x").map(Number);
-        onStart(name.trim(), cols, rows);
+        if (!size) return;
+        onStart(name.trim(), size);
     };
 
     const handleAI = async () => {
         if (!aiPrompt.trim()) { setError("Describe el mapa que quieres generar"); return; }
-        const [cols, rows] = aiSize.split("x").map(Number);
+        if (!aiSize) return;
         setGenerating(true);
         setError("");
         try {
-            const result = await mapsApi.generate(aiPrompt.trim(), { cols, rows, style: aiStyle });
-            onStartFromAI(result, { prompt: aiPrompt.trim(), style: aiStyle });
+            const result = await mapsApi.generate(aiPrompt.trim(), { cols: aiSize.cols, rows: aiSize.rows, style: aiStyle });
+            onStartFromAI(result, { prompt: aiPrompt.trim(), style: aiStyle, display: aiSize.display });
         } catch (err) {
             setError(err.message);
             setGenerating(false);
@@ -1360,7 +1326,7 @@ function MapSetup({ sessionFromQuery, onStart, onStartFromAI, onBack }) {
                         </div>
                         <div style={{ marginBottom: "1.5rem" }}>
                             <label style={{ display: "block", marginBottom: "0.3rem", fontWeight: 600 }}>Tamaño</label>
-                            <SizeCards size={size} setSize={setSize} />
+                            <MapSizePicker onChange={setSize} />
                         </div>
                         <div style={{ display: "flex", gap: "0.5rem" }}>
                             <button type="submit" className="btn btn-primary">
@@ -1384,23 +1350,17 @@ function MapSetup({ sessionFromQuery, onStart, onStartFromAI, onBack }) {
                                 autoFocus
                             />
                         </div>
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
-                            <div>
-                                <label style={{ display: "block", marginBottom: "0.3rem", fontWeight: 600 }}>Tamaño</label>
-                                <select value={aiSize} onChange={e => setAiSize(e.target.value)} style={{ width: "100%" }}>
-                                    {SIZE_OPTIONS.map(([val,, dims]) => (
-                                        <option key={val} value={val}>{dims.replace("×"," × ")}</option>
-                                    ))}
-                                </select>
-                            </div>
-                            <div>
-                                <label style={{ display: "block", marginBottom: "0.3rem", fontWeight: 600 }}>Estilo</label>
-                                <select value={aiStyle} onChange={e => setAiStyle(e.target.value)} style={{ width: "100%" }}>
-                                    {STYLE_OPTIONS.map(([val, label]) => (
-                                        <option key={val} value={val}>{label}</option>
-                                    ))}
-                                </select>
-                            </div>
+                        <div style={{ marginBottom: "1rem" }}>
+                            <label style={{ display: "block", marginBottom: "0.3rem", fontWeight: 600 }}>Estilo</label>
+                            <select value={aiStyle} onChange={e => setAiStyle(e.target.value)} style={{ width: "100%" }}>
+                                {STYLE_OPTIONS.map(([val, label]) => (
+                                    <option key={val} value={val}>{label}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div style={{ marginBottom: "1rem" }}>
+                            <label style={{ display: "block", marginBottom: "0.3rem", fontWeight: 600 }}>Tamaño</label>
+                            <MapSizePicker onChange={setAiSize} />
                         </div>
                         {error && (
                             <div className="alert" style={{ marginBottom: "1rem" }} onClick={() => setError("")}>{error}</div>
@@ -1409,7 +1369,7 @@ function MapSetup({ sessionFromQuery, onStart, onStartFromAI, onBack }) {
                             <button
                                 className="btn btn-primary"
                                 onClick={handleAI}
-                                disabled={generating || !aiPrompt.trim()}
+                                disabled={generating || !aiPrompt.trim() || !aiSize}
                             >
                                 {generating ? "Generando…" : "Generar mapa"}
                             </button>
