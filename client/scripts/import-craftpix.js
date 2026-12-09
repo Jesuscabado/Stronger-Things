@@ -134,9 +134,12 @@ const undead = (dir, add) => {
     add.tile("suelo", "Tierra yerma", "terrain", plain);
     add.tile("suelo-grietas", "Tierra agrietada", "terrain", cracked);
     add.tile("losas", "Camino de losas", "terrain", crop(ground, 32, 136, 16, 16));
-    add.token("guardian", "Guardián de calaveras", crop(read(dir, "PNG/Animation4.png"), 0, 0, 80, 112));
-    add.token("caballero", "Caballero no muerto", crop(read(dir, "PNG/Animation5.png"), 0, 0, 96, 112));
-    add.token("liche", "Liche", crop(read(dir, "PNG/Animation6.png"), 0, 0, 48, 80));
+    // Construcciones animadas del pack (primer fotograma): van a la decoración, no son criaturas
+    const monument = (label, file, w, h, key) =>
+        add.asset("no-muertos", label, crop(read(dir, file), 0, 0, w, h), { blocks: true }, { key, tag: "altar-oscuro" });
+    monument("Altar de calaveras", "PNG/Animation4.png", 80, 112, "altar_de_calaveras");
+    monument("Mausoleo", "PNG/Animation5.png", 96, 112, "mausoleo");
+    monument("Obelisco de calavera", "PNG/Animation6.png", 48, 80, "obelisco_de_calavera");
 };
 
 // ─── Mazmorra ────────────────────────────────────────────────────────────────
@@ -310,7 +313,7 @@ const temple = (dir, add) => {
     add.token("lider", "Líder sectario", crop(read(dir, "PNG/Leader_Idle.png"), 0, 0, 32, 32));
     for (let i = 1; i <= 6; i++) add.token(`sectario${i}`, `Sectario ${i}`, crop(read(dir, `PNG/Cultist${i}_Idle.png`), 0, 0, 32, 32));
     add.token("erudita", "Estudiosa", crop(read(dir, "PNG/Discoverer1_idle.png"), 0, 0, 48, 48));
-    add.token("explorador", "Explorador", crop(read(dir, "PNG/Discoverer2_Idle.png"), 0, 0, 32, 32));
+    add.token("explorador", "Viejo aventurero", crop(read(dir, "PNG/Discoverer2_Idle.png"), 0, 0, 32, 32));
 };
 
 // ─── Caminos ─────────────────────────────────────────────────────────────────
