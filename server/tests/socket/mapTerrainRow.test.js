@@ -22,3 +22,13 @@ describe("tileRow (terreno de la IA, un carácter por casilla)", () => {
         expect(tileRow(["lava", "water"], 2)).toEqual(["lava", "water"]);
     });
 });
+
+describe("cleanTileRot (giro de las casillas de terreno)", () => {
+    it("deja solo casillas col,fila con 90, 180 o 270", async () => {
+        const { cleanTileRot } = await import("../../src/services/mapService.js");
+        expect(cleanTileRot({ "3,4": 90, "5,5": 0, "1,1": 45, "x": 90, "2,2": 270, "$where": 180 }))
+            .toEqual({ "3,4": 90, "2,2": 270 });
+        expect(cleanTileRot(null)).toEqual({});
+        expect(cleanTileRot([90])).toEqual({});
+    });
+});

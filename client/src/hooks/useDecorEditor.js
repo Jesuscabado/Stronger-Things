@@ -78,7 +78,7 @@ export function useDecorEditor(mapData, setMapData, assetPack, notify) {
         drag.current = null;
     };
 
-    const snapshot = () => setUndo({ props: mapData.props ?? [], terrain: mapData.terrain, walls: mapData.walls, tokens: mapData.tokens });
+    const snapshot = () => setUndo({ props: mapData.props ?? [], terrain: mapData.terrain, tileRot: mapData.tileRot ?? {}, walls: mapData.walls, tokens: mapData.tokens });
 
     /** Sustituye suelo, muros y decoración; las fichas se conservan. */
     const scene = (id) => {
@@ -87,7 +87,7 @@ export function useDecorEditor(mapData, setMapData, assetPack, notify) {
         if (!result) return notify("Ese escenario necesita un mapa de al menos 10×8");
         snapshot();
         setZone(null);
-        setMapData(prev => ({ ...prev, ...result, walls: [], tokens: settleTokens(prev.tokens, obstacleCells(result), cols, rows) }));
+        setMapData(prev => ({ ...prev, ...result, tileRot: {}, walls: [], tokens: settleTokens(prev.tokens, obstacleCells(result), cols, rows) }));
         notify("Escenario creado — usa Deshacer si prefieres el anterior");
     };
 

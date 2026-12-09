@@ -7,7 +7,8 @@ const GROUP_NAMES = {
     frutales: "Frutales", flores: "Árboles en flor", palmeras: "Palmeras", quemado: "Árboles quemados", restos: "Tocones y troncos",
     ruinas: "Ruinas", "ruinas-oscuras": "Ruinas oscuras", tumbas: "Tumbas", huesos: "Huesos", "no-muertos": "No muertos",
     "arboles-muertos": "Árboles muertos", "restos-muertos": "Tocones muertos", espinos: "Espinos", plantas: "Plantas y flores",
-    rocas: "Rocas", cristales: "Cristales", mazmorra: "Mazmorra", tesoro: "Tesoro", capilla: "Capilla", vallas: "Verjas"
+    rocas: "Rocas", cristales: "Cristales", mazmorra: "Mazmorra", tesoro: "Tesoro", capilla: "Capilla", vallas: "Verjas",
+    puertas: "Puertas"
 };
 
 const field = { width: "100%", background: "#2e1a0e", color: "#e8d5b7", border: "1px solid #4a3820", borderRadius: 4, padding: "0.25rem", fontSize: "0.72rem", boxSizing: "border-box", margin: 0 };

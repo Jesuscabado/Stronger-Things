@@ -103,6 +103,8 @@ const mapSchema = new mongoose.Schema(
         // Matriz terrain[col][row] = tileId (ej. "floor-stone").
         // Se almacena como Array genérico para soportar arrays anidados.
         terrain:     { type: Array, default: [] },
+        // Giro de las casillas de terreno que no están derechas: { "col,fila": 90 | 180 | 270 }
+        tileRot:     { type: mongoose.Schema.Types.Mixed, default: {} },
         walls:       [wallSchema],
         tokens:      [tokenSchema],
         props:       [propSchema],

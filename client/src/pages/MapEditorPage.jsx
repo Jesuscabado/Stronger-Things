@@ -13,6 +13,7 @@ import { useAssetPack } from "../hooks/useAssetPack.js";
 import { useDecorEditor } from "../hooks/useDecorEditor.js";
 import TokenFigure from "../components/maps/TokenFigure.jsx";
 import { useMapWatch } from "../hooks/useMapSocket.js";
+import { nextRotation } from "../../../server/src/shared/mapProps.js";
 import MapSizePicker from "../components/maps/MapSizePicker.jsx";
 import SavedTokensPanel from "../components/maps/SavedTokensPanel.jsx";
 import { tokenFromTemplate } from "../../../server/src/shared/tokenTemplate.js";
@@ -70,6 +71,7 @@ function buildEmptyMap(cols = 20, rows = 15, display = null) {
         description: "",
         grid: { cols, rows, cellSize: CELL },
         display,
+        tileRot: {},
         terrain: buildEmptyTerrain(cols, rows),
         walls: [],
         tokens: [],
@@ -175,10 +177,12 @@ function Editor() {
     const decor = useDecorEditor(mapData, setMapData, assetPack, flash);
 
     // R / Mayús+R en la pestaña Deco: girar el objeto bajo el ratón (o los que se van a colocar)
-    const rotateKeyRef = useRef(decor.rotateKey);
-    rotateKeyRef.current = decor.rotateKey;
+    // En Suelo y Muebles: girar la casilla bajo el ratón
+    const rotateKeyRef = useRef(null);
+    rotateKeyRef.current = activeTab === "decor" ? decor.rotateKey : (dir) => rotateTileRef.current?.(dir);
+    const rotateTileRef = useRef(null);
     useEffect(() => {
-        if (activeTab !== "decor") return;
+        if (activeTab === "tokens") return;
         const onKey = (e) => {
             if (e.key.toLowerCase() !== "r" || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
@@ -239,17 +243,41 @@ function Editor() {
         }
     };
 
+    // Giro con el que se pintan las casillas (R sobre una casilla la gira y lo fija)
+    const [paintRot, setPaintRot] = useState(0);
+    const hoverCell = useRef(null);
+
     const paintCell = useCallback((col, row, erase) => {
         const tileId = erase ? "floor-stone" : selectedTile;
+        const rot = erase ? 0 : paintRot;
+        const key = `${col},${row}`;
         setMapData(prev => {
             if (!prev.terrain[row] || prev.terrain[row][col] === undefined) return prev;
-            if (prev.terrain[row][col] === tileId) return prev; // no change, skip re-render
+            const tileRot = prev.tileRot ?? {};
+            if (prev.terrain[row][col] === tileId && (tileRot[key] ?? 0) === rot) return prev; // sin cambios
             const terrain = prev.terrain.map((r, ri) =>
                 ri === row ? r.map((c, ci) => ci === col ? tileId : c) : r
             );
-            return { ...prev, terrain };
+            const { [key]: _old, ...rest } = tileRot;
+            return { ...prev, terrain, tileRot: rot ? { ...rest, [key]: rot } : rest };
         });
-    }, [selectedTile]);
+    }, [selectedTile, paintRot]);
+
+    rotateTileRef.current = (dir) => rotateTile(dir);
+    const rotateTile = (dir) => {
+        const cell = hoverCell.current;
+        if (!cell || !mapData.terrain[cell.row]?.[cell.col]) {
+            setPaintRot(r => nextRotation(r, dir));
+            return;
+        }
+        const key = `${cell.col},${cell.row}`;
+        const next = nextRotation(mapData.tileRot?.[key] ?? 0, dir);
+        setPaintRot(next);
+        setMapData(prev => {
+            const { [key]: _old, ...rest } = prev.tileRot ?? {};
+            return { ...prev, tileRot: next ? { ...rest, [key]: next } : rest };
+        });
+    };
 
     const cellFromStage = (stage) => {
         const pos = stage.getPointerPosition();
@@ -273,6 +301,8 @@ function Editor() {
     };
 
     const handleStageMouseMove = (e) => {
+        const hoverStage = e.target.getStage();
+        hoverCell.current = hoverStage ? cellFromStage(hoverStage) : null;
         if (activeTab === "decor") {
             const stage = e.target.getStage();
             if (stage) decor.move(cellFromStage(stage));
@@ -286,7 +316,7 @@ function Editor() {
     };
 
     const handleStageMouseUp  = () => { isPainting.current = false; decor.up(); };
-    const handleStageMouseLeave = () => { handleStageMouseUp(); decor.leave(); };
+    const handleStageMouseLeave = () => { handleStageMouseUp(); decor.leave(); hoverCell.current = null; };
 
     const handleStageContextMenu = (e) => {
         if (activeTab !== "decor") return;
@@ -367,6 +397,7 @@ function Editor() {
             walls:       generated.walls       ?? prev.walls,
             tokens:      generated.tokens      ?? prev.tokens,
             props:       [], // la decoración era del mapa anterior
+            tileRot:     {},
             display:     meta?.display ?? null,
             aiMeta:      meta ? { prompt: meta.prompt, style: meta.style } : prev.aiMeta
         }));
@@ -514,6 +545,7 @@ function Editor() {
                         activeTab={activeTab}
                         setActiveTab={setActiveTab}
                         selectedTile={selectedTile}
+                        paintRot={paintRot}
                         setSelectedTile={setSelectedTile}
                         assetPack={assetPack}
                         tokensPanel={
@@ -568,11 +600,15 @@ function Editor() {
                                     row.map((tileId, c) => {
                                         const tile = assetPack.tileById[tileId] || TILE_DEFAULT;
                                         const img  = tileImages[tileId] || assetPack.images[tileId];
+                                        const rot  = mapData.tileRot?.[`${c},${r}`] ?? 0;
                                         return img ? (
                                             <KonvaImage
                                                 key={`${r}-${c}`}
-                                                x={c * CELL}
-                                                y={r * CELL}
+                                                x={c * CELL + CELL / 2}
+                                                y={r * CELL + CELL / 2}
+                                                offsetX={CELL / 2}
+                                                offsetY={CELL / 2}
+                                                rotation={rot}
                                                 width={CELL}
                                                 height={CELL}
                                                 image={img}
@@ -728,7 +764,7 @@ function Editor() {
 
 // ─── Palette ──────────────────────────────────────────────────────────────────
 
-function Palette({ activeTab, setActiveTab, selectedTile, setSelectedTile, decorPanel, tokensPanel, assetPack }) {
+function Palette({ activeTab, setActiveTab, selectedTile, setSelectedTile, paintRot, decorPanel, tokensPanel, assetPack }) {
     const imported = (category) => assetPack.tiles.filter(t => t.category === category);
     // Los de serie con dibujo nuevo lo estrenan; los sustituidos desaparecen
     const builtIn = (list) => list
@@ -804,7 +840,8 @@ function Palette({ activeTab, setActiveTab, selectedTile, setSelectedTile, decor
                     borderTop: "1px solid #3a2e1a",
                     lineHeight: 1.4
                 }}>
-                    Click: pintar<br />Shift+click: borrar
+                    Click: pintar<br />Shift+click: borrar<br />R: girar la casilla (Mayús+R al revés)
+                    {paintRot ? <><br /><span style={{ color: "#b8860b" }}>Pintando girado {paintRot}°</span></> : null}
                 </div>
             )}
         </div>

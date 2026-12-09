@@ -157,6 +157,15 @@ const DUNGEON_OBJECTS = [
     ["mazmorra", "Trampilla",          loose, "trampilla",[[4, 69, 24, 24]]],
     ["mazmorra", "Escudos",            loose, "escudos",  [[353, 64, 30, 20]]]
 ];
+// [nombre, x, y, bloquea, clave] en doors_lever_chest_animation.png (fotogramas de 32×27)
+const DUNGEON_DOORS = [
+    ["Puerta de madera",   0, 32, true,  "puerta_madera"],
+    ["Puerta entreabierta", 64, 32, false, "puerta_entreabierta"],
+    ["Puerta abierta",     128, 32, false, "puerta_abierta"],
+    ["Reja",               0,  0, true,  "reja"],
+    ["Reja levantada",     64,  0, false, "reja_levantada"],
+    ["Arco",               128, 0, false, "arco"]
+];
 const dungeon = (dir, add) => {
     const sheet = read(dir, "PNG/Objects.png");
     for (const [group, label, shape, tag, boxes] of DUNGEON_OBJECTS) {
@@ -176,6 +185,10 @@ const dungeon = (dir, add) => {
         return blit({ ...floor, data: Buffer.from(floor.data) }, fitted, Math.floor((32 - fitted.w) / 2), Math.floor((32 - fitted.h) / 2));
     };
     const doors = read(dir, "PNG/doors_lever_chest_animation.png");
+    // Puertas sueltas para la decoración (se pueden girar): marco de muro con el hueco transparente
+    for (const [label, x, y, blocks, key] of DUNGEON_DOORS) {
+        add.asset("puertas", label, crop(doors, x, y, 32, 27), { blocks, blockW: 1, blockH: 1 }, { key, tag: "puerta" });
+    }
     add.skin("door", onFloor(crop(doors, 0, 32, 32, 32)));
     add.skin("puerta-piedra", onFloor(crop(doors, 0, 64, 32, 32)));
     add.skin("stairs-up", onFloor(crop(sheet, 14, 0, 32, 52)));
@@ -198,6 +211,7 @@ const CHAPEL_OBJECTS = [
     ["capilla", "Banco corto", one,                      "banco-corto", [[264, 6, 33, 15]]],
     ["capilla", "Jarrón",      one,                      "jarron",  [[40, 84, 18, 35], [103, 82, 15, 37], [162, 85, 18, 35]]],
     ["capilla", "Altar",       { blockW: 1, blockH: 1 }, "altar",   [[262, 100, 35, 24], [207, 132, 35, 24]]],
+    ["capilla", "Mesa",        { blockW: 1, blockH: 1 }, "mesa",    [[143, 135, 35, 21], [262, 135, 35, 21]]],
     ["capilla", "Libro",       loose,                    "libro",   [[279, 84, 19, 12]]],
     ["capilla", "Icono",       loose,                    "icono",   [[15, 133, 11, 17], [79, 133, 11, 17]]]
 ];

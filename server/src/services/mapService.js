@@ -95,9 +95,23 @@ export const getById = async (id, dmId) => {
     return map;
 };
 
+// Solo casillas "col,fila" con un giro válido; lo demás se descarta
+const TILE_ROT_KEY = /^\d{1,3},\d{1,3}$/;
+export const cleanTileRot = (input) => {
+    const clean = {};
+    if (!input || typeof input !== "object" || Array.isArray(input)) return clean;
+    for (const [key, rot] of Object.entries(input)) {
+        if (TILE_ROT_KEY.test(key) && [90, 180, 270].includes(rot)) clean[key] = rot;
+    }
+    return clean;
+};
+
 export const create = async (data, dmId) => {
     const { name, description, session, grid, terrain, walls, tokens, props, display, aiMeta } = data;
-    return Map.create({ dm: dmId, name, description, session, grid, terrain, walls, tokens, props, display, aiMeta });
+    return Map.create({
+        dm: dmId, name, description, session, grid, terrain, walls, tokens, props, display, aiMeta,
+        tileRot: cleanTileRot(data.tileRot)
+    });
 };
 
 export const update = async (id, data, dmId) => {
@@ -110,6 +124,7 @@ export const update = async (id, data, dmId) => {
     if (session     !== undefined) map.session     = session || null;
     if (grid        !== undefined) Object.assign(map.grid, grid);
     if (terrain     !== undefined) map.terrain     = terrain;
+    if (data.tileRot !== undefined) map.tileRot    = cleanTileRot(data.tileRot);
     if (walls       !== undefined) map.walls       = walls;
     if (tokens      !== undefined) map.tokens      = tokens;
     if (props       !== undefined) map.props       = props;

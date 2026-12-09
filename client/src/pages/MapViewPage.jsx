@@ -514,7 +514,7 @@ export default function MapViewPage() {
         </div>
     );
 
-    const { grid, terrain = [], walls = [], tokens = [], props = [] } = mapData ?? {};
+    const { grid, terrain = [], walls = [], tokens = [], props = [], tileRot = {} } = mapData ?? {};
     const cols   = grid?.cols ?? 20;
     const rows   = grid?.rows ?? 15;
     const stageW = cols * CELL;
@@ -655,8 +655,11 @@ export default function MapViewPage() {
                             row.map((tileId, c) => {
                                 const tile = assetPack.tileById[tileId] || TILE_DEFAULT;
                                 const img  = tileImages[tileId] || assetPack.images[tileId];
+                                const rot = tileRot[`${c},${r}`];
                                 return img ? (
-                                    <KonvaImage key={`${r}-${c}`} x={c*CELL} y={r*CELL} width={CELL} height={CELL} image={img} />
+                                    rot
+                                        ? <KonvaImage key={`${r}-${c}`} x={c*CELL + CELL/2} y={r*CELL + CELL/2} offsetX={CELL/2} offsetY={CELL/2} rotation={rot} width={CELL} height={CELL} image={img} />
+                                        : <KonvaImage key={`${r}-${c}`} x={c*CELL} y={r*CELL} width={CELL} height={CELL} image={img} />
                                 ) : (
                                     <Rect key={`${r}-${c}`} x={c*CELL} y={r*CELL} width={CELL} height={CELL} fill={tile.color} />
                                 );
