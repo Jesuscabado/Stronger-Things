@@ -15,3 +15,16 @@ describe("partyOf (grupo por defecto para sugerir monstruos)", () => {
         expect(partyOf({ participants: [{ character: null }, { character: { level: 5 } }] })).toEqual({ size: 2, level: 5 });
     });
 });
+
+describe("translateType con enjambres del SRD", async () => {
+    const { translateType, isSwarmType } = await import("../../src/services/translationService.js");
+    it("un enjambre de bestias diminutas es Bestia", () => {
+        expect(isSwarmType("swarm of Tiny beasts")).toBe(true);
+        expect(translateType("swarm of Tiny beasts")).toBe("Bestia");
+    });
+    it("los tipos normales no cambian", () => {
+        expect(translateType("humanoid")).toBe("Humanoide");
+        expect(translateType("undead")).toBe("Muerto viviente");
+        expect(isSwarmType("beast")).toBe(false);
+    });
+});

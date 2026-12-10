@@ -11,6 +11,7 @@
     "seed:download": "node src/seed-download.js",
     "seed": "node src/seed.js",
     "seed:monsters": "node src/seed-monsters.js",
+    "fix:swarms": "node src/fix-swarm-types.js",
     "migrate:ispublic": "node src/migrate-ispublic.js"
   },
   "repository": {

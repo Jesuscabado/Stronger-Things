@@ -305,7 +305,13 @@ const SENSE_MAP = {
 /* Helpers de traducción literal (síncronos, no usan Claude). */
 
 export const translateSize = (en) => SIZE_MAP[en] || en;
-export const translateType = (en) => TYPE_MAP[en?.toLowerCase()] || "Humanoide";
+// El SRD marca los enjambres como "swarm of Tiny beasts": cuenta el tipo de sus criaturas
+const SWARM = /^swarm of \w+ (\w+?)s?$/i;
+export const isSwarmType = (en) => SWARM.test(en ?? "");
+export const translateType = (en) => {
+    const type = en?.toLowerCase() ?? "";
+    return TYPE_MAP[type] || TYPE_MAP[type.match(SWARM)?.[1]] || "Humanoide";
+};
 export const translateAlignment = (en) => ALIGNMENT_MAP[en?.toLowerCase()] || en || "Sin alineamiento";
 export const translateMonsterDamageType = (en) => DAMAGE_TYPE_MAP[en?.toLowerCase()] || en;
 export const translateCondition = (en) => CONDITION_MAP[en?.toLowerCase()] || en;

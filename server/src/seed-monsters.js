@@ -33,6 +33,7 @@ import Monster from "./models/Monster.js";
 import {
     translateSize,
     translateType,
+    isSwarmType,
     translateAlignment,
     translateDamageList,
     translateConditionList,
@@ -131,7 +132,7 @@ const mapMonsterFromSrd = (srd) => {
         name: srd.name,
         size: translateSize(srd.size),
         type: translateType(srd.type),
-        subtype: srd.subtype || "",
+        subtype: srd.subtype || (isSwarmType(srd.type) ? "enjambre" : ""),
         alignment: translateAlignment(srd.alignment),
 
         armorClass: srd.armor_class?.[0]?.value || 10,
