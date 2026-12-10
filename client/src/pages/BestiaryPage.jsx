@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useNameCheck } from "../hooks/useNameCheck.js";
 import { monsterTypeColor } from "../utils/dndColors.js";
 import { RPGBadge } from "../components/rpg/index.js";
+import { monsterImage } from "../utils/monsterImage.js";
 import { ENVIRONMENTS } from "../../../server/src/shared/monsterEnvironments.js";
 
 const SIZES = ["Diminuto", "Pequeño", "Mediano", "Grande", "Enorme", "Gargantuesco"];
@@ -405,6 +406,10 @@ function MonsterCard({ monster, onClick }) {
     const hp = typeof monster.hitPoints === "object" ? monster.hitPoints?.average : monster.hitPoints;
     return (
         <div className="scroll-card" style={{ padding: "0.85rem 1.25rem", marginBottom: 0, minWidth: 0, width: "100%", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem" }} onClick={onClick}>
+            {monsterImage(monster) && (
+                <img src={monsterImage(monster)} alt="" loading="lazy"
+                    style={{ width: 48, height: 48, objectFit: "cover", borderRadius: 2, border: "1px solid var(--ink-faded)", flexShrink: 0 }} />
+            )}
             <div style={{ flex: 1, minWidth: 0 }}>
                 <h3 style={{ margin: "0 0 0.3rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{monster.name}</h3>
                 <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap", alignItems: "center" }}>
@@ -461,9 +466,9 @@ function MonsterDetailModal({ monster, campaigns, isAdmin, onClose, onEdit, onDe
                     )}
                 </div>
 
-                {monster.image?.cloudinaryUrl && (
+                {monsterImage(monster) && (
                     <img
-                        src={monster.image.cloudinaryUrl}
+                        src={monsterImage(monster)}
                         alt={monster.name}
                         style={{ maxHeight: "160px", borderRadius: "2px", border: "1px solid var(--ink-faded)", marginBottom: "1rem", display: "block" }}
                     />

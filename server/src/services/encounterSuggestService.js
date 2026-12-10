@@ -87,7 +87,7 @@ export const suggestMonsters = async (campaignId, input, dmId) => {
 
     const monsters = await Monster.find(
         { $or: [{ user: dmId }, { isPublic: true }] },
-        "name srdIndex type subtype size alignment challengeRating environments"
+        "name srdIndex type subtype size alignment challengeRating environments image"
     ).lean();
     if (!monsters.length) throw httpError(404, "No hay monstruos en el bestiario");
 
@@ -169,7 +169,8 @@ Ordénalos de más a menos adecuado, primero los del encuentro recomendado.`
         suggestions.push({
             monster: {
                 _id: monster._id, name: monster.name, type: monster.type,
-                size: monster.size, challengeRating: monster.challengeRating
+                size: monster.size, challengeRating: monster.challengeRating,
+                srdIndex: monster.srdIndex, image: monster.image
             },
             inEncounter: s.inEncounter === true,
             count:  Math.min(20, Math.max(1, Math.round(Number(s.count) || 1))),

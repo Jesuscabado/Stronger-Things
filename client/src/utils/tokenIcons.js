@@ -1,4 +1,5 @@
 import { MONSTER_TYPE_COLORS } from "./dndColors.js";
+import { monsterImage } from "./monsterImage.js";
 
 // Dibujos de 12×12: "#" claro, "+" sombra, "o" acento
 export const PIXEL_TONES = { "#": "#fbf6e8", "+": "#b9b0a0", "o": "#ffd257" };
@@ -62,7 +63,7 @@ export function tokenLook(token) {
             shape: "monster",
             fill:  MONSTER_TYPE_COLORS[type]?.color ?? token.color,
             art:   TYPE_ICON[type] ?? "humanoide",
-            image: token.monster?.image?.cloudinaryUrl
+            image: monsterImage(token.monster)
         };
     }
     if (token.kind === "object") {

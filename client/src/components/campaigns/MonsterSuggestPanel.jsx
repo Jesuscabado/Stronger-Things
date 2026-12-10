@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { campaignsApi } from "../../api/campaigns.js";
+import { monsterImage } from "../../utils/monsterImage.js";
 import { DIFFICULTIES, DIFFICULTY_NAMES, rateEncounter } from "../../../../server/src/shared/encounterMath.js";
 import { TONES } from "../../../../server/src/shared/encounterBuilder.js";
 import { ENVIRONMENTS } from "../../../../server/src/shared/monsterEnvironments.js";
@@ -183,8 +184,12 @@ export default function MonsterSuggestPanel({ campaign, onChanged, onError, onFl
                                     borderLeft: "3px solid var(--gold)", borderRadius: 4, padding: "0.65rem 0.85rem",
                                     opacity: count ? 1 : 0.7, display: "flex", flexDirection: "column", gap: "0.35rem"
                                 }}>
-                                    <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem", alignItems: "baseline" }}>
-                                        <strong style={{ fontSize: "max(0.95rem, var(--fs-min))" }}>{s.monster.name}</strong>
+                                    <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem", alignItems: "center" }}>
+                                        {monsterImage(s.monster) && (
+                                            <img src={monsterImage(s.monster)} alt="" loading="lazy"
+                                                style={{ width: 40, height: 40, objectFit: "cover", borderRadius: 2, border: "1px solid var(--ink-faded)", flexShrink: 0 }} />
+                                        )}
+                                        <strong style={{ fontSize: "max(0.95rem, var(--fs-min))", flex: 1 }}>{s.monster.name}</strong>
                                         <span style={{ fontSize: "max(0.75rem, var(--fs-min))", color: "var(--ink-faded)", whiteSpace: "nowrap" }}>VD {s.monster.challengeRating}</span>
                                     </div>
                                     <div style={{ fontSize: "max(0.75rem, var(--fs-min))", color: "var(--ink-faded)" }}>

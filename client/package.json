@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "import:bestiario": "node scripts/import-bestiary-images.js",
     "dev": "vite",
     "build": "NODE_OPTIONS=--experimental-global-webcrypto vite build",
     "preview": "vite preview"

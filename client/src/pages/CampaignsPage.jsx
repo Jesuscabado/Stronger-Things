@@ -11,6 +11,7 @@ import { RPGBadge } from "../components/rpg/index.js";
 import { obstacleCells } from "../../../server/src/shared/mapProps.js";
 import { useTheme } from "../context/ThemeContext.jsx";
 import MonsterSuggestPanel from "../components/campaigns/MonsterSuggestPanel.jsx";
+import { monsterImage } from "../utils/monsterImage.js";
 
 // ─── Iconos SVG ──────────────────────────────────────────────────────────────
 
@@ -1317,8 +1318,8 @@ function MonsterDetailModal({ monsterId, onClose }) {
                     <>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "0.75rem" }}>
                             <div style={{ display: "flex", gap: "0.75rem", alignItems: "flex-start" }}>
-                                {monster.image?.cloudinaryUrl && (
-                                    <img src={monster.image.cloudinaryUrl} alt={monster.name}
+                                {monsterImage(monster) && (
+                                    <img src={monsterImage(monster)} alt={monster.name}
                                         style={{ width: "64px", height: "64px", objectFit: "cover", borderRadius: "2px", border: "1px solid var(--ink-faded)", flexShrink: 0 }} />
                                 )}
                                 <div>
@@ -2585,8 +2586,8 @@ function MonsterStatModal({ monsterId, onClose }) {
                         <>
                             {/* Cabecera */}
                             <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start", marginBottom: "1rem" }}>
-                                {monster.image?.cloudinaryUrl && (
-                                    <img src={monster.image.cloudinaryUrl} alt={monster.name}
+                                {monsterImage(monster) && (
+                                    <img src={monsterImage(monster)} alt={monster.name}
                                         style={{ width: "72px", height: "72px", objectFit: "cover", borderRadius: "2px", border: "1px solid var(--ink-faded)", flexShrink: 0 }} />
                                 )}
                                 <div>

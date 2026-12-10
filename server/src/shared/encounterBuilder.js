@@ -132,7 +132,7 @@ export const buildEncounter = (monsters, { environment = "", tone = "cualquiera"
     };
 
     const suggestion = (c, count, role, inEnc) => ({
-        monster: { _id: c.m._id, name: c.m.name, type: c.m.type, size: c.m.size, challengeRating: c.m.challengeRating },
+        monster: { _id: c.m._id, name: c.m.name, type: c.m.type, size: c.m.size, challengeRating: c.m.challengeRating, srdIndex: c.m.srdIndex, image: c.m.image },
         inEncounter: inEnc, count, role, reason: reasonFor(c, role)
     });
 
