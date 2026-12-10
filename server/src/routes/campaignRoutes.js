@@ -84,14 +84,15 @@ router.post("/:id/polls",                cid, addAvailabilityPoll);
 router.put("/:id/polls/:pollId/close",   cid, pollIdVal, closeAvailabilityPoll);
 router.delete("/:id/polls/:pollId",      cid, pollIdVal, removeAvailabilityPoll);
 
-// Sugerencia de monstruos con IA: cada petición consume créditos de la API de Anthropic
+// Sugerencia de monstruos: sin IA es libre; con IA cada petición consume créditos de Anthropic
 const suggestLimit = rateLimit({
     max: 20,
     windowMs: 60 * 60 * 1000,
     keyFn: (req) => req.user._id.toString(),
     message: "Has alcanzado el límite de sugerencias de monstruos por hora."
 });
-router.post("/:id/suggest-monsters", cid, suggestLimit, validateBody(["description"]), suggestMonsters);
+const limitAi = (req, res, next) => (req.body?.mode === "ai" ? suggestLimit(req, res, next) : next());
+router.post("/:id/suggest-monsters", cid, limitAi, suggestMonsters);
 
 // Pool de monstruos
 router.post("/:id/monsters",              cid, addMonsterToPool);

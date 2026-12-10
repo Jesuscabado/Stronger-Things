@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useNameCheck } from "../hooks/useNameCheck.js";
 import { monsterTypeColor } from "../utils/dndColors.js";
 import { RPGBadge } from "../components/rpg/index.js";
+import { ENVIRONMENTS } from "../../../server/src/shared/monsterEnvironments.js";
 
 const SIZES = ["Diminuto", "Pequeño", "Mediano", "Grande", "Enorme", "Gargantuesco"];
 const TYPES = [
@@ -49,6 +50,7 @@ const emptyMonster = {
     languages: [],
     challengeRating: "0",
     experiencePoints: 0,
+    environments: [],
     damageVulnerabilities: [],
     damageResistances: [],
     damageImmunities: [],
@@ -690,6 +692,31 @@ function MonsterForm({ form, setForm, editingId, onSubmit, onCancel, helpers, on
                         <select value={form.challengeRating} onChange={(e) => setForm({ ...form, challengeRating: e.target.value })}>
                             {CR_OPTIONS.map(cr => <option key={cr} value={cr}>{cr}</option>)}
                         </select>
+                    </div>
+                </div>
+
+                {/* Entornos */}
+                <div className="field" style={{ marginTop: "0.6rem" }}>
+                    <label>Entornos donde suele aparecer (para sugerir encuentros)</label>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem 0.9rem" }}>
+                        {ENVIRONMENTS.map(env => {
+                            const on = (form.environments || []).includes(env.id);
+                            return (
+                                <label key={env.id} style={{ display: "flex", alignItems: "center", gap: "0.3rem", fontWeight: "normal" }}>
+                                    <input
+                                        type="checkbox"
+                                        checked={on}
+                                        onChange={() => setForm({
+                                            ...form,
+                                            environments: on
+                                                ? form.environments.filter(x => x !== env.id)
+                                                : [...(form.environments || []), env.id]
+                                        })}
+                                    />
+                                    {env.name}
+                                </label>
+                            );
+                        })}
                     </div>
                 </div>
 

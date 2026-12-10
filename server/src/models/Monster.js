@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { ENVIRONMENTS } from "../shared/monsterEnvironments.js";
 
 /**
  * Acción de un monstruo (ataque, conjuro, habilidad especial, etc).
@@ -142,6 +143,10 @@ const monsterSchema = new mongoose.Schema(
         // hasta "30". No es un número limpio.
         challengeRating: { type: String, default: "0" },
         experiencePoints: { type: Number, default: 0 },
+
+        // Entornos donde suele aparecer (para sugerir encuentros sin IA).
+        // Vacío = se usan los del SRD si es un monstruo del SRD.
+        environments: [{ type: String, enum: ENVIRONMENTS.map(e => e.id) }],
 
         // ─── Acciones, rasgos, reacciones, leyendarias ───
         actions: [monsterActionSchema],

@@ -1,12 +1,10 @@
 import { useState } from "react";
 import { campaignsApi } from "../../api/campaigns.js";
+import { DIFFICULTIES, DIFFICULTY_NAMES, rateEncounter } from "../../../../server/src/shared/encounterMath.js";
+import { TONES } from "../../../../server/src/shared/encounterBuilder.js";
+import { ENVIRONMENTS } from "../../../../server/src/shared/monsterEnvironments.js";
 
-const DIFFICULTIES = [
-    ["facil",   "Fácil"],
-    ["media",   "Media"],
-    ["dificil", "Difícil"],
-    ["mortal",  "Mortal"]
-];
+const DIFFICULTY_COLORS = { trivial: "var(--ink-faded)", facil: "#3d7a3d", media: "#a07a1a", dificil: "#b5541c", mortal: "var(--blood-dark, #8b1a1a)" };
 
 const lbl  = { display: "block", marginBottom: "0.25rem", fontWeight: 600, fontSize: "max(0.85rem, var(--fs-min))" };
 const hint = { fontSize: "max(0.8rem, var(--fs-min))", color: "var(--ink-faded)", margin: "0.2rem 0 0.75rem" };
@@ -21,12 +19,17 @@ const partyDefaults = (campaign) => {
 };
 
 /**
- * El DM describe el lugar y los enemigos y la IA propone monstruos del bestiario.
+ * Sugiere monstruos del bestiario para un combate. Por defecto sin IA: filtra por entorno
+ * y tono y cuadra los PX con la dificultad (reglas de la Guía del DM). Con descripción,
+ * "Afinar con IA" pide a la IA que elija con más matiz.
  * Desde aquí se añaden a la campaña o se guardan como plantilla de encuentro.
  */
 export default function MonsterSuggestPanel({ campaign, onChanged, onError, onFlash, DetailModal }) {
     const defaults = partyDefaults(campaign);
     const [description, setDescription] = useState("");
+    const [environment, setEnvironment] = useState("");
+    const [tone,       setTone]       = useState("cualquiera");
+    const [seed,       setSeed]       = useState(1);
     const [level,      setLevel]      = useState(defaults.level);
     const [size,       setSize]       = useState(defaults.size);
     const [difficulty, setDifficulty] = useState("media");
@@ -39,15 +42,16 @@ export default function MonsterSuggestPanel({ campaign, onChanged, onError, onFl
 
     const inPool = new Set((campaign.monsters ?? []).map(m => (m._id ?? m).toString()));
 
-    const ask = async (e) => {
-        e.preventDefault();
-        if (!description.trim()) return;
-        setLoading(true);
+    const ask = async (mode, nextSeed = seed) => {
+        if (mode === "ai" && !description.trim()) return;
+        setLoading(mode);
         setError("");
         try {
             const data = await campaignsApi.suggestMonsters(campaign._id, {
-                description: description.trim(), partyLevel: level, partySize: size, difficulty
+                mode, description: description.trim(), environment, tone, seed: nextSeed,
+                partyLevel: level, partySize: size, difficulty
             });
+            setSeed(nextSeed);
             setResult(data);
             // Empieza con el encuentro recomendado; las alternativas, a 0
             setCounts(Object.fromEntries(data.suggestions.map(s => [s.monster._id, s.inEncounter ? s.count : 0])));
@@ -59,6 +63,10 @@ export default function MonsterSuggestPanel({ campaign, onChanged, onError, onFl
     };
 
     const chosen = result?.suggestions.filter(s => (counts[s.monster._id] ?? 0) > 0) ?? [];
+    const rating = result && rateEncounter(
+        chosen.map(s => ({ challengeRating: s.monster.challengeRating, count: counts[s.monster._id] })),
+        result.party.level, result.party.size
+    );
 
     const addToCampaign = async (ids) => {
         const pending = ids.filter(id => !inPool.has(id.toString()));
@@ -88,12 +96,28 @@ export default function MonsterSuggestPanel({ campaign, onChanged, onError, onFl
     return (
         <div>
             <p style={hint}>
-                Describe el lugar, el ambiente y qué tipo de enemigos imaginas. La IA propone monstruos de tu
-                bestiario ajustados al grupo y a la dificultad.
+                Elige entorno y tono y te propongo un encuentro de tu bestiario con los PX ajustados al grupo
+                (reglas de la Guía del DM). Si además describes el combate, puedes afinarlo con IA.
             </p>
 
-            <form onSubmit={ask} className="scroll-card" style={{ padding: "1rem", marginBottom: "1rem", background: "rgba(0,0,0,0.03)" }}>
-                <label style={lbl} htmlFor="suggest-description">Descripción del combate</label>
+            <form onSubmit={e => { e.preventDefault(); ask("rules", Math.floor(Math.random() * 1e9)); }} className="scroll-card" style={{ padding: "1rem", marginBottom: "1rem", background: "rgba(0,0,0,0.03)" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0.75rem", marginBottom: "0.75rem" }}>
+                    <div>
+                        <label style={lbl} htmlFor="suggest-environment">Entorno</label>
+                        <select id="suggest-environment" value={environment} onChange={e => setEnvironment(e.target.value)} style={{ width: "100%" }}>
+                            <option value="">Cualquiera</option>
+                            {ENVIRONMENTS.map(env => <option key={env.id} value={env.id}>{env.name}</option>)}
+                        </select>
+                    </div>
+                    <div>
+                        <label style={lbl} htmlFor="suggest-tone">Tipo de enemigos</label>
+                        <select id="suggest-tone" value={tone} onChange={e => setTone(e.target.value)} style={{ width: "100%" }}>
+                            {TONES.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                        </select>
+                    </div>
+                </div>
+
+                <label style={lbl} htmlFor="suggest-description">Descripción del combate <span style={{ fontWeight: 400, color: "var(--ink-faded)" }}>(opcional, para la IA)</span></label>
                 <textarea id="suggest-description" rows={4} maxLength={1500} value={description}
                     onChange={e => setDescription(e.target.value)}
                     placeholder="Un bosque oscuro y retorcido donde acechan varios enemigos siniestros; niebla espesa y árboles muertos…"
@@ -113,16 +137,25 @@ export default function MonsterSuggestPanel({ campaign, onChanged, onError, onFl
                     <div>
                         <label style={lbl} htmlFor="suggest-difficulty">Dificultad</label>
                         <select id="suggest-difficulty" value={difficulty} onChange={e => setDifficulty(e.target.value)} style={{ width: "100%" }}>
-                            {DIFFICULTIES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                            {DIFFICULTIES.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
                         </select>
                     </div>
                 </div>
 
                 <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap" }}>
-                    <button className="btn btn-primary" disabled={loading || !description.trim()}>
-                        {loading ? "Buscando monstruos…" : "✨ Sugerir monstruos"}
+                    <button className="btn btn-primary" disabled={!!loading}>
+                        {loading === "rules" ? "Buscando…" : "🎲 Sugerir"}
                     </button>
-                    {loading && <span style={{ ...hint, margin: 0 }}>Puede tardar unos segundos…</span>}
+                    {result?.mode === "rules" && (
+                        <button type="button" className="btn" disabled={!!loading} onClick={() => ask("rules", seed + 1)}>
+                            🎲 Otra combinación
+                        </button>
+                    )}
+                    <button type="button" className="btn" disabled={!!loading || !description.trim()} onClick={() => ask("ai")}
+                        title={description.trim() ? "La IA elige con la descripción, el entorno y el tono" : "Escribe una descripción para usar la IA"}>
+                        {loading === "ai" ? "Pensando…" : "✨ Afinar con IA"}
+                    </button>
+                    {loading === "ai" && <span style={{ ...hint, margin: 0 }}>Puede tardar unos segundos…</span>}
                 </div>
                 {error && <div className="alert" style={{ marginTop: "0.75rem" }} onClick={() => setError("")}>{error}</div>}
             </form>
@@ -130,7 +163,15 @@ export default function MonsterSuggestPanel({ campaign, onChanged, onError, onFl
             {result && (
                 <div>
                     <h3 style={{ margin: "0 0 0.25rem", fontFamily: "var(--font-display)" }}>{result.encounterName}</h3>
-                    {result.summary && <p style={{ margin: "0 0 0.75rem", color: "var(--ink-faded)" }}>{result.summary}</p>}
+                    {result.summary && <p style={{ margin: "0 0 0.5rem", color: "var(--ink-faded)" }}>{result.summary}</p>}
+                    <p data-testid="encounter-rating" style={{ margin: "0 0 0.75rem", fontSize: "max(0.85rem, var(--fs-min))" }}>
+                        Dificultad real:{" "}
+                        <strong style={{ color: DIFFICULTY_COLORS[rating.difficulty] }}>{DIFFICULTY_NAMES[rating.difficulty]}</strong>
+                        {" "}· {rating.count} monstruo{rating.count === 1 ? "" : "s"} · {rating.xp} PX ({rating.adjusted} ajustados)
+                        <span style={{ color: "var(--ink-faded)" }}>
+                            {" "}— umbrales: fácil {rating.thresholds.facil}, media {rating.thresholds.media}, difícil {rating.thresholds.dificil}, mortal {rating.thresholds.mortal}
+                        </span>
+                    </p>
 
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: "0.6rem", marginBottom: "0.9rem" }}>
                         {result.suggestions.map(s => {
