@@ -9,8 +9,9 @@ import {
     addSharedNote, updateSharedNote, removeSharedNote,
     addEncounterTemplate, updateEncounterTemplate, removeEncounterTemplate,
     addAvailabilityPoll, closeAvailabilityPoll, removeAvailabilityPoll,
-    addMonsterToPool, removeMonsterFromPool
+    addMonsterToPool, removeMonsterFromPool, suggestMonsters
 } from "../controllers/campaignController.js";
+import { rateLimit } from "../middlewares/rateLimit.js";
 import { authRequired } from "../middlewares/authRequired.js";
 import { dmRequired } from "../middlewares/dmRequired.js";
 import { featureRequired } from "../middlewares/featureRequired.js";
@@ -82,6 +83,15 @@ router.delete("/:id/encountertemplates/:templateId",  cid, templateIdVal, remove
 router.post("/:id/polls",                cid, addAvailabilityPoll);
 router.put("/:id/polls/:pollId/close",   cid, pollIdVal, closeAvailabilityPoll);
 router.delete("/:id/polls/:pollId",      cid, pollIdVal, removeAvailabilityPoll);
+
+// Sugerencia de monstruos con IA: cada petición consume créditos de la API de Anthropic
+const suggestLimit = rateLimit({
+    max: 20,
+    windowMs: 60 * 60 * 1000,
+    keyFn: (req) => req.user._id.toString(),
+    message: "Has alcanzado el límite de sugerencias de monstruos por hora."
+});
+router.post("/:id/suggest-monsters", cid, suggestLimit, validateBody(["description"]), suggestMonsters);
 
 // Pool de monstruos
 router.post("/:id/monsters",              cid, addMonsterToPool);

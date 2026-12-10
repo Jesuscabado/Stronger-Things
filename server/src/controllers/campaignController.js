@@ -1,4 +1,5 @@
 import * as svc from "../services/campaignService.js";
+import { suggestMonsters as suggest } from "../services/encounterSuggestService.js";
 
 const handle = (error, res, next) => {
     if (error.status) return res.status(error.status).json({ message: error.message });
@@ -57,6 +58,7 @@ export const addMonsterToPool = async (req, res, next) => {
         res.status(201).json(await svc.addMonsterToPool(req.params.id, monsterId, req.user._id));
     } catch (e) { handle(e, res, next); }
 };
+export const suggestMonsters = async (req, res, next) => { try { res.json(await suggest(req.params.id, req.body, req.user._id)); } catch (e) { handle(e, res, next); } };
 export const removeMonsterFromPool = async (req, res, next) => { try { res.json(await svc.removeMonsterFromPool(req.params.id, req.params.monsterId, req.user._id)); } catch (e) { handle(e, res, next); } };
 
 // ─── Notas compartidas ────────────────────────────────────────────────────────

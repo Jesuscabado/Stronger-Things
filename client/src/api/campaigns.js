@@ -31,6 +31,7 @@ export const campaignsApi = {
 
     // Pool de monstruos
     addMonster:    (id, monsterId) => api.post(`${base}/${id}/monsters`, { monsterId }),
+    suggestMonsters: (id, data)    => api.post(`${base}/${id}/suggest-monsters`, data),
     removeMonster: (id, monsterId) => api.del(`${base}/${id}/monsters/${monsterId}`),
 
     // Notas compartidas con jugadores

@@ -10,6 +10,7 @@ import { campaignColor, monsterTypeColor } from "../utils/dndColors.js";
 import { RPGBadge } from "../components/rpg/index.js";
 import { obstacleCells } from "../../../server/src/shared/mapProps.js";
 import { useTheme } from "../context/ThemeContext.jsx";
+import MonsterSuggestPanel from "../components/campaigns/MonsterSuggestPanel.jsx";
 
 // ─── Iconos SVG ──────────────────────────────────────────────────────────────
 
@@ -963,6 +964,7 @@ function CampaignDetail({ campaign, colorIndex, onClose, onSelectSession, onChan
                     ["participants", "Aventureros"],
                     ["gallery", "⚔️ Galería"],
                     ["templates", "🗒️ Plantillas"],
+                    ["suggest", "✨ Sugerir monstruos"],
                     ["polls", "🗳️ Encuestas"],
                     ["notes", "Notas DM"],
                     ["shared", "🤝 Compartidas"],
@@ -1073,6 +1075,12 @@ function CampaignDetail({ campaign, colorIndex, onClose, onSelectSession, onChan
             {/* ── Plantillas de encuentro ── */}
             {tab === "templates" && (
                 <TemplatesPanel campaign={campaign} onChanged={onChanged} onError={onError} onFlash={onFlash} />
+            )}
+
+            {/* ── Sugerencia de monstruos con IA ── */}
+            {tab === "suggest" && (
+                <MonsterSuggestPanel campaign={campaign} onChanged={onChanged} onError={onError} onFlash={onFlash}
+                    DetailModal={MonsterDetailModal} />
             )}
 
             {/* ── Encuestas de disponibilidad ── */}
