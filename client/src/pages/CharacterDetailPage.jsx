@@ -17,6 +17,7 @@ import DiarySection from "../components/character/DiarySection.jsx";
 import CoinPurse from "../components/character/CoinPurse.jsx";
 import ItemSearch from "../components/character/ItemSearch.jsx";
 import MapSpritePicker from "../components/character/MapSpritePicker.jsx";
+import PortraitEditor from "../components/character/PortraitEditor.jsx";
 
 const formatFileSize = (bytes) => {
     if (!bytes) return "0 KB";
@@ -44,6 +45,7 @@ export default function CharacterDetailPage() {
     const [editingItem, setEditingItem] = useState(null);
     const [showPreview, setShowPreview] = useState(false);
     const [downloadingFillable, setDownloadingFillable] = useState(false);
+    const [showPortrait, setShowPortrait] = useState(false);
 
     /* Carga inicial: solo se ejecuta una vez al montar.
        Después, todas las modificaciones aplican el personaje devuelto
@@ -503,6 +505,7 @@ const handleRemoveDiaryEntry = async (entryId) => {
                                 {character.avatar?.cloudinaryUrl ? "Cambiar" : "Subir avatar"}
                                 <input type="file" accept="image/*" onChange={handleUploadAvatar} hidden />
                             </label>
+                            <button type="button" className="btn btn-small" onClick={() => setShowPortrait(true)}>🎨 Crear retrato</button>
                             {character.avatar?.cloudinaryUrl && (
                                 <button className="btn btn-small btn-danger" onClick={handleDeleteAvatar}>Eliminar</button>
                             )}
@@ -545,6 +548,14 @@ const handleRemoveDiaryEntry = async (entryId) => {
             </div>
 
             <Tabs tabs={tabs} />
+
+            {showPortrait && (
+                <PortraitEditor
+                    character={character}
+                    onClose={() => setShowPortrait(false)}
+                    onSaved={(fresh) => { setCharacter(fresh); setShowPortrait(false); flash("Retrato guardado"); }}
+                />
+            )}
 
             {editingItem && (
                 <div className="modal-overlay" onClick={() => setEditingItem(null)}>

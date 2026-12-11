@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "import:bestiario": "node scripts/import-bestiary-images.js",
+    "import:retratos": "node scripts/import-portraits.js",
+    "mascaras:retratos": "node scripts/portrait-masks.js",
     "dev": "vite",
     "build": "NODE_OPTIONS=--experimental-global-webcrypto vite build",
     "preview": "vite preview"

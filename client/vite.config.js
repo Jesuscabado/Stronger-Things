@@ -41,6 +41,8 @@ export default defineConfig({
             workbox: {
                 // Cachea el shell de la app y los assets estáticos
                 globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+                // Los retratos del editor se cargan al abrirlo, no al instalar la app
+                globIgnores: ["**/retratos/**"],
                 // Nunca interceptar peticiones de Google OAuth ni de accounts.google.com
                 navigateFallbackDenylist: [/^\/api\//],
                 runtimeCaching: [

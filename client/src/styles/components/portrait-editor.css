@@ -1,0 +1,37 @@
+/* Editor de retratos del personaje */
+.modal-content.portrait-editor { max-width: 920px; width: 94vw; max-height: 92vh; overflow-y: auto; }
+.portrait-editor__body { display: grid; grid-template-columns: minmax(220px, 384px) 1fr; gap: 1.2rem; align-items: start; }
+.portrait-editor__preview { position: relative; }
+.portrait-editor__preview canvas {
+    width: 100%; aspect-ratio: 1; display: block; image-rendering: pixelated;
+    border: 4px solid #d9dce6; border-radius: 8px; box-shadow: 0 0 0 2px #5b6078, 0 4px 10px var(--shadow);
+    background: #222;
+}
+.portrait-editor__loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; }
+.portrait-editor__caption { margin: 0.5rem 0 0; text-align: center; color: var(--ink-faded); font-size: max(0.85rem, var(--fs-min)); }
+.portrait-editor__controls { display: flex; flex-direction: column; gap: 0.9rem; }
+.portrait-editor__region-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; }
+.portrait-editor__region-head strong { min-width: 7.5rem; }
+.portrait-editor__region-head input[type="color"] { width: 2.4rem; height: 1.8rem; padding: 0; border: 2px solid var(--ink); cursor: pointer; }
+.portrait-editor__swatches { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.portrait-editor__swatch {
+    width: 1.7rem; height: 1.7rem; padding: 0; cursor: pointer;
+    border: 2px solid var(--ink); border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.portrait-editor__swatch.is-on { outline: 3px solid var(--gold); outline-offset: 1px; }
+.portrait-editor__gallery-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin: 1.2rem 0 0.5rem; }
+.portrait-editor__gallery { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.4rem; }
+.portrait-editor__thumb {
+    flex: 0 0 auto; width: 84px; height: 84px; padding: 0; cursor: pointer; overflow: hidden;
+    border: 3px solid #d9dce6; border-radius: 6px; box-shadow: 0 0 0 2px #5b6078; background: #222;
+}
+.portrait-editor__thumb img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; display: block; }
+.portrait-editor__thumb.is-on { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold), 0 0 10px var(--gold); }
+
+@media (max-width: 680px) {
+    .portrait-editor__body { grid-template-columns: 1fr; }
+    .portrait-editor__preview { max-width: 320px; margin: 0 auto; width: 100%; }
+}
+@media (max-width: 680px) {
+    .modal-content.portrait-editor { padding: 1.25rem 1rem; width: 100%; }
+}

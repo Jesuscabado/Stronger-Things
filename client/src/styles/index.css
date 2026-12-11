@@ -28,6 +28,7 @@
 @import "./components/stats.css";
 @import "./components/inventory.css";
 @import "./components/narrative.css";
+@import "./components/portrait-editor.css";
 @import "./components/chips.css";
 @import "./components/spells.css";
 @import "./components/tabs.css";

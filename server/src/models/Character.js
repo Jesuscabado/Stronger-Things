@@ -250,6 +250,12 @@ const characterSchema = new mongoose.Schema(
         diary: { type: [diaryEntrySchema], default: [] },
         characterSheet: characterSheetSchema,
         avatar: avatarSchema,
+        // Retrato hecho con el editor: de qué retrato parte y qué colores se eligieron (para volver a editarlo)
+        portrait: {
+            id: { type: String, match: [/^[a-z-]+-[fm](?:-\d+)?$/, "Retrato no válido"] },
+            colors: Object.fromEntries(["skin", "hair", "eyes", "horns", "armor", "cloth", "background"].map(k =>
+                [k, { type: String, match: [/^#[0-9a-f]{6}$/i, "Color no válido"] }]))
+        },
         // Figura que el jugador elige para su ficha en el mapa; vacío = avatar o icono
         mapSprite: {
             type: String,

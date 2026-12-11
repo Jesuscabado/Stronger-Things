@@ -1,0 +1,128 @@
+[
+ {
+  "id": "dwarf-paladin-m",
+  "race": "Dwarf",
+  "charClass": "Paladin",
+  "gender": "m",
+  "regions": [
+   1,
+   2,
+   5,
+   7
+  ]
+ },
+ {
+  "id": "tiefling-druid-f",
+  "race": "Tiefling",
+  "charClass": "Druid",
+  "gender": "f",
+  "regions": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "tiefling-fighter-m",
+  "race": "Tiefling",
+  "charClass": "Fighter",
+  "gender": "m",
+  "regions": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "tiefling-paladin-m",
+  "race": "Tiefling",
+  "charClass": "Paladin",
+  "gender": "m",
+  "regions": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "tiefling-ranger-f",
+  "race": "Tiefling",
+  "charClass": "Ranger",
+  "gender": "f",
+  "regions": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "tiefling-rogue-f",
+  "race": "Tiefling",
+  "charClass": "Rogue",
+  "gender": "f",
+  "regions": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "tiefling-sorcerer-m",
+  "race": "Tiefling",
+  "charClass": "Sorcerer",
+  "gender": "m",
+  "regions": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "tiefling-warlock-f",
+  "race": "Tiefling",
+  "charClass": "Warlock",
+  "gender": "f",
+  "regions": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "tiefling-wizard-m",
+  "race": "Tiefling",
+  "charClass": "Wizard",
+  "gender": "m",
+  "regions": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   7
+  ]
+ }
+]
