@@ -24,6 +24,13 @@ const formatFileSize = (bytes) => {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
+// Retrato cuadrado con marco claro biselado (estilo carta de JRPG)
+const portraitFrame = {
+    width: "clamp(120px, 22vw, 180px)", aspectRatio: "1", boxSizing: "border-box",
+    border: "4px solid #d9dce6", borderRadius: "8px",
+    boxShadow: "0 0 0 2px #5b6078, 0 4px 10px var(--shadow)", display: "block"
+};
+
 export default function CharacterDetailPage() {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -482,18 +489,13 @@ const handleRemoveDiaryEntry = async (entryId) => {
                             <img
                                 src={character.avatar.cloudinaryUrl}
                                 alt={character.name}
-                                style={{
-                                    width: "120px", height: "120px", borderRadius: "50%",
-                                    objectFit: "cover", border: "3px solid var(--gold)",
-                                    boxShadow: "0 4px 8px var(--shadow)"
-                                }}
+                                style={{ ...portraitFrame, objectFit: "cover", background: "#fff" }}
                             />
                         ) : (
                             <div style={{
-                                width: "120px", height: "120px", borderRadius: "50%",
-                                background: "var(--parchment)", border: "3px dashed var(--parchment-shadow)",
+                                ...portraitFrame, background: "var(--parchment)",
                                 display: "flex", alignItems: "center", justifyContent: "center",
-                                fontSize: "2.5rem", color: "var(--ink-faded)"
+                                fontSize: "3rem", color: "var(--ink-faded)"
                             }}>🧙</div>
                         )}
                         <div style={{ marginTop: "0.5rem", display: "flex", flexDirection: "column", gap: "0.3rem" }}>
