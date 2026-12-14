@@ -43,9 +43,15 @@ export function gridForDisplay(display) {
     const { width, height } = display;
     let cols, rows;
     if (display.mode === "mini") {
+        // Hacia arriba: el mapa cubre toda la tele y solo se recorta un trozo
+        // de la última fila y columna, en vez de dejar franjas vacías. Se cubre
+        // también una tele 16:9 de esas pulgadas, por si el mapa se crea en una
+        // pantalla de otra proporción (un portátil 16:10, por ejemplo).
+        const up = (inches) => Math.ceil(inches - 0.05);
         const ppi = pixelsPerInch(width, height, display.diagonal);
-        cols = Math.floor(width  / ppi);
-        rows = Math.floor(height / ppi);
+        const tv  = pixelsPerInch(16, 9, display.diagonal);
+        cols = Math.max(up(width  / ppi), up(16 / tv));
+        rows = Math.max(up(height / ppi), up(9  / tv));
     } else {
         rows = display.cellRows;
         cols = Math.round(rows * width / height);
@@ -66,11 +72,14 @@ export function isSameScreen(display) {
 }
 
 /**
- * Escala del lienzo para que una casilla de cellPx (px de dibujo) mida 1 pulgada real
- * en la pantalla configurada. Devuelve null si el mapa no es para miniaturas.
+ * Escala del lienzo para que una casilla de cellPx (px de dibujo) mida 1 pulgada real.
+ * Usa la resolución de la pantalla donde se muestra (la tele) y las pulgadas guardadas
+ * en el mapa: así da igual desde qué pantalla se creó. Devuelve null si el mapa no es
+ * para miniaturas.
  */
 export function realSizeScale(display, cellPx) {
     if (display?.mode !== "mini" || !display.diagonal) return null;
-    const ppi = pixelsPerInch(display.width, display.height, display.diagonal);
+    const { width, height } = detectScreen();
+    const ppi = pixelsPerInch(width, height, display.diagonal);
     return ppi / (window.devicePixelRatio || 1) / cellPx;
 }
