@@ -6,6 +6,10 @@ import { PORTRAITS, loadPortrait, portraitUrl, rankPortraits } from "../../utils
 
 const OUT_SIZE = 512;
 const READY = PORTRAITS.filter(p => p.regions.length);
+/** Razas con algún retrato, por orden alfabético en castellano: [{ race, name, count }] */
+const RACES = [...new Set(READY.map(p => p.race))]
+    .map(race => ({ race, name: translateRace(race), count: READY.filter(p => p.race === race).length }))
+    .sort((a, b) => a.name.localeCompare(b.name, "es"));
 
 const label = (p) => `${translateRace(p.race)} ${translateClass(p.charClass).toLowerCase()}${p.gender === "f" ? " (mujer)" : " (hombre)"}`;
 
@@ -15,8 +19,9 @@ const label = (p) => `${translateRace(p.race)} ${translateClass(p.charClass).toL
  */
 export default function PortraitEditor({ character, onClose, onSaved }) {
     const ranked = useMemo(() => rankPortraits(character, READY), [character]);
-    const [onlyMine, setOnlyMine] = useState(() => ranked.some(p => p.race === character.race));
-    const shown = onlyMine ? ranked.filter(p => p.race === character.race) : ranked;
+    const hasOwnRace = RACES.some(r => r.race === character.race);
+    const [race, setRace] = useState(hasOwnRace ? character.race : "");   // "" = todas
+    const shown = race ? ranked.filter(p => p.race === race) : ranked;
     const saved = character.portrait?.id && READY.some(p => p.id === character.portrait.id) ? character.portrait : null;
 
     const [id, setId] = useState(saved?.id ?? ranked[0]?.id ?? "");
@@ -124,13 +129,18 @@ export default function PortraitEditor({ character, onClose, onSaved }) {
 
                 <div className="portrait-editor__gallery-head">
                     <strong>Retratos</strong>
-                    <label style={{ display: "flex", gap: "0.35rem", alignItems: "center", fontWeight: "normal" }}>
-                        <input type="checkbox" checked={onlyMine} onChange={e => setOnlyMine(e.target.checked)} />
-                        Solo de raza {translateRace(character.race).toLowerCase()}
+                    <label className="portrait-editor__filter">
+                        Raza
+                        <select value={race} onChange={e => setRace(e.target.value)}>
+                            <option value="">Todas ({READY.length})</option>
+                            {RACES.map(r => <option key={r.race} value={r.race}>{r.name} ({r.count})</option>)}
+                        </select>
                     </label>
                 </div>
+                {!hasOwnRace && character.race && (
+                    <p className="portrait-editor__hint">Aún no hay retratos de {translateRace(character.race).toLowerCase()}; puedes usar uno de otra raza.</p>
+                )}
                 <div className="portrait-editor__gallery">
-                    {shown.length === 0 && <p style={{ color: "var(--ink-faded)" }}>Aún no hay retratos de tu raza; desmarca la casilla para ver todos.</p>}
                     {shown.map(p => (
                         <button key={p.id} type="button" title={label(p)} aria-pressed={p.id === id}
                             className={`portrait-editor__thumb${p.id === id ? " is-on" : ""}`} onClick={() => choose(p.id)}>
