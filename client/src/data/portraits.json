@@ -1,5 +1,71 @@
 [
  {
+  "id": "dragonborn-barbarian-m",
+  "race": "Dragonborn",
+  "charClass": "Barbarian",
+  "gender": "m",
+  "regions": [
+   1,
+   3,
+   4,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "dragonborn-bard-m",
+  "race": "Dragonborn",
+  "charClass": "Bard",
+  "gender": "m",
+  "regions": [
+   1,
+   3,
+   4,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "dragonborn-cleric-f",
+  "race": "Dragonborn",
+  "charClass": "Cleric",
+  "gender": "f",
+  "regions": [
+   1,
+   3,
+   4,
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "dragonborn-druid-m",
+  "race": "Dragonborn",
+  "charClass": "Druid",
+  "gender": "m",
+  "regions": [
+   1,
+   3,
+   4,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "dragonborn-fighter-f",
+  "race": "Dragonborn",
+  "charClass": "Fighter",
+  "gender": "f",
+  "regions": [
+   1,
+   3,
+   4,
+   5,
+   7
+  ]
+ },
+ {
   "id": "dwarf-paladin-m",
   "race": "Dwarf",
   "charClass": "Paladin",
@@ -8,6 +74,64 @@
    1,
    2,
    5,
+   7
+  ]
+ },
+ {
+  "id": "tiefling-artificer-m",
+  "race": "Tiefling",
+  "charClass": "Artificer",
+  "gender": "m",
+  "regions": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "tiefling-barbarian-m",
+  "race": "Tiefling",
+  "charClass": "Barbarian",
+  "gender": "m",
+  "regions": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "tiefling-bard-f",
+  "race": "Tiefling",
+  "charClass": "Bard",
+  "gender": "f",
+  "regions": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "tiefling-cleric-m",
+  "race": "Tiefling",
+  "charClass": "Cleric",
+  "gender": "m",
+  "regions": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
    7
   ]
  },
@@ -36,6 +160,20 @@
    3,
    4,
    5,
+   6,
+   7
+  ]
+ },
+ {
+  "id": "tiefling-monk-f",
+  "race": "Tiefling",
+  "charClass": "Monk",
+  "gender": "f",
+  "regions": [
+   1,
+   2,
+   3,
+   4,
    6,
    7
   ]
