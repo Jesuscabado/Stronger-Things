@@ -30,6 +30,7 @@
 @import "./components/narrative.css";
 @import "./components/portrait-editor.css";
 @import "./components/chips.css";
+@import "./components/detail-card.css";
 @import "./components/spells.css";
 @import "./components/tabs.css";
 @import "./components/modals.css";

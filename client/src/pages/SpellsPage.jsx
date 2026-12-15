@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { spellsApi } from "../api/spells.js";
 import PageIntro from "../components/layout/PageIntro.jsx";
+import DetailCard from "../components/ui/DetailCard.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useNameCheck } from "../hooks/useNameCheck.js";
 import { CLASS_OPTIONS, translateClass } from "../utils/dndLabels.js";
@@ -474,7 +475,7 @@ export default function SpellsPage() {
 function SpellCard({ spell, onClick, showLevelBadge }) {
     const { color: schoolColor, bg: schoolBg } = spellSchoolColor(spell.school);
     return (
-        <div className="scroll-card" style={{ padding: "0.85rem 1.25rem", marginBottom: 0, minWidth: 0, width: "100%", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem" }} onClick={onClick}>
+        <DetailCard onClick={onClick}>
             <div style={{ flex: 1, minWidth: 0 }}>
                 <h3 style={{ margin: "0 0 0.3rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{spell.name}</h3>
                 <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap", alignItems: "center" }}>
@@ -484,8 +485,7 @@ function SpellCard({ spell, onClick, showLevelBadge }) {
                     {spell.range      && <span className="card-stat">📏 {spell.range}</span>}
                 </div>
             </div>
-            <span style={{ color: "var(--gold)", flexShrink: 0, fontSize: "1rem" }}>👁</span>
-        </div>
+        </DetailCard>
     );
 }
 

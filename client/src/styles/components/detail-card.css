@@ -1,0 +1,36 @@
+/* Tarjetas de catálogo que abren una ficha (bestiario, objetos, hechizos) */
+.scroll-card.detail-card {
+    display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+    padding: 0.85rem 1.25rem; margin-bottom: 0; min-width: 0; width: 100%;
+    cursor: pointer; transition: translate var(--transition-fast), filter var(--transition-fast);
+}
+.detail-card__more {
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.25rem 0.55rem; white-space: nowrap;
+    font-family: var(--font-label); font-size: max(0.75rem, var(--fs-min)); color: var(--ink);
+    border: var(--px) solid var(--gold);
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+/* Flecha pixelada, como el cursor de los menús de un RPG */
+.detail-card__arrow {
+    width: 8px; height: 14px; background: currentColor; transition: translate var(--transition-fast);
+    clip-path: polygon(0 0, 2px 0, 2px 2px, 4px 2px, 4px 4px, 6px 4px, 6px 6px, 8px 6px, 8px 8px, 6px 8px, 6px 10px, 4px 10px, 4px 12px, 2px 12px, 2px 14px, 0 14px);
+}
+.detail-card:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3px; }
+.detail-card:focus-visible .detail-card__more { background: var(--gold-bright); color: #2b1810; text-shadow: none; }
+.detail-card:active { translate: 0 1px; }
+@media (hover: hover) {
+    .detail-card:hover { translate: 0 -2px; filter: brightness(1.05); }
+    .detail-card:hover .detail-card__more { background: var(--gold-bright); color: #2b1810; text-shadow: none; }
+    .detail-card:hover .detail-card__arrow { translate: 3px 0; }
+    .detail-card:active { translate: 0 1px; }
+}
+/* En tarjetas estrechas se queda solo la flecha, para no recortar el nombre */
+.detail-card { container-type: inline-size; }
+@container (max-width: 380px) {
+    .detail-card__more { font-size: 0; gap: 0; padding: 0.45rem 0.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .detail-card, .detail-card__arrow { transition: none; }
+    .detail-card:hover, .detail-card:active, .detail-card:hover .detail-card__arrow { translate: none; }
+}

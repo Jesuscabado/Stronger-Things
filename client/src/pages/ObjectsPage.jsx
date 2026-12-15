@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { objectsApi } from "../api/objects.js";
 import PageIntro from "../components/layout/PageIntro.jsx";
+import DetailCard from "../components/ui/DetailCard.jsx";
 import { useNameCheck } from "../hooks/useNameCheck.js";
 import { translateCategory } from "../utils/categoryLabels.js";
 import { rarityColor } from "../utils/dndColors.js";
@@ -38,7 +39,7 @@ function ObjectCard({ o, onClick }) {
     const { color, bg } = rarityColor(o.stats?.rarity);
     const stats = o.stats ?? {};
     return (
-        <div className="scroll-card" style={{ padding: "0.85rem 1.25rem", marginBottom: 0, minWidth: 0, width: "100%", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem" }} onClick={onClick}>
+        <DetailCard onClick={onClick}>
             <div style={{ flex: 1, minWidth: 0 }}>
                 <h3 style={{ margin: "0 0 0.3rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{o.name}</h3>
                 <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap", alignItems: "center" }}>
@@ -49,8 +50,7 @@ function ObjectCard({ o, onClick }) {
                     {o.cost > 0       && <span className="card-stat">💰 {o.cost} po</span>}
                 </div>
             </div>
-            <span style={{ color: "var(--gold)", flexShrink: 0, fontSize: "1rem" }}>👁</span>
-        </div>
+        </DetailCard>
     );
 }
 
