@@ -1,9 +1,10 @@
+import { hasFeature } from "../../../server/src/shared/features.js";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { mapsApi } from "../api/maps.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
-const canUseMaps = (u) => u?.role === "admin" || u?.features?.includes("maps");
+const canUseMaps = (u) => hasFeature(u, "maps");
 
 export default function MapsPage() {
     const { user } = useAuth();
@@ -75,7 +76,9 @@ function MapsList() {
             ) : maps.length === 0 ? (
                 <div className="scroll-card" style={{ textAlign: "center", padding: "2.5rem" }}>
                     <p style={{ color: "var(--ink-faded)", marginBottom: "1.25rem" }}>
-                        No tienes mapas todavía. Crea uno desde cero o deja que la IA lo genere por ti.
+                        No tienes mapas todavía. {hasFeature(user, "ai-maps")
+                            ? "Crea uno desde cero o deja que la IA lo genere por ti."
+                            : "Crea el primero desde cero."}
                     </p>
                     <button className="btn btn-primary" onClick={() => navigate("/maps/new")}>
                         Crear primer mapa

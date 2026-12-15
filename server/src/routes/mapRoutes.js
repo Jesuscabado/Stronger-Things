@@ -24,7 +24,7 @@ router.use(featureRequired("maps"));
 // POST /generate debe ir antes de /:id para que "generate" no sea capturado
 // como un ObjectId (validateObjectId lo rechazaría de todos modos, pero
 // es más limpio tener la ruta explícita primero).
-router.post("/generate", generateLimit, validateBody(["prompt"]), generateMap);
+router.post("/generate", featureRequired("ai-maps"), generateLimit, validateBody(["prompt"]), generateMap);
 
 // Tokens guardados, comunes a todos los mapas (antes de /:id)
 router.get("/token-templates",        listTokenTemplates);

@@ -3,6 +3,8 @@ import { campaignsApi } from "../../api/campaigns.js";
 import { monsterImage } from "../../utils/monsterImage.js";
 import { DIFFICULTIES, DIFFICULTY_NAMES, rateEncounter } from "../../../../server/src/shared/encounterMath.js";
 import { TONES } from "../../../../server/src/shared/encounterBuilder.js";
+import { hasFeature } from "../../../../server/src/shared/features.js";
+import { useAuth } from "../../context/AuthContext.jsx";
 import { ENVIRONMENTS } from "../../../../server/src/shared/monsterEnvironments.js";
 
 const DIFFICULTY_COLORS = { trivial: "var(--ink-faded)", facil: "#3d7a3d", media: "#a07a1a", dificil: "#b5541c", mortal: "var(--blood-dark, #8b1a1a)" };
@@ -26,6 +28,8 @@ const partyDefaults = (campaign) => {
  * Desde aquí se añaden a la campaña o se guardan como plantilla de encuentro.
  */
 export default function MonsterSuggestPanel({ campaign, onChanged, onError, onFlash, DetailModal }) {
+    const { user } = useAuth();
+    const canAI = hasFeature(user, "ai-encounters");
     const defaults = partyDefaults(campaign);
     const [description, setDescription] = useState("");
     const [environment, setEnvironment] = useState("");
@@ -98,7 +102,7 @@ export default function MonsterSuggestPanel({ campaign, onChanged, onError, onFl
         <div>
             <p style={hint}>
                 Elige entorno y tono y te propongo un encuentro de tu bestiario con los PX ajustados al grupo
-                (reglas de la Guía del DM). Si además describes el combate, puedes afinarlo con IA.
+                (reglas de la Guía del DM).{canAI && " Si además describes el combate, puedes afinarlo con IA."}
             </p>
 
             <form onSubmit={e => { e.preventDefault(); ask("rules", Math.floor(Math.random() * 1e9)); }} className="scroll-card" style={{ padding: "1rem", marginBottom: "1rem", background: "rgba(0,0,0,0.03)" }}>
@@ -118,11 +122,13 @@ export default function MonsterSuggestPanel({ campaign, onChanged, onError, onFl
                     </div>
                 </div>
 
+                {canAI && <>
                 <label style={lbl} htmlFor="suggest-description">Descripción del combate <span style={{ fontWeight: 400, color: "var(--ink-faded)" }}>(opcional, para la IA)</span></label>
                 <textarea id="suggest-description" rows={4} maxLength={1500} value={description}
                     onChange={e => setDescription(e.target.value)}
                     placeholder="Un bosque oscuro y retorcido donde acechan varios enemigos siniestros; niebla espesa y árboles muertos…"
                     style={{ width: "100%", boxSizing: "border-box", resize: "vertical", marginBottom: "0.75rem" }} />
+                </>}
 
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "0.75rem", marginBottom: "0.85rem" }}>
                     <div>
@@ -152,10 +158,10 @@ export default function MonsterSuggestPanel({ campaign, onChanged, onError, onFl
                             🎲 Otra combinación
                         </button>
                     )}
-                    <button type="button" className="btn" disabled={!!loading || !description.trim()} onClick={() => ask("ai")}
+                    {canAI && <button type="button" className="btn" disabled={!!loading || !description.trim()} onClick={() => ask("ai")}
                         title={description.trim() ? "La IA elige con la descripción, el entorno y el tono" : "Escribe una descripción para usar la IA"}>
                         {loading === "ai" ? "Pensando…" : "✨ Afinar con IA"}
-                    </button>
+                    </button>}
                     {loading === "ai" && <span style={{ ...hint, margin: 0 }}>Puede tardar unos segundos…</span>}
                 </div>
                 {error && <div className="alert" style={{ marginTop: "0.75rem" }} onClick={() => setError("")}>{error}</div>}

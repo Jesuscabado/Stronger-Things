@@ -1,3 +1,4 @@
+import { hasFeature } from "../../../server/src/shared/features.js";
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Stage, Layer, Rect, Line, Group, Text, Image as KonvaImage } from "react-konva";
@@ -83,7 +84,7 @@ function buildEmptyMap(cols = 20, rows = 15, display = null) {
 
 export default function MapEditorPage() {
     const { user } = useAuth();
-    const canMaps = user?.role === "admin" || user?.features?.includes("maps");
+    const canMaps = hasFeature(user, "maps");
     if (!canMaps) {
         return (
             <div className="container">
@@ -95,12 +96,12 @@ export default function MapEditorPage() {
             </div>
         );
     }
-    return <Editor />;
+    return <Editor canAI={hasFeature(user, "ai-maps")} />;
 }
 
 // ─── Editor ───────────────────────────────────────────────────────────────────
 
-function Editor() {
+function Editor({ canAI }) {
     const { user } = useAuth();
     const { id } = useParams();
     const navigate = useNavigate();
@@ -409,6 +410,7 @@ function Editor() {
     if (!setupDone) {
         return (
             <MapSetup
+                canAI={canAI}
                 sessionFromQuery={sessionFromQuery}
                 onStart={(name, { cols, rows, display }) => {
                     setMapData({ ...buildEmptyMap(cols, rows, display), name });
@@ -521,13 +523,15 @@ function Editor() {
                                 ← Sala
                             </button>
                         )}
-                        <button
-                            className="btn btn-small"
-                            onClick={() => setShowAI(true)}
-                            style={{ background: "#3a1a6e", color: "#cbb0ff", borderColor: "#6030a0", flexShrink: 0 }}
-                        >
-                            ✨ IA
-                        </button>
+                        {canAI && (
+                            <button
+                                className="btn btn-small"
+                                onClick={() => setShowAI(true)}
+                                style={{ background: "#3a1a6e", color: "#cbb0ff", borderColor: "#6030a0", flexShrink: 0 }}
+                            >
+                                ✨ IA
+                            </button>
+                        )}
                         <button
                             className="btn btn-small btn-primary"
                             onClick={save}
@@ -1327,7 +1331,7 @@ const STYLE_OPTIONS = [
     ["templo",  "Templo / Catedral"]
 ];
 
-function MapSetup({ sessionFromQuery, onStart, onStartFromAI, onBack }) {
+function MapSetup({ canAI, sessionFromQuery, onStart, onStartFromAI, onBack }) {
     const [mode, setMode] = useState("manual");
 
     // Manual state
@@ -1388,11 +1392,13 @@ function MapSetup({ sessionFromQuery, onStart, onStartFromAI, onBack }) {
                     </p>
                 )}
 
-                {/* Mode selector */}
-                <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1.5rem" }}>
-                    {modeBtn("manual", "✏️  Manual")}
-                    {modeBtn("ai",     "✨  Generar con IA")}
-                </div>
+                {/* Mode selector: sin permiso de IA solo queda el manual */}
+                {canAI && (
+                    <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1.5rem" }}>
+                        {modeBtn("manual", "✏️  Manual")}
+                        {modeBtn("ai",     "✨  Generar con IA")}
+                    </div>
+                )}
 
                 {mode === "manual" ? (
                     <form onSubmit={handleManual}>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { adminApi } from "../api/admin.js";
 import PageIntro from "../components/layout/PageIntro.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { FEATURES, featureById, hasFeature } from "../../../server/src/shared/features.js";
 
 export default function AdminPage() {
     const { user: currentUser } = useAuth();
@@ -51,9 +52,9 @@ export default function AdminPage() {
     const handleToggleFeature = async (u, feature) => {
         const hasFeat = (u.features ?? []).includes(feature);
         const next    = !hasFeat;
-        const labels  = { maps: "acceso a Mapas", campaigns: "acceso a Campañas" };
-        if (!confirm(`¿${next ? "Dar" : "Quitar"} ${labels[feature]} a ${u.username}?`)) return;
-        try { await adminApi.updateFeature(u._id, feature, next); flash(`${labels[feature]} ${next ? "concedido" : "retirado"}`); load(); }
+        const { name } = featureById(feature);
+        if (!confirm(`¿${next ? "Activar" : "Quitar"} «${name}» a ${u.username}?`)) return;
+        try { await adminApi.updateFeature(u._id, feature, next); flash(`«${name}» ${next ? "activado" : "retirado"}`); load(); }
         catch (err) { setError(err.message); }
     };
 
@@ -121,8 +122,7 @@ function StatBox({ value, label, color }) {
 }
 
 function UserCard({ user: u, isMe, onToggleRole, onToggleDM, onToggleFeature, onDelete }) {
-    const hasMaps      = (u.features ?? []).includes("maps");
-    const hasCampaigns = (u.features ?? []).includes("campaigns");
+    const active  = u.features ?? [];
     const isAdmin = u.role === "admin";
 
     return (
@@ -136,8 +136,9 @@ function UserCard({ user: u, isMe, onToggleRole, onToggleDM, onToggleFeature, on
                         {u.role}
                     </span>
                     {u.isDM && <span className="admin-badge admin-badge--gold">DM</span>}
-                    {hasMaps && !isAdmin && <span className="admin-badge admin-badge--purple">Mapas</span>}
-                    {hasCampaigns && !isAdmin && <span className="admin-badge admin-badge--purple">Campañas</span>}
+                    {!isAdmin && FEATURES.filter(f => hasFeature(u, f.id)).map(f => (
+                        <span key={f.id} className="admin-badge admin-badge--purple">{f.name}</span>
+                    ))}
                 </div>
                 <div className="admin-user-card__email">{u.email}</div>
                 <div className="admin-user-card__date">
@@ -166,33 +167,28 @@ function UserCard({ user: u, isMe, onToggleRole, onToggleDM, onToggleFeature, on
                     {u.isDM ? "✕ DM" : "🎲 DM"}
                 </button>
 
-                {isAdmin ? (
-                    <span className="admin-perm-label" title="Los administradores tienen acceso ilimitado a Mapas">Mapas ∞</span>
-                ) : (
-                    <button
-                        className="btn btn-small"
-                        onClick={() => onToggleFeature(u, "maps")}
-                        disabled={isMe}
-                        style={{ color: hasMaps ? "var(--blood)" : "var(--gold)" }}
-                        title={hasMaps ? "Revocar acceso al editor de mapas tácticos" : "Conceder acceso al editor de mapas tácticos"}
-                    >
-                        {hasMaps ? "✕ Mapas" : "✓ Mapas"}
-                    </button>
-                )}
-
-                {isAdmin ? (
-                    <span className="admin-perm-label" title="Los administradores tienen acceso ilimitado a Campañas">Campañas ∞</span>
-                ) : (
-                    <button
-                        className="btn btn-small"
-                        onClick={() => onToggleFeature(u, "campaigns")}
-                        disabled={isMe}
-                        style={{ color: hasCampaigns ? "var(--blood)" : "var(--gold)" }}
-                        title={hasCampaigns ? "Revocar acceso a la gestión de campañas" : "Conceder acceso a la gestión de campañas y sesiones"}
-                    >
-                        {hasCampaigns ? "✕ Campañas" : "✓ Campañas"}
-                    </button>
-                )}
+                {FEATURES.map(f => {
+                    if (isAdmin) {
+                        return <span key={f.id} className="admin-perm-label" title={`Los administradores siempre pueden usar ${f.desc}`}>{f.name} ∞</span>;
+                    }
+                    const on = active.includes(f.id);
+                    // Los permisos de IA solo se pueden activar dentro de su sección
+                    const locked = f.parent && !active.includes(f.parent);
+                    return (
+                        <button
+                            key={f.id}
+                            className="btn btn-small"
+                            onClick={() => onToggleFeature(u, f.id)}
+                            disabled={isMe || locked}
+                            style={{ color: on && !locked ? "var(--blood)" : "var(--gold)" }}
+                            title={locked
+                                ? `Activa antes «${featureById(f.parent).name}»`
+                                : `${on ? "Quitar" : "Dar"} acceso a ${f.desc}`}
+                        >
+                            {on && !locked ? "✕" : "✓"} {f.name}
+                        </button>
+                    );
+                })}
 
                 <button
                     className="btn btn-small btn-danger"

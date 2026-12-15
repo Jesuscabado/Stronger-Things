@@ -1,3 +1,5 @@
+import { hasFeature } from "../../../../server/src/shared/features.js";
+
 export default function WelcomeGuide({ user, onClose }) {
     const pages = buildPages(user);
 
@@ -96,11 +98,13 @@ function buildPages(user) {
         });
     }
 
-    if (user?.role === "admin" || user?.features?.includes("maps")) {
+    if (hasFeature(user, "maps")) {
         pages.push({
             icon: "🗺️",
             name: "Mapas",
-            desc: "Editor de mapas tácticos: pinta terreno, coloca tokens y genera mapas con IA a partir de una descripción.",
+            desc: hasFeature(user, "ai-maps")
+                ? "Editor de mapas tácticos: pinta terreno, coloca tokens y genera mapas con IA a partir de una descripción."
+                : "Editor de mapas tácticos: pinta terreno, coloca tokens y decora el escenario.",
         });
     }
 
